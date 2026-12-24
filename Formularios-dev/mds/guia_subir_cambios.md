@@ -33,9 +33,8 @@ No hay librerías nuevas ni variables de entorno nuevas.
 - [ ] Commit en una rama `feat/herramientas-y-charlas`, en los dos repositorios.
 - [ ] Confirmar en Railway si `master` publica solo (*Settings › Source*).
 - [ ] Confirmar en producción:
-  - [ ] la plantilla F19 «Arnés y conectores» (Rev 4) está **obsoleta**;
-  - [ ] las ubicaciones muestran el árbol (la migración de octubre está hecha);
-  - [ ] el inventario tiene cargados los equipos (unos 1.900), y si alguien los corrigió ahí;
+  - [x] la plantilla F19 «Arnés y conectores» (Rev 4) está **obsoleta**;
+  - [x] el inventario está cargado (1.901 equipos). 1.878 apuntan a ubicaciones que en producción no existen: las repone el Excel del paso 7;
   - [x] la limpieza del 27 de noviembre (`limpieza-datos/`) ya se subió.
 - [ ] Decidir dónde van los archivos de las charlas.
 - [ ] Elegir día y hora fuera de turno, y avisar.
@@ -69,7 +68,7 @@ En el constructor, plantilla **F42 Equipos de soldar**, pregunta 13 «Presenta f
 
 - [ ] **Nueva revisión** → quitar «Obligatorio» a esa pregunta (o redactarla al derecho: «No presenta fugas…») → publicar.
 
-Es una revisión nueva porque la plantilla ya tiene inspecciones y no se puede editar encima.
+Conviene una revisión nueva, y no editar encima, porque la plantilla ya tiene inspecciones hechas.
 
 ## Paso 5. Scripts de la base, en este orden
 
@@ -110,6 +109,20 @@ Cada uno se corre primero **sin** `--apply`: solo muestra lo que haría. Si est�
 Remove-Item Env:MONGODB_URI
 ```
 
+Lo que tienen que mostrar, según la copia de producción del 24 de diciembre:
+
+| Script | Resultado |
+|---|---|
+| 1 | 12 tipos que se completan, 2 nuevos; corrige las claves de Escalera, Amoladora y Esmeril |
+| 2 | 9 equipos |
+| 3 | 39 equipos |
+| 4 | 8 plantillas |
+| 5 | unas 960 inspecciones |
+| 6 | 142 cuentas; 28 renombradas y 3 repetidas que se descartan |
+| 7 | 7 plantillas en mensual |
+
+Los scripts 4 y 5 solo muestran estos números si los anteriores ya se aplicaron: simular, aplicar y pasar al siguiente.
+
 ## Paso 6. Subir el frontend
 
 - [ ] Unir la rama a `master` en `FormNext` y esperar a que Railway termine.
@@ -121,13 +134,18 @@ Las correcciones del inventario hechas en local (2 y 3 de diciembre) viven en un
 - [ ] *Áreas*: dar de baja la «Generacion» repetida (código 3368). Se queda la 3316. Antes, ver que ningún equipo use la 3368.
 - [ ] *Inventario › Subir Inventario Excel*: `importaciones/Inventario-corregido-v2.xlsx`.
   - Trae 13 amoladoras y 4 escaleras nuevas, los responsables con su nombre del padrón y el «código antiguo» sin nombres de personas.
-  - En el ensayo: **17 creados, 118 actualizados, 0 omitidos**. En producción puede variar un poco.
-  - **Revisar la vista previa antes de aceptar.** El Excel manda: si alguien corrigió un equipo directamente en producción, lo pisa. Si salen muchos más cambios, o alguno no se reconoce, no aceptar.
+  - Con la copia de producción del 24 de diciembre: **17 creados, 1.877 actualizados y 1 omitido (L-262)**. Son tantos porque a casi todos les repone la ubicación.
+  - **Revisar la vista previa antes de aceptar.** El Excel manda: si alguien corrigió un equipo directamente en producción, lo pisa. Si dice que omite 16 o más, falta dar de baja la «Generacion» 3368. Si los creados no son 17, no aceptar.
+  - Después, ponerle a mano la ubicación al vehículo **L-262**: su responsable figura en una superintendencia que no está en el maestro.
   - Los avisos de «ESCALERA DOBLE O DE TIJERA no es una opción» son esperados: no impiden la carga.
 - [ ] *Tipos de equipo*: crear «Tecle» con: Accionamiento (lista: Cadena / Palanca, obligatoria), Capacidad (número, t, obligatoria), Cadena (mm), Color, Año de fabricación (número), Carga de prueba (número, kg), Organismo certificador, N° de certificado, Fecha de certificación (fecha) y Vencimiento del certificado (fecha).
 - [ ] *Inventario › Subir Inventario Excel*: `importaciones/Inventario-Tecles-2026-v2.xlsx`. Tienen que salir 327 creados y ninguna característica nueva.
 - [ ] Constructor, F24 y F25: elegir el tipo «Tecle» y conectar TAG, área, tipo y capacidad. Si la plantilla ya tiene inspecciones, pide nueva revisión.
 - [ ] Repetir el script 5 (`vincular-inspecciones-equipos.cjs`), para conectar las inspecciones de los equipos recién cargados.
+- [ ] Con la L-262 ya corregida, correr el script de ubicaciones. Quita una regla vieja que impide repetir un nombre de ubicación en dos áreas. Antes de los Excel no corre, porque encuentra ubicaciones perdidas:
+  ```powershell
+  node scripts/migrar-ubicaciones-jerarquia.cjs
+  ```
 - [ ] *Configuración › Paradas de planta*: anotar los meses de parada. La pregunta de frecuencia empieza apagada; se enciende cuando usted quiera.
 
 ## Paso 8. Revisar
@@ -159,6 +177,7 @@ Las firmas y las listas de asistencia no corren ese riesgo: están en la base de
 
 ## Qué se probó
 
+- **Todo el recorrido (scripts y Excel) sobre una copia de producción del 2026-12-24** (4.684 inspecciones, 1.901 equipos): sin errores. El inventario quedó como el local, salvo la L-262. Ahí se encontró y corrigió que el script 1 duplicaba características.
 - Los 7 scripts, en este orden, sobre una copia temporal hecha con el respaldo local del 2026-12-03 (2.055 inspecciones y 1.918 equipos): sin errores, y la segunda corrida no encontró nada por cambiar. Los datos de producción pueden diferir: por eso primero se simula.
 - El inventario: sobre el respaldo **sin corregir** del 2026-12-02 se corrieron los scripts y se cargaron los dos Excel. Quedó idéntico al inventario local, sin faltantes ni diferencias.
 - Backend: 1.295 pruebas, todas pasan, y compila.
