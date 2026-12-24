@@ -22,7 +22,7 @@ No hay librerías nuevas ni variables de entorno nuevas.
 | Subir a `master` puede publicar solo en Railway | Se trabaja en una rama. A `master` se une el día del cambio, primero el backend |
 | Una plantilla se actualiza mientras alguien llena una inspección | Hacerlo fuera de turno y avisar |
 | Reemplazar colecciones con JSON borra lo que se registró mientras tanto | **No** usar esa vía esta vez: correr los scripts directo contra producción |
-| Llevar a producción los datos locales | Nunca exportar la base local; tiene datos de prueba |
+| Llevar a producción los datos locales | No exportar la base local: tiene datos de prueba y pisaría lo que producción tenga distinto. El inventario corregido se sube por Excel (paso 7) |
 | Una respuesta buena deja el equipo inoperativo (F42, pregunta 13) | Corregirla **antes** del script 4 (paso 4) |
 | La regla de los 6 usos del tecle queda apagada al subir el backend | Correr el script 6 enseguida |
 | Los archivos subidos se borran en cada despliegue | Ver «Archivos de las charlas» |
@@ -34,7 +34,9 @@ No hay librerías nuevas ni variables de entorno nuevas.
 - [ ] Confirmar en Railway si `master` publica solo (*Settings › Source*).
 - [ ] Confirmar en producción:
   - [ ] la plantilla F19 «Arnés y conectores» (Rev 4) está **obsoleta**;
-  - [ ] las ubicaciones muestran el árbol (la migración de octubre está hecha).
+  - [ ] las ubicaciones muestran el árbol (la migración de octubre está hecha);
+  - [ ] el inventario tiene cargados los equipos (unos 1.900), y si alguien los corrigió ahí;
+  - [ ] la limpieza del 27 de noviembre (`limpieza-datos/`: extintores, áreas, formularios duplicados e IRO/ISOP) ya se subió. Si no, esos JSON quedaron viejos: hay que exportar de nuevo y regenerarlos.
 - [ ] Decidir dónde van los archivos de las charlas.
 - [ ] Elegir día y hora fuera de turno, y avisar.
 
@@ -110,11 +112,20 @@ Remove-Item Env:MONGODB_URI
 
 - [ ] Unir la rama a `master` en `FormNext` y esperar a que Railway termine.
 
-## Paso 7. A mano en la aplicación
+## Paso 7. Datos del inventario y ajustes, en la aplicación
 
-- [ ] *Tipos de equipo*: crear «Tecle» con sus 10 características.
-- [ ] *Inventario › Subir Inventario Excel*: `importaciones/Inventario-Tecles-2026-v2.xlsx`. Revisar la vista previa antes de aceptar.
+Las correcciones del inventario hechas en local (2 y 3 de diciembre) viven en un Excel. **Se sube el Excel, no la base local.**
+
+- [ ] *Áreas*: dar de baja la «Generacion» repetida (código 3368). Se queda la 3316. Antes, ver que ningún equipo use la 3368.
+- [ ] *Inventario › Subir Inventario Excel*: `importaciones/Inventario-corregido-v2.xlsx`.
+  - Trae 13 amoladoras y 4 escaleras nuevas, los responsables con su nombre del padrón y el «código antiguo» sin nombres de personas.
+  - En el ensayo: **17 creados, 118 actualizados, 0 omitidos**. En producción puede variar un poco.
+  - **Revisar la vista previa antes de aceptar.** El Excel manda: si alguien corrigió un equipo directamente en producción, lo pisa. Si salen muchos más cambios, o alguno no se reconoce, no aceptar.
+  - Los avisos de «ESCALERA DOBLE O DE TIJERA no es una opción» son esperados: no impiden la carga.
+- [ ] *Tipos de equipo*: crear «Tecle» con: Accionamiento (lista: Cadena / Palanca, obligatoria), Capacidad (número, t, obligatoria), Cadena (mm), Color, Año de fabricación (número), Carga de prueba (número, kg), Organismo certificador, N° de certificado, Fecha de certificación (fecha) y Vencimiento del certificado (fecha).
+- [ ] *Inventario › Subir Inventario Excel*: `importaciones/Inventario-Tecles-2026-v2.xlsx`. Tienen que salir 327 creados y ninguna característica nueva.
 - [ ] Constructor, F24 y F25: elegir el tipo «Tecle» y conectar TAG, área, tipo y capacidad. Si la plantilla ya tiene inspecciones, pide nueva revisión.
+- [ ] Repetir el script 5 (`vincular-inspecciones-equipos.cjs`), para conectar las inspecciones de los equipos recién cargados.
 - [ ] *Configuración › Paradas de planta*: anotar los meses de parada. La pregunta de frecuencia empieza apagada; se enciende cuando usted quiera.
 
 ## Paso 8. Revisar
@@ -147,5 +158,6 @@ Las firmas y las listas de asistencia no corren ese riesgo: están en la base de
 ## Qué se probó
 
 - Los 7 scripts, en este orden, sobre una copia temporal hecha con el respaldo local del 2026-12-03 (2.055 inspecciones y 1.918 equipos): sin errores, y la segunda corrida no encontró nada por cambiar. Los datos de producción pueden diferir: por eso primero se simula.
+- El inventario: sobre el respaldo **sin corregir** del 2026-12-02 se corrieron los scripts y se cargaron los dos Excel. Quedó idéntico al inventario local, sin faltantes ni diferencias.
 - Backend: 1.295 pruebas, todas pasan, y compila.
 - Frontend: 207 pruebas, todas pasan, y compila igual que en producción.
