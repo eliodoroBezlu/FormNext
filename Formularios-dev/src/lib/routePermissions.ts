@@ -186,6 +186,12 @@ export const ROUTE_PERMISSIONS: RoutePermission[] = [
     path: "/dashboard/config/bienvenida",
     requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
   },
+  // Igual que en el backend: el calendario de paradas lo anotan también los
+  // superintendentes.
+  {
+    path: "/dashboard/config/paradas-planta",
+    requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
+  },
   {
     path: "/dashboard/plan-accion",
     requiredRoles: [Role.ADMIN, Role.SUPERVISOR, Role.SUPERINTENDENTE],

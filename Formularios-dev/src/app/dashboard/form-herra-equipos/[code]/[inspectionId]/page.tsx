@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Box, CircularProgress, Alert, Button, Snackbar } from "@mui/material";
 import { ArrowBack, Lock } from "@mui/icons-material";
 import { getTemplatesHerraEquipos } from "@/lib/actions/template-herra-equipos";
@@ -21,7 +21,6 @@ import {
   getInspectionById,
   updateInspection,
 } from "@/lib/actions/inspection-herra-equipos";
-import { TagVerificationModal } from "@/components/features/herra-equipos/common/TagVerificationModal";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Role } from "@/lib/routePermissions";
 import { EsqueletoFormulario } from "@/components/ui/feedback/EsqueletoFormulario";
@@ -33,8 +32,6 @@ import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
  * mantener a mano en dos archivos.
  */
 const tieneUiEspecializada = (code: string) => getFormConfig(code) !== null;
-
-const FORMS_REQUIRING_TAG_VERIFICATION = ["3.04.P37.F24", "3.04.P37.F25"];
 
 export default function FormularioDinamicoPage() {
   const params = useParams();
@@ -55,11 +52,6 @@ export default function FormularioDinamicoPage() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  const [showTagVerification, setShowTagVerification] = useState(false);
-  const [verifiedEquipmentId, setVerifiedEquipmentId] = useState<string | null>(
-    null,
-  );
-
   const [duplicateData, setDuplicateData] =
     useState<FormDataHerraEquipos | null>(null);
 
@@ -75,6 +67,15 @@ export default function FormularioDinamicoPage() {
 
   // ── Detección de modo aprobación ──
   const isPendingApproval = existingInspection?.status === "pending_approval";
+
+  /**
+   * `?mode=view`: se abre para mirarla (desde la Carpeta virtual o el
+   * inicio), no para seguir llenándola. Sin esto una inspección terminada se
+   * abría editable.
+   */
+  const searchParams = useSearchParams();
+  const soloVer = searchParams.get("mode") === "view";
+  const soloLectura = isPendingApproval || soloVer;
 
   /**
    * Quién trabaja en la cola de aprobaciones. Mismo criterio que la barra de
@@ -153,13 +154,6 @@ export default function FormularioDinamicoPage() {
 
           setExistingInspection(inspectionResult.data);
 
-          if (inspectionResult.data?.verification?.TAG) {
-            setVerifiedEquipmentId(
-              String(inspectionResult.data.verification.TAG),
-            );
-          }
-          setShowTagVerification(false);
-
           if (inspectionResult.data?.status === "in_progress") {
             setSnackbar({
               open: true,
@@ -170,29 +164,6 @@ export default function FormularioDinamicoPage() {
         }
         // 4. NUEVA INSPECCIÓN
         else {
-          const requiresVerification =
-            FORMS_REQUIRING_TAG_VERIFICATION.includes(foundTemplate.code);
-          if (requiresVerification) {
-            const preverifiedEquipmentId = sessionStorage.getItem(
-              "preverified_equipment_id",
-            );
-            const verificationTimestamp = sessionStorage.getItem(
-              "verification_timestamp",
-            );
-            const isVerificationValid = verificationTimestamp
-              ? Date.now() - parseInt(verificationTimestamp) < 5 * 60 * 1000
-              : false;
-
-            if (preverifiedEquipmentId && isVerificationValid) {
-              setVerifiedEquipmentId(preverifiedEquipmentId);
-              setShowTagVerification(false);
-            } else {
-              setShowTagVerification(true);
-            }
-          } else {
-            setShowTagVerification(false);
-          }
-
           // Verificar duplicados para nueva inspección
           const duplicateKey = `draft_duplicate_${code}`;
           const storedDuplicate = localStorage.getItem(duplicateKey);
@@ -217,36 +188,12 @@ export default function FormularioDinamicoPage() {
     loadData();
   }, [code, inspectionId]);
 
-  const handleTagVerified = (result: {
-    equipmentId: string;
-    openForm: string;
-    shouldRedirect: boolean;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    trackingData?: any;
-  }) => {
-    if (result.shouldRedirect) {
-      sessionStorage.setItem("preverified_equipment_id", result.equipmentId);
-      sessionStorage.setItem("preverified_from_form", code);
-      sessionStorage.setItem("verification_timestamp", Date.now().toString());
-      setShowTagVerification(false);
-      router.push(`/dashboard/form-herra-equipos/${result.openForm}`);
-      return;
-    }
-
-    setVerifiedEquipmentId(result.equipmentId);
-    setShowTagVerification(false);
-    sessionStorage.setItem("preverified_equipment_id", result.equipmentId);
-    sessionStorage.setItem("preverified_from_form", code);
-    sessionStorage.setItem("verification_timestamp", Date.now().toString());
-  };
-
   const handleSaveDraft = async (data: FormDataHerraEquipos) => {
     if (!template) return;
     const formDataWithEquipment = {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
     setSaving(true);
@@ -255,25 +202,30 @@ export default function FormularioDinamicoPage() {
         `draft_${code}`,
         JSON.stringify(formDataWithEquipment),
       );
-      const result = await saveDraftInspection(
-        formDataWithEquipment,
-        template._id,
-        template.code,
-        { templateName: template.name },
-      );
-      if (result.success) {
-        setSnackbar({
-          open: true,
-          message: "Borrador guardado",
-          severity: "success",
-        });
-        return result.data;
-      }
+      // Esta página siempre abre una inspección que ya existe: se corrige esa.
+      // Crear otra dejaba dos inspecciones por cada vez que se volvía a firmar.
+      const result = inspectionId
+        ? await updateInspection(inspectionId, formDataWithEquipment)
+        : await saveDraftInspection(
+            formDataWithEquipment,
+            template._id,
+            template.code,
+            { templateName: template.name },
+          );
+      if (!result.success) throw new Error(result.error);
+      // Con el resultado del control inteligente recién calculado.
+      if (inspectionId && result.data) setExistingInspection(result.data);
+      setSnackbar({
+        open: true,
+        message: "Inspección guardada",
+        severity: "success",
+      });
+      return result.data;
     } catch (err) {
       console.error("Error al guardar borrador:", err);
       setSnackbar({
         open: true,
-        message: "Error al guardar borrador",
+        message: mensajeParaUsuario(err, "No se pudo guardar la inspección"),
         severity: "error",
       });
     } finally {
@@ -287,7 +239,6 @@ export default function FormularioDinamicoPage() {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
     setSaving(true);
@@ -327,7 +278,6 @@ export default function FormularioDinamicoPage() {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
     setSaving(true);
@@ -345,7 +295,6 @@ export default function FormularioDinamicoPage() {
       }
       if (result.success) {
         localStorage.removeItem(`draft_${code}`);
-        sessionStorage.removeItem("preverified_equipment_id");
         // Marcar esta inspección como procesada para actualización optimista en la lista
         if (inspectionId && existingInspection?.status === "pending_approval") {
           sessionStorage.setItem("approvedInspectionId", inspectionId);
@@ -382,7 +331,6 @@ export default function FormularioDinamicoPage() {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
 
@@ -400,7 +348,6 @@ export default function FormularioDinamicoPage() {
 
       if (result.success) {
         localStorage.removeItem(`draft_${code}`);
-        sessionStorage.removeItem("preverified_equipment_id");
         // Marcar esta inspección como procesada para actualización optimista en la lista
         if (inspectionId && existingInspection?.status === "pending_approval") {
           sessionStorage.setItem("approvedInspectionId", inspectionId);
@@ -496,21 +443,6 @@ export default function FormularioDinamicoPage() {
         </Box>
       )}
 
-      {showTagVerification && template && (
-        <TagVerificationModal
-          open={showTagVerification}
-          onClose={() => router.push("/dashboard/form-herra-equipos")}
-          onVerified={handleTagVerified}
-          templateCode={template.code}
-          formName={template.name}
-        />
-      )}
-
-      {verifiedEquipmentId && !existingInspection && (
-        <Alert severity="success" sx={{ m: 2 }}>
-          🔍 Equipo: <strong>{verifiedEquipmentId}</strong>
-        </Alert>
-      )}
       {existingInspection?.status === "in_progress" && (
         <Alert severity="warning" sx={{ m: 2 }}>
           🔄 <strong>Continuando inspección en progreso</strong>
@@ -523,6 +455,11 @@ export default function FormularioDinamicoPage() {
       )}
 
       {/* ── Banner modo solo lectura ── */}
+      {soloVer && !isPendingApproval && (
+        <Alert severity="info" icon={<Lock />} sx={{ m: 2 }}>
+          Estás viendo la inspección en <strong>modo solo lectura</strong>.
+        </Alert>
+      )}
       {isPendingApproval && (
         <Alert
           severity="warning"
@@ -538,6 +475,11 @@ export default function FormularioDinamicoPage() {
         variant="outlined"
         startIcon={<ArrowBack />}
         onClick={() => {
+          // Al mirarla se vuelve a donde se estaba (la Carpeta virtual, el inicio…).
+          if (soloVer && window.history.length > 1) {
+            router.back();
+            return;
+          }
           router.push(getRedirectUrl());
           // Only force refresh for non-approval flows;
           // pending_approval list updates optimistically via sessionStorage cache
@@ -611,19 +553,19 @@ export default function FormularioDinamicoPage() {
           <UnifiedFormRouter
             template={template}
             onSubmit={handleFinalSubmit}
-            onSaveDraft={isPendingApproval ? undefined : handleSaveDraft}
+            onSaveDraft={soloLectura ? undefined : handleSaveDraft}
             onSaveProgress={handleSaveProgress}
             onFinalize={handleFinalize}
             initialData={initialFormData}
-            readonly={isPendingApproval}
+            readonly={soloLectura}
           />
         ) : (
           <FormFiller
             template={template}
             onSubmit={handleFinalSubmit}
-            onSaveDraft={isPendingApproval ? undefined : handleSaveDraft}
+            onSaveDraft={soloLectura ? undefined : handleSaveDraft}
             initialData={initialFormData}
-            readonly={isPendingApproval}
+            readonly={soloLectura}
           />
         )}
       </Box>

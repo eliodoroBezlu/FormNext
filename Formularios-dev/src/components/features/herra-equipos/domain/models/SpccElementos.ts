@@ -236,6 +236,8 @@ export type SeleccionSpcc = Partial<
 
 /** Lo que el selector necesita del equipo. Evita atar el dominio al backend. */
 export interface EquipoSeleccionado {
+  /** El equipo del inventario: la inspección lo guarda en `equipos_ids`. */
+  _id?: string;
   codigo: string;
   marca?: string;
   descripcion?: string;

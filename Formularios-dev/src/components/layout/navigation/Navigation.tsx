@@ -104,6 +104,11 @@ export const NAVIGATION: NavigationItem[] = [
     requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
   },
   {
+    segment: "charlas",
+    title: "Charlas",
+    icon: "description",
+  },
+  {
     segment: "linternas",
     title: "Linternas",
     icon: "layers",
@@ -150,6 +155,11 @@ export const NAVIGATION: NavigationItem[] = [
         title: "IRO's ISOP",
         icon: "description",
         requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
+      },
+      {
+        segment: "herramientas",
+        title: "Herramientas y equipos",
+        icon: "description",
       },
       {
         segment: "pgr",

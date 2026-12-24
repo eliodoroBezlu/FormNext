@@ -11,16 +11,24 @@ import {
   NOTIFICATION_POLL_INTERVAL_MS,
   SUPERVISOR_ROLES,
 } from "../../domain/models/dashboardModels";
+import type { AvisoDeEquipo } from "../../domain/models/avisos";
+
+interface Novedades {
+  actividad: InspectionResponse[] | null;
+  avisos: AvisoDeEquipo[] | null;
+}
 
 /**
  * Estado y polling de la campana de notificaciones: trae actividad
- * reciente del área del supervisor y calcula cuántas son "no leídas"
+ * reciente del área del supervisor, más los equipos que quedaron
+ * inoperativos, y calcula cuántas son "no leídas"
  * respecto de la última vez que se abrió el panel.
  */
 export function useNotificationBell() {
   // ✅ TODOS los hooks PRIMERO — nunca después de un return condicional
   const { user, hasAnyRole } = useUserRole();
   const [notifications, setNotifications] = useState<InspectionResponse[]>([]);
+  const [avisos, setAvisos] = useState<AvisoDeEquipo[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -28,15 +36,21 @@ export function useNotificationBell() {
   const isSupervisorLike = hasAnyRole(SUPERVISOR_ROLES);
 
   /** Solo consulta y devuelve; no toca el estado. */
-  const consultarNotificaciones = useCallback(async () => {
+  const consultarNotificaciones = useCallback(async (): Promise<Novedades | null> => {
     if (!user) return null;
     try {
-      const result = await dashboardAdapter.getRecentActivityByArea({
-        areas: user.area ? [user.area] : undefined,
-        limit: 20,
-        sinceHours: 8,
-      });
-      return result.success && result.data ? result.data : null;
+      const [result, deEquipos] = await Promise.all([
+        dashboardAdapter.getRecentActivityByArea({
+          areas: user.area ? [user.area] : undefined,
+          limit: 20,
+          sinceHours: 8,
+        }),
+        dashboardAdapter.getAvisosDeEquipos(user.area),
+      ]);
+      return {
+        actividad: result.success && result.data ? result.data : null,
+        avisos: deEquipos.ok ? deEquipos.datos : null,
+      };
     } catch {
       // Silencioso — la campana no es crítica
       return null;
@@ -44,17 +58,21 @@ export function useNotificationBell() {
   }, [user]);
 
   const aplicar = useCallback(
-    (data: InspectionResponse[] | null) => {
-      if (!data) return;
-      setNotifications(data);
+    (novedades: Novedades | null) => {
+      if (!novedades) return;
+      // Lo que no se pudo consultar esta vez se queda como estaba.
+      const { actividad, avisos: deEquipos } = novedades;
+      if (actividad) setNotifications(actividad);
+      if (deEquipos) setAvisos(deEquipos);
 
       // Contar nuevas desde la última vez que el usuario vio las notificaciones
       const lastSeen = localStorage.getItem(NOTIFICATION_LS_KEY);
       const lastSeenDate = lastSeen ? new Date(lastSeen) : new Date(0);
-      const newCount = data.filter(
-        (insp) => new Date(insp.submittedAt) > lastSeenDate
-      ).length;
-      setUnreadCount(newCount);
+      const fechas = [
+        ...(actividad ?? []).map((insp) => insp.submittedAt),
+        ...(deEquipos ?? []).map((a) => a.fecha),
+      ];
+      setUnreadCount(fechas.filter((f) => new Date(f) > lastSeenDate).length);
     },
     [],
   );
@@ -109,6 +127,7 @@ export function useNotificationBell() {
     user,
     isSupervisorLike,
     notifications,
+    avisos,
     unreadCount,
     loading,
     openAndRefresh,

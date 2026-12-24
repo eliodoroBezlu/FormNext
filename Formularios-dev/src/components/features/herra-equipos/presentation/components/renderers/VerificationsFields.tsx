@@ -1,7 +1,7 @@
 // components/form-filler/VerificationFields.tsx
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Controller, Control, FieldErrors, FieldPath, UseFormSetValue, PathValue, useWatch } from "react-hook-form";
 import { Typography, Card, CardContent, TextField, Grid, Autocomplete, CircularProgress } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
@@ -12,13 +12,13 @@ import {
   DataSourceType,
   EquipoBackend,
   fetchDataBySourceAdapter,
-  obtenerEquiposAdapter,
+  obtenerEquiposParaInspeccionAdapter,
 } from "../../../infrastructure/adapters/catalogDataAdapter";
 import { useCadenaOrganizativa } from "@/hooks/useCadenaOrganizativa";
 import {
   VerificationField,
   FormDataHerraEquipos,
-  TEMPLATE_EQUIPMENT_MAP,
+  tiposDePlantilla,
   isEquipmentCodeField,
   isAreaField,
   autofillEquipmentFields,
@@ -37,6 +37,8 @@ interface VerificationFieldsProps<
   readonly?: boolean;
   isEditMode?: boolean;
   templateCode?: string;
+  /** Tipos de equipo que ofrece la plantilla (sin ellos, el mapa de respaldo por código). */
+  tiposEquipo?: string[];
 }
 
 const getCurrentDate = (): string => {
@@ -61,12 +63,17 @@ export const VerificationFields = <
   readonly = false,
   isEditMode = false,
   templateCode,
+  tiposEquipo,
 }: VerificationFieldsProps<T>) => {
 
   const { user } = useUserRole();
   const [areas, setAreas] = useState<string[]>([]);
   const [equipos, setEquipos] = useState<EquipoBackend[]>([]);
   const [loadingEquipos, setLoadingEquipos] = useState(false);
+  // Los tipos de equipo que ofrece la plantilla. Como texto para el efecto:
+  // un arreglo nuevo en cada render lo dispararía de más.
+  const tiposOfrecidos = tiposDePlantilla({ code: templateCode, tiposEquipo });
+  const clavesOfrecidas = tiposOfrecidos.join("|");
 
   useEffect(() => {
     const loadAreas = async () => {
@@ -84,15 +91,15 @@ export const VerificationFields = <
   }, []);
 
   useEffect(() => {
-    if (!templateCode || !TEMPLATE_EQUIPMENT_MAP[templateCode]) {
+    const tipos = clavesOfrecidas.split("|").filter(Boolean);
+    if (tipos.length === 0) {
       return;
     }
     const loadEquipos = async () => {
       setLoadingEquipos(true);
       try {
-        const data = await obtenerEquiposAdapter();
-        const allowedTypes = TEMPLATE_EQUIPMENT_MAP[templateCode];
-        const filtered = data.filter(e => allowedTypes.includes(e.tipo_equipo));
+        const data = await obtenerEquiposParaInspeccionAdapter();
+        const filtered = data.filter(e => tipos.includes(e.tipo_equipo));
         setEquipos(filtered);
       } catch (err) {
         console.error("Error al cargar equipos para verificación:", err);
@@ -101,7 +108,7 @@ export const VerificationFields = <
       }
     };
     loadEquipos();
-  }, [templateCode]);
+  }, [clavesOfrecidas]);
 
   // Buscar si hay un campo de área en los fields de este paso
   const areaField = fields.find(field => isAreaField(field.label));
@@ -112,14 +119,18 @@ export const VerificationFields = <
     name: areaField ? verificationFieldPath(areaField.label) as FieldPath<T> : ("" as FieldPath<T>),
   }) as string | undefined;
 
-  // Pre-poblar el campo de área con el área del usuario logueado por defecto si no tiene valor y no es modo edición
+  // El área del usuario como valor inicial, una sola vez y solo si el campo
+  // está vacío: si ya trae una (la del equipo elegido en el paso anterior),
+  // no se pisa. Antes la ponía siempre y el tecle de Flotación quedaba con el
+  // área de quien inspecciona.
+  const areaPrecargada = useRef(false);
   useEffect(() => {
-    if (!isEditMode && user?.area && areaField) {
-      const targetKey = verificationFieldPath(areaField.label) as FieldPath<T>;
-      // Solo asignar si actualmente no tiene un valor
-      setValue(targetKey, user.area as PathValue<T, FieldPath<T>>, { shouldValidate: true, shouldDirty: true });
-    }
-  }, [user, areaField, isEditMode, setValue]);
+    if (areaPrecargada.current || isEditMode || !user?.area || !areaField) return;
+    areaPrecargada.current = true;
+    if (watchedArea) return;
+    const targetKey = verificationFieldPath(areaField.label) as FieldPath<T>;
+    setValue(targetKey, user.area as PathValue<T, FieldPath<T>>, { shouldValidate: true, shouldDirty: true });
+  }, [user, areaField, isEditMode, setValue, watchedArea]);
 
   // Superintendencia y gerencia salen del área (hook compartido con IRO/ISOP).
   const etiquetas = React.useMemo(() => fields.map((f) => f.label), [fields]);
@@ -271,7 +282,7 @@ export const VerificationFields = <
                       />
                     )}
                   />
-                ) : (isEquipmentCodeField(field.label) && templateCode && TEMPLATE_EQUIPMENT_MAP[templateCode]) ? (
+                ) : (isEquipmentCodeField(field.label) && tiposOfrecidos.length > 0) ? (
                   <Controller
                     name={fieldKey}
                     control={control}

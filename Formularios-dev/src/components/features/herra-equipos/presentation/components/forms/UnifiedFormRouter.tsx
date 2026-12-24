@@ -8,6 +8,7 @@ import { GroupedAccessoriesForm } from "./GroupedAccessoriesForm";
 import { VehicleInspectionForm } from "./VehicleInspectionForm";
 import { ScaffoldInspectionForm } from "./ScaffoldInspectionForm";
 import { EquipoBackend } from "@/lib/actions/equipo-actions";
+import { InspeccionDeEquipoProvider } from "../../context/InspeccionDeEquipoContext";
 
 interface UnifiedFormRouterProps {
   template: FormTemplateHerraEquipos;
@@ -22,7 +23,16 @@ interface UnifiedFormRouterProps {
   areas?: string[]; // ✅ NUEVO
 }
 
-export function UnifiedFormRouter({
+/** Elige el formulario de la plantilla, con lo que sus preguntas necesitan saber del equipo. */
+export function UnifiedFormRouter(props: UnifiedFormRouterProps) {
+  return (
+    <InspeccionDeEquipoProvider template={props.template}>
+      <FormularioDePlantilla {...props} />
+    </InspeccionDeEquipoProvider>
+  );
+}
+
+function FormularioDePlantilla({
   template,
   onSubmit,
   onSaveDraft,

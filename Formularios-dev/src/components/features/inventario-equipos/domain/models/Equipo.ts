@@ -6,6 +6,8 @@
  * y lo que no usa no lo declara.
  */
 
+import type { FrecuenciaDeEquipo } from "@/lib/inventario/estadoEquipo";
+
 export type Ambito = "area" | "superintendencia" | "gerencia";
 
 /** Una entrada de catálogo: área, superintendencia, gerencia o clasificación. */
@@ -31,20 +33,56 @@ export interface FotoEquipo {
   tamano?: number;
 }
 
-/** Un dato técnico propio de un tipo de equipo (voltaje, diámetro del disco…). */
+/**
+ * Una característica propia de un tipo de equipo (voltaje, diámetro del
+ * disco…). `name` es la **clave fija** con la que se guarda el valor;
+ * `label` es lo que se ve y se puede corregir sin tocar datos.
+ */
 export interface CampoEspecificacion {
   name: string;
   label: string;
-  /** "text" | "number" | "select" | "boolean" */
+  /** "text" | "number" | "select" | "boolean" | "date" */
   type: string;
   required: boolean;
   options?: string[];
+  /** Ya no se pide; los valores cargados se conservan. */
+  obsoleto?: boolean;
+  orden?: number;
+  ayuda?: string;
+  /** «V», «A», «pulg»… */
+  unidad?: string;
+  min?: number;
+  max?: number;
 }
 
-/** Los datos técnicos que pide un tipo de equipo (Config. de formulario). */
+/** Un tipo de equipo del catálogo («Tipos de equipo») y las características que pide. */
 export interface ConfigTipoEquipo {
+  /** Clave fija: la que guardan los equipos. */
   tipo_equipo: string;
+  /** Nombre visible; sin él se muestra la clave. */
+  nombre?: string;
+  descripcion?: string;
+  /** Nombres anteriores, que el importador reconoce. */
+  alias?: string[];
+  version?: number;
   campos: CampoEspecificacion[];
+}
+
+/**
+ * Una persona a cargo de un equipo. Con `trabajador_id` es alguien del padrón
+ * (`nombre` es la copia del momento); sin él, texto libre («GEO AGUAS»).
+ */
+export interface ResponsableEquipo {
+  trabajador_id?: string;
+  nombre: string;
+}
+
+/** Una persona del padrón, para elegir responsables. */
+export interface PersonaPadron {
+  _id: string;
+  nombre: string;
+  puesto?: string;
+  area?: string;
 }
 
 export interface Equipo {
@@ -59,6 +97,7 @@ export interface Equipo {
   costo?: number;
   num_serie?: string;
   frecuencia_uso?: string;
+  frecuencia_inspeccion?: FrecuenciaDeEquipo;
   estado?: string;
   observaciones?: string;
   tipo_equipo: string;
@@ -69,11 +108,17 @@ export interface Equipo {
   superintendencia_id?: Catalogo;
   gerencia_id?: Catalogo;
   subarea?: string;
-  responsable?: string;
+  /** Una o varias personas a cargo (del padrón, o texto libre como «GEO AGUAS»). */
+  responsables?: ResponsableEquipo[];
   ubicacion_id?: Pick<UbicacionEquipo, "_id" | "nombre" | "ancestros"> & { ruta?: string };
   clasificacion_id?: Catalogo;
   especificaciones?: Record<string, unknown>;
   fotos?: FotoEquipo[];
+  /** Quién lo cargó y quién lo cambió por última vez, y cuándo. */
+  creadoPor?: string;
+  actualizadoPor?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 /** Lo que se envía al crear o actualizar un equipo. */
@@ -88,6 +133,7 @@ export interface EquipoPayload {
   costo?: number;
   num_serie?: string;
   frecuencia_uso?: string;
+  frecuencia_inspeccion?: FrecuenciaDeEquipo;
   estado?: string;
   observaciones?: string;
   tipo_equipo: string;
@@ -98,7 +144,8 @@ export interface EquipoPayload {
   superintendencia_id?: string;
   gerencia_id?: string;
   subarea?: string;
-  responsable?: string;
+  /** `[]` quita a todos. */
+  responsables: ResponsableEquipo[];
   ubicacion_id: string;
   clasificacion_id: string;
   especificaciones: Record<string, unknown>;
@@ -113,6 +160,9 @@ export interface CatalogosInventario {
   ubicaciones: UbicacionEquipo[];
   clasificaciones: Catalogo[];
   configs: ConfigTipoEquipo[];
+  /** El padrón, para elegir responsables. */
+  personas: PersonaPadron[];
 }
 
-export const ESTADOS_EQUIPO = ["Operativo", "Inoperativo", "Mantenimiento"] as const;
+/** Ver `lib/inventario/estadoEquipo.ts`: qué estado se inspecciona y cuándo. */
+export { ESTADOS_EQUIPO } from "@/lib/inventario/estadoEquipo";

@@ -27,6 +27,8 @@ export interface EquipoBackend {
   costo?: number;
   num_serie?: string;
   frecuencia_uso?: string;
+  /** Cada cuánto se inspecciona: «cotidiano» o «parada-de-planta»; se pregunta una vez. */
+  frecuencia_inspeccion?: "cotidiano" | "parada-de-planta";
   estado?: string;
   observaciones?: string;
   tipo_equipo: string;
@@ -53,7 +55,8 @@ export interface EquipoBackend {
   gerencia_id?: { _id: string; nombre: string };
   /** Sector o TAG del equipo de planta donde está montado. */
   subarea?: string;
-  responsable?: string;
+  /** Personas a cargo: con `trabajador_id` si son del padrón. */
+  responsables?: { trabajador_id?: string; nombre: string }[];
   ubicacion_id: UbicacionBackend;
   clasificacion_id: ClasificacionBackend;
   especificaciones: Record<string, unknown>;
@@ -74,6 +77,8 @@ export interface EquipoForm {
   costo?: number;
   num_serie?: string;
   frecuencia_uso?: string;
+  /** Cada cuánto se inspecciona: «cotidiano» o «parada-de-planta»; se pregunta una vez. */
+  frecuencia_inspeccion?: "cotidiano" | "parada-de-planta";
   estado?: string;
   observaciones?: string;
   tipo_equipo: string;
@@ -92,11 +97,29 @@ export interface EquipoForm {
   fotos?: FotoEquipo[];
 }
 
+/** Una fila del Excel que crea o cambia un equipo (vista previa). */
+export interface CambioDeFila {
+  hoja: string;
+  fila: number;
+  codigo: string;
+  accion: 'crear' | 'actualizar';
+  campos: string[];
+}
+
 export interface MigracionResultado {
   exito: boolean;
+  /** `true`: fue una simulación y no se escribió nada. */
+  simulado: boolean;
   creados: number;
   actualizados: number;
+  sinCambios: number;
   omitidos: number;
+  tiposNuevos: string[];
+  caracteristicasNuevas: string[];
+  responsablesSinPadron: string[];
+  cambios: CambioDeFila[];
+  /** Carpeta del respaldo hecho antes de aplicar. */
+  respaldo?: string;
   detalles: string[];
 }
 
@@ -189,15 +212,20 @@ export async function eliminarEquipo(id: string): Promise<void> {
 }
 
 // Migrar Excel (soporta subir archivo por HTTP o procesar el local del servidor si no se pasa archivo)
-export async function migrarExcel(formData?: FormData): Promise<MigracionResultado> {
+/**
+ * Importa el inventario del Excel. Con `simular`, solo dice qué haría (vista
+ * previa); al aplicar, el backend respalda el inventario antes.
+ */
+export async function migrarExcel(formData?: FormData, simular = false): Promise<MigracionResultado> {
   try {
     const headers = await getAuthHeaders();
+    const url = `${API_BASE_URL}/equipos/migrar-excel${simular ? '?simular=true' : ''}`;
     
     // Si hay un archivo subido por HTTP
     if (formData) {
       const headersForUpload = { ...headers };
       delete headersForUpload['Content-Type'];
-      const response = await fetch(`${API_BASE_URL}/equipos/migrar-excel`, {
+      const response = await fetch(url, {
         method: 'POST',
         headers: headersForUpload, // No establecer 'Content-Type' al usar FormData, fetch lo pondrá automáticamente con el boundary correcto
         body: formData,
@@ -206,7 +234,7 @@ export async function migrarExcel(formData?: FormData): Promise<MigracionResulta
     } 
     
     // De lo contrario, se solicita procesar el local
-    const response = await fetch(`${API_BASE_URL}/equipos/migrar-excel`, {
+    const response = await fetch(url, {
       method: 'POST',
       headers,
     });

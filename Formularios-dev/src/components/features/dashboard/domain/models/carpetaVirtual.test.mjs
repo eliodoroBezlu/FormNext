@@ -47,3 +47,15 @@ test("emergencia por área: cualquier mes con inspección del periodo", () => {
   assert.equal(filasEmergencia(formularios, { año: 2026, mes: 12 }).length, 0);
   assert.equal(filasEmergencia(formularios, { año: 2025, mes: null }).length, 1);
 });
+
+test("quién hizo la inspección: el nombre del padrón, o el usuario si no está", async () => {
+  const { nombreDeUsuario } = await import("./carpetaVirtual.ts");
+  const tecnicos = [{ username: "jperez", nombre: "PEREZ LOPEZ JUAN" }];
+  assert.equal(nombreDeUsuario(tecnicos, "jperez"), "PEREZ LOPEZ JUAN");
+  assert.equal(nombreDeUsuario(tecnicos, "otro"), "otro");
+  assert.equal(nombreDeUsuario(tecnicos, ""), "—");
+  assert.equal(nombreDeUsuario(tecnicos, undefined), "—");
+  // El nombre con que firmó el inspector manda sobre el usuario.
+  assert.equal(nombreDeUsuario(tecnicos, "jperez", " Choque Murillo Daniel "), "Choque Murillo Daniel");
+  assert.equal(nombreDeUsuario(tecnicos, "jperez", ""), "PEREZ LOPEZ JUAN");
+});

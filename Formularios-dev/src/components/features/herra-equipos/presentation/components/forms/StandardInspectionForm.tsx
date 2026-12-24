@@ -26,6 +26,7 @@ import { EquipmentSelectionStep } from "../selectors/EquipmentSelectionStep";
 // Reusable custom stepper components
 import { FormBreadcrumbs } from "../../../common/FormBreadcrumbs";
 import { FormStepperHeader } from "../../../common/FormStepperHeader";
+import { NotasDelControl } from "../../../common/NotasDelControl";
 import { Step5ReviewSection } from "../../../common/Step5ReviewSection";
 import { MOSTRAR_BOTON_BORRADOR } from "../../../utils/navegacion-pasos";
 import {
@@ -146,6 +147,8 @@ export function StandardInspectionForm(props: StandardInspectionFormProps) {
           <FormStepperHeader activeStep={activeStep} steps={formSteps} />
         )}
 
+        <NotasDelControl control={control} equipos={equipos} conPreguntas={activeStep === 3} />
+
         {hasSubmitErrors && Object.keys(errors).length > 0 && (
           <Alert severity="error" onClose={() => setHasSubmitErrors(false)}>
             Hay campos con errores. Revise el formulario — los campos marcados
@@ -195,6 +198,14 @@ export function StandardInspectionForm(props: StandardInspectionFormProps) {
                   setValue(ruta as Path<FormDataHerraEquipos>, valor);
                 });
 
+                // El vínculo a cada equipo elegido (uno por elemento).
+                setValue(
+                  "equipos_ids",
+                  Object.values(seleccion)
+                    .map((e) => e?._id)
+                    .filter((id): id is string => !!id),
+                );
+
                 handleSelectionChange("ROOT", seccionesElegidas);
                 handleStepChange(2);
               }}
@@ -243,6 +254,7 @@ export function StandardInspectionForm(props: StandardInspectionFormProps) {
               setValue={setValue}
               isEditMode={!!initialData}
               templateCode={template.code}
+              tiposEquipo={template.tiposEquipo}
             />
           ))}
 
@@ -256,6 +268,7 @@ export function StandardInspectionForm(props: StandardInspectionFormProps) {
             setValue={setValue}
             isEditMode={!!initialData}
             templateCode={template.code}
+            tiposEquipo={template.tiposEquipo}
           />
         )}
 

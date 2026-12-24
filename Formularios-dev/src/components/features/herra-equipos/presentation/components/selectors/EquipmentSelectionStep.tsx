@@ -1,9 +1,12 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import {
+  Alert,
   Autocomplete,
   Box,
+  CircularProgress,
   Grid,
   FormControl,
   InputLabel,
@@ -23,6 +26,15 @@ import {
 } from "../../../domain/models/SpccElementos";
 import { SpccEquipoSelectors } from "./SpccEquipoSelectors";
 import { obtenerPrestadosAhora } from "@/lib/actions/prestamo-actions";
+import {
+  guardarPreseleccion,
+  leerPreseleccion,
+  olvidarPreseleccion,
+  useControlDeUsos,
+} from "../../../application/hooks/useControlDeUsos";
+import { useFrecuenciaPendiente } from "../../../application/hooks/useFrecuenciaPendiente";
+import { useInspeccionDeEquipo } from "../../context/InspeccionDeEquipoContext";
+import { PreguntaFrecuencia } from "./PreguntaFrecuencia";
 
 const norm = (s: string) =>
   s
@@ -58,7 +70,22 @@ export function EquipmentSelectionStep({
   sections,
   onSelectMultiple,
 }: EquipmentSelectionStepProps) {
-  const [selectedArea, setSelectedArea] = useState<string>("");
+  const router = useRouter();
+
+  /**
+   * El equipo que trae el control de usos al mandar aquí desde otra plantilla
+   * (el tecle que completó sus pre-usos y viene a la frecuente): llega ya
+   * elegido, con su área.
+   */
+  const [preseleccion] = useState(() => {
+    const codigo = leerPreseleccion(templateCode);
+    const equipo = codigo ? equipos.find((e) => norm(e.codigo) === norm(codigo)) : undefined;
+    if (!equipo) return null;
+    const area = areas.find((a) => norm(a) === norm(equipo.area_id?.nombre ?? "")) ?? "";
+    return { equipo, area };
+  });
+
+  const [selectedArea, setSelectedArea] = useState<string>(preseleccion?.area ?? "");
   /**
    * Se guarda el equipo entero, no el código.
    *
@@ -66,7 +93,9 @@ export function EquipmentSelectionStep({
    * interno, diferenciados por su RFID. Seleccionando por código, cinco
    * arneses quedaban inalcanzables porque siempre se resolvía el primero.
    */
-  const [selected, setSelected] = useState<EquipoBackend | null>(null);
+  const [selected, setSelected] = useState<EquipoBackend | null>(
+    preseleccion?.area ? preseleccion.equipo : null,
+  );
 
   /**
    * Elementos SPCC de esta plantilla, si es que los tiene.
@@ -125,13 +154,46 @@ export function EquipmentSelectionStep({
     });
   }, [equipos, selectedArea]);
 
+  /**
+   * El control de usos del equipo elegido (configurado en la plantilla): se
+   * ve apenas se elige, y si le toca otra inspección el botón lleva a ella.
+   */
+  const control = useControlDeUsos(
+    templateCode,
+    esFormularioMultiple ? null : (selected?.codigo ?? null),
+  );
+  const irA = control.decision?.redirigir ? control.decision.abrir : null;
+
+  /** La frecuencia se pregunta una vez por herramienta, antes de abrir el formulario. */
+  const { puedePreguntarFrecuencia, frecuenciaDelFormulario, frecuencias, recordarFrecuencias } =
+    useInspeccionDeEquipo();
+  const { sinFrecuencia } = useFrecuenciaPendiente(puedePreguntarFrecuencia, frecuencias);
+  const [porDefinir, setPorDefinir] = useState<EquipoBackend[]>([]);
+
   const handleContinue = () => {
+    const elegidos = esFormularioMultiple ? Object.values(seleccionMultiple) : [selected];
+    const pendientes = sinFrecuencia(elegidos.filter((e): e is EquipoBackend => !!e));
+    if (pendientes.length > 0) {
+      setPorDefinir(pendientes);
+      return;
+    }
+    abrirFormulario();
+  };
+
+  const abrirFormulario = () => {
+    olvidarPreseleccion();
     if (esFormularioMultiple) {
       onSelectMultiple?.(selectedArea, seleccionMultiple);
       return;
     }
     if (!selected) return;
     onSelect(selectedArea, selected.codigo, selected);
+  };
+
+  const irALaQueToca = () => {
+    if (!irA || !selected) return;
+    guardarPreseleccion(irA, selected.codigo);
+    router.push(`/dashboard/form-herra-equipos/${encodeURIComponent(irA)}`);
   };
 
   /**
@@ -149,6 +211,23 @@ export function EquipmentSelectionStep({
 
   const etiqueta = (equipo: EquipoBackend) =>
     equipo.placa ? `${equipo.codigo} · ${equipo.placa}` : equipo.codigo;
+
+  if (porDefinir.length > 0) {
+    return (
+      <PreguntaFrecuencia
+        templateCode={templateCode}
+        templateName={templateName}
+        equipos={porDefinir}
+        area={selectedArea}
+        frecuenciaDelFormulario={frecuenciaDelFormulario}
+        onVolver={() => setPorDefinir([])}
+        onListo={(respuestas) => {
+          recordarFrecuencias(respuestas);
+          abrirFormulario();
+        }}
+      />
+    );
+  }
 
   return (
     <Card sx={{ mb: 3, p: 2, borderRadius: 2, boxShadow: "0 4px 20px rgba(0,0,0,0.05)" }}>
@@ -257,17 +336,63 @@ export function EquipmentSelectionStep({
           )}
         </Grid>
 
-        <Box display="flex" flexDirection="column" gap={2} alignItems="center">
-          <Button
-            variant="contained"
-            size="large"
-            fullWidth
-            onClick={handleContinue}
-            disabled={esFormularioMultiple ? !haySeleccionMultiple : !selected}
-            sx={{ py: 1.5, fontWeight: "bold", textTransform: "none" }}
+        {control.revisando && (
+          <Box display="flex" alignItems="center" gap={1} justifyContent="center" sx={{ mb: 2 }}>
+            <CircularProgress size={18} />
+            <Typography variant="body2" color="text.secondary">
+              Revisando el control de usos del equipo…
+            </Typography>
+          </Box>
+        )}
+        {control.error && (
+          <Alert
+            severity="error"
+            sx={{ mb: 2 }}
+            action={
+              <Button type="button" color="inherit" size="small" onClick={control.reintentar}>
+                Reintentar
+              </Button>
+            }
           >
-            Continuar
-          </Button>
+            {control.error}
+          </Alert>
+        )}
+        {control.decision?.aplica && (
+          <Alert severity={irA ? "warning" : "info"} sx={{ mb: 2 }}>
+            {control.decision.mensaje}
+          </Alert>
+        )}
+
+        <Box display="flex" flexDirection="column" gap={2} alignItems="center">
+          {irA ? (
+            <Button
+              type="button"
+              variant="contained"
+              color="warning"
+              size="large"
+              fullWidth
+              onClick={irALaQueToca}
+              sx={{ py: 1.5, fontWeight: "bold", textTransform: "none" }}
+            >
+              Ir a la inspección {irA}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="contained"
+              size="large"
+              fullWidth
+              onClick={handleContinue}
+              disabled={
+                esFormularioMultiple
+                  ? !haySeleccionMultiple
+                  : !selected || control.revisando || !!control.error
+              }
+              sx={{ py: 1.5, fontWeight: "bold", textTransform: "none" }}
+            >
+              Continuar
+            </Button>
+          )}
 
           <Button
             variant="text"

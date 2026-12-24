@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { problemaDeControlDeUsos } from "../models/ControlDeUsos"
 
 export const ResponseOptionSchema = z.object({
   label: z.string().min(1, "La etiqueta es obligatoria"),
@@ -85,7 +86,9 @@ export const VerificationFieldSchema = z.object({
    * `whitelist: true` del DTO en el backend — hay que declararlo en los dos.
    */
   valorPorDefecto: z.string().optional(),
-  obligatorio: z.boolean().optional()
+  obligatorio: z.boolean().optional(),
+  /** De qué dato del equipo se llena. Declarado aquí por la misma trampa de `z.object`. */
+  datoEquipo: z.string().optional(),
 })
 
 export const FrecuenciaInspeccionSchema = z.object({
@@ -111,7 +114,20 @@ export const FormBuilderDataSchema = z.object({
   verificationFields: z.array(VerificationFieldSchema),
   sections: z.array(SectionSchema).min(1, "Debes agregar al menos una sección al formulario"),
   campoCodigoEquipo: z.string().optional(),
+  /** Tipos de equipo que ofrece el selector (claves del catálogo). */
+  tiposEquipo: z.array(z.string()).optional(),
   frecuencia: FrecuenciaInspeccionSchema.optional(),
+  /** Cada N inspecciones, exigir otra plantilla. */
+  controlDeUsos: z
+    .object({
+      activo: z.boolean(),
+      usos: z.number(),
+      plantillaSiguiente: z.string(),
+    })
+    .optional(),
   /** Roles que ven esta plantilla. Vacío = visible para todos. */
   rolesVisibles: z.array(z.string()).optional(),
+}).superRefine((datos, ctx) => {
+  const problema = problemaDeControlDeUsos(datos.controlDeUsos, datos.code)
+  if (problema) ctx.addIssue({ code: "custom", path: ["controlDeUsos"], message: problema })
 })

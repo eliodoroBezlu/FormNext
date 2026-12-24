@@ -42,6 +42,25 @@ export enum InspectionStatus {
   REJECTED = 'rejected',
 }
 
+/** Resultado del control inteligente: qué no cumplió y cómo quedó cada equipo. */
+export interface ControlInteligente {
+  evaluadoEn: string;
+  fallas: {
+    seccion: string;
+    numero: number;
+    pregunta: string;
+    respuesta: string;
+    observacion?: string;
+  }[];
+  equipos: {
+    equipo_id: string;
+    codigo: string;
+    descripcion?: string;
+    tipo?: string;
+    resultado: "cumple" | "inoperativo";
+  }[];
+}
+
 export type ResponsesData = Record<string, Record<string, QuestionResponseUnion>>;
 
 export interface ApprovalData {
@@ -88,6 +107,10 @@ export interface FormDataHerraEquipos {
    * esto la inspección no diría cuál de los dos se revisó.
    */
   rfidEquipo?: string;
+  /** El equipo del inventario elegido en la cabecera (el vínculo; la copia va en `verification`). */
+  equipo_id?: string;
+  /** SPCC: los equipos elegidos en cada sección. */
+  equipos_ids?: string[];
   generalObservations?: string;
   responses: ResponsesData;
   outOfService?: OutOfServiceData;
@@ -103,6 +126,8 @@ export interface FormDataHerraEquipos {
   submittedBy?: string;
   submittedAt?: string;
   requiresApproval?: boolean;
+  /** Lo que decidió el control inteligente al terminarla; lo escribe el servidor. */
+  controlInteligente?: ControlInteligente;
 }
 
 export interface FormResponse {

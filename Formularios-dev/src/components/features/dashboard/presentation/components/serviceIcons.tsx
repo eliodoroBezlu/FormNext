@@ -340,6 +340,31 @@ export const LinternasIcon = (
   </svg>
 );
 
+export const CharlasIcon = (
+  <svg width="45" height="45" viewBox="0 0 64 64" fill="none">
+    {/* Lo que se explica */}
+    <path
+      d="M14 8h36a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H36l-6 6v-6H14a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z"
+      fill="currentColor"
+      fillOpacity={0.04}
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    />
+    <path d="M20 17h24M20 24h14" stroke={MARCA.acero} strokeWidth="2.5" strokeLinecap="round" />
+    {/* El grupo que asiste */}
+    <path
+      d="M8 58a8 8 0 0 1 16 0M24 58a8 8 0 0 1 16 0M40 58a8 8 0 0 1 16 0"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+    />
+    <circle cx="16" cy="45" r="3.5" stroke="currentColor" strokeWidth="2.5" />
+    <circle cx="32" cy="45" r="3.5" stroke="currentColor" strokeWidth="2.5" />
+    <circle cx="48" cy="45" r="3.5" stroke="currentColor" strokeWidth="2.5" />
+  </svg>
+);
+
 export const MisInspeccionesIcon = (
   <svg width="45" height="45" viewBox="0 0 64 64" fill="none">
     <path

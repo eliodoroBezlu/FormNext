@@ -24,7 +24,7 @@ import {
   rebuildVerification,
   verificationFieldPath,
   sanitizeVerificationObject,
-  TEMPLATE_EQUIPMENT_MAP,
+  tiposDePlantilla,
 } from "../../../types/IProps";
 import { AlertSection } from "../../../common/AlertSection";
 import { ColorCodeSection } from "../../../common/ColorCodeSection";
@@ -41,6 +41,7 @@ import { Role } from "@/lib/routePermissions";
 // Reusable stepper components
 import { FormBreadcrumbs } from "../../../common/FormBreadcrumbs";
 import { FormStepperHeader } from "../../../common/FormStepperHeader";
+import { NotasDelControl } from "../../../common/NotasDelControl";
 import { Step5ReviewSection } from "../../../common/Step5ReviewSection";
 
 import dayjs from "dayjs";
@@ -373,7 +374,7 @@ export function GroupedAccessoriesForm({
 
   // Mapped forms with equipment: show equipment selector in step 1 (new inspections only)
   const hasEquipmentSelection =
-    TEMPLATE_EQUIPMENT_MAP[template.code] !== undefined && !initialData;
+    tiposDePlantilla(template).length > 0 && !initialData;
 
   // Stepper Section Navigation Handlers
   const handleNextStep = async () => {
@@ -490,6 +491,8 @@ export function GroupedAccessoriesForm({
           <FormStepperHeader activeStep={activeStep} steps={formSteps} />
         )}
 
+        <NotasDelControl control={control} equipos={equipos} conPreguntas={activeStep === 3} />
+
         {hasSubmitErrors && Object.keys(errors).length > 0 && (
           <Alert severity="error" onClose={() => setHasSubmitErrors(false)}>
             Hay campos con errores. Revise el formulario — los campos marcados
@@ -550,6 +553,7 @@ export function GroupedAccessoriesForm({
               setValue={setValue}
               isEditMode={!!initialData}
               templateCode={template.code}
+              tiposEquipo={template.tiposEquipo}
             />
           ))}
 
@@ -564,6 +568,7 @@ export function GroupedAccessoriesForm({
               setValue={setValue}
               isEditMode={!!initialData}
               templateCode={template.code}
+              tiposEquipo={template.tiposEquipo}
             />
 
             {config.formType === "grouped" && (

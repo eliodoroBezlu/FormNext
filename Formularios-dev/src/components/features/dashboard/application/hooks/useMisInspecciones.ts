@@ -18,11 +18,14 @@ import {
 import {
   enPeriodo,
   filasEmergencia,
+  nombreDeUsuario,
   periodoInicial,
   type FilaEmergencia,
   type Periodo,
 } from "../../domain/models/carpetaVirtual";
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
+import { contar, esIsop, type CarpetaContada } from "../../domain/models/contadores";
+import { useCoberturaDelArea } from "./useCoberturaDelArea";
 
 /**
  * Estado de una fuente: lo pintado vale para la combinación de filtros `clave`. Mientras la clave
@@ -95,6 +98,11 @@ export function useMisInspecciones(usuario: Tecnico, areaInicial?: string) {
   // El nombre para reconocerlo en Emergencia: el del padrón si lo tiene (es el completo).
   const nombreTecnico =
     tecnicosDelPadron.find((t) => t.username === tecnico.username)?.nombre || tecnico.nombre;
+  // Quién hizo cada inspección de la carpeta, por su nombre.
+  const quienLaHizo = useCallback(
+    (username?: string | null, firmado?: unknown) => nombreDeUsuario(tecnicos, username, firmado),
+    [tecnicos],
+  );
 
   const porArea = vista === "area";
   const sinArea = porArea && !area;
@@ -162,16 +170,31 @@ export function useMisInspecciones(usuario: Tecnico, areaInicial?: string) {
     [emergencia.datos, periodo, porArea, nombreTecnico],
   );
 
+  // ── Cobertura del mes (solo «Por área» con un mes elegido) ─────────────
+  const cobertura = useCoberturaDelArea({
+    plantillas: herraTemplates,
+    area: porArea ? area : null,
+    anio: periodo.año,
+    mes: periodo.mes,
+  });
+
   // ── Carpetas ────────────────────────────────────────────────────────────
-  const carpetasHerra: Folder<InspectionResponse>[] = useMemo(
-    () =>
-      groupByFolder(
-        herraDelPeriodo,
-        (i) => i.templateCode,
-        (i) => herraTemplates.find((t) => t.code === i.templateCode)?.name || i.templateName || i.templateCode,
-      ),
-    [herraDelPeriodo, herraTemplates],
-  );
+  // Con cobertura, también la carpeta de una plantilla mensual sin ninguna
+  // inspección en el mes: es justo la que tiene todo pendiente.
+  const carpetasHerra: Folder<InspectionResponse>[] = useMemo(() => {
+    const carpetas = groupByFolder(
+      herraDelPeriodo,
+      (i) => i.templateCode,
+      (i) => herraTemplates.find((t) => t.code === i.templateCode)?.name || i.templateName || i.templateCode,
+    );
+    for (const p of cobertura.plantillasConCobertura) {
+      const c = cobertura.coberturas[p.code];
+      const tieneAlgo = c && (c.esperados > 0 || c.sinEquipoReconocido.length > 0);
+      if (tieneAlgo && !carpetas.some((f) => f.key === p.code))
+        carpetas.push({ key: p.code, label: p.name || p.code, rows: [] });
+    }
+    return carpetas;
+  }, [herraDelPeriodo, herraTemplates, cobertura.plantillasConCobertura, cobertura.coberturas]);
   const carpetasIso: Folder<FormInstance>[] = useMemo(
     () =>
       groupByFolder(
@@ -182,6 +205,31 @@ export function useMisInspecciones(usuario: Tecnico, areaInicial?: string) {
     [isoDelPeriodo],
   );
 
+  // ── Contadores: siguen a los filtros y a la carpeta abierta ─────────────
+  const [carpetaAbierta, setCarpetaAbierta] = useState<string | null>(null);
+  const contadores = useMemo(() => {
+    const carpetas: CarpetaContada[] = [
+      ...carpetasHerra.map((c) => ({
+        modulo: "herramientas" as const,
+        key: c.key,
+        label: c.label,
+        cantidad: c.rows.length,
+      })),
+      ...carpetasIso.map((c) => ({
+        modulo: esIsop(c.label) ? ("isop" as const) : ("iro" as const),
+        key: c.key,
+        label: c.label,
+        cantidad: c.rows.length,
+      })),
+      { modulo: "emergencia", key: "todas", label: "Sistemas de Emergencia", cantidad: filasDeEmergencia.length },
+    ];
+    return contar(carpetas, carpetaAbierta);
+  }, [carpetasHerra, carpetasIso, filasDeEmergencia, carpetaAbierta]);
+
+  const preseleccionarEquipo = useCallback(
+    (templateCode: string, codigo: string) => dashboardAdapter.preseleccionarEquipo(templateCode, codigo),
+    [],
+  );
   const downloadHerraEquipoPdf = useCallback((id: string) => dashboardAdapter.downloadHerraEquipoPdf(id), []);
   const downloadIroIsopPdf = useCallback((id: string) => dashboardAdapter.downloadIroIsopPdf(id), []);
   const downloadEmergenciaPdf = useCallback((id: string) => dashboardAdapter.downloadEmergenciaPdf(id), []);
@@ -193,17 +241,20 @@ export function useMisInspecciones(usuario: Tecnico, areaInicial?: string) {
     setTecnico,
     tecnicos,
     nombreTecnico,
+    quienLaHizo,
     area,
     setArea,
     periodo,
     setPeriodo,
 
-    totalHerra: herraDelPeriodo.length,
     loadingHerra: herra.cargando,
     errorHerra: herra.error,
     carpetasHerra,
+    coberturas: cobertura.coberturas,
+    cargandoCobertura: cobertura.cargando,
+    errorCobertura: cobertura.error,
+    preseleccionarEquipo,
 
-    totalIso: isoDelPeriodo.length,
     loadingIso: iso.cargando,
     errorIso: iso.error,
     carpetasIso,
@@ -212,7 +263,9 @@ export function useMisInspecciones(usuario: Tecnico, areaInicial?: string) {
     loadingEmergencia: emergencia.cargando,
     errorEmergencia: emergencia.error,
 
-    totalActivo: herraDelPeriodo.length + isoDelPeriodo.length + filasDeEmergencia.length,
+    contadores,
+    carpetaAbierta,
+    setCarpetaAbierta,
     cargandoAlgo: herra.cargando || iso.cargando || emergencia.cargando,
 
     downloadHerraEquipoPdf,

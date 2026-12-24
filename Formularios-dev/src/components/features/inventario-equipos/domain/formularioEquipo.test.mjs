@@ -8,13 +8,17 @@ import {
   parecidoA,
   payloadDesdeValores,
   referenciaElegida,
-  tiposDeEquipo,
   valoresDesdeEquipo,
   valoresParaDuplicar,
   valoresParaOtro,
   valoresVacios,
 } from "./formularioEquipo.ts";
-import { filtrarEquipos, filtrosVacios } from "./filtrosEquipos.ts";
+import {
+  filtrarEquipos,
+  filtrosVacios,
+  responsablesEnUso,
+  textoResponsables,
+} from "./filtrosEquipos.ts";
 
 const amoladora = {
   _id: "e1",
@@ -27,7 +31,7 @@ const amoladora = {
   costo: 0,
   num_serie: "51541v",
   tipo_equipo: "Amoladora",
-  responsable: "contratista",
+  responsables: [{ nombre: "contratista" }],
   ambito: "area",
   area_id: { _id: "TG", nombre: "TALLER GENERAL" },
   ubicacion_id: { _id: "U1", nombre: "Taller", ancestros: ["U0"] },
@@ -75,9 +79,12 @@ test("el payload manda solo la referencia del nivel elegido y opcionales vacíos
   assert.equal(s.superintendencia_id, "S1");
 });
 
-test("con configuración del tipo, solo van sus datos técnicos y los numéricos como número", () => {
+test("con configuración del tipo, solo van sus características (también las obsoletas) y los numéricos como número", () => {
   const v = { ...valoresDesdeEquipo(amoladora), especificaciones: { voltaje: "220", disco: " 7\" ", guarda: "true", rpm: "8500", vacio: "" } };
   assert.deepEqual(payloadDesdeValores(v, config).especificaciones, { voltaje: 220, disco: "7\"", guarda: true });
+  // Una obsoleta conserva su valor: dejar de pedirla no borra lo cargado.
+  const conObsoleta = { ...config, campos: [...config.campos, { name: "rpm", label: "RPM", type: "text", required: false, obsoleto: true }] };
+  assert.equal(payloadDesdeValores(v, conObsoleta).especificaciones.rpm, "8500");
   // Sin configuración se conserva lo que haya, menos lo vacío.
   assert.deepEqual(payloadDesdeValores(v).especificaciones, { voltaje: "220", disco: "7\"", guarda: "true", rpm: "8500" });
 });
@@ -86,7 +93,7 @@ test("duplicar conserva el modelo y vacía lo que identifica a la unidad", () =>
   const v = valoresParaDuplicar(amoladora);
   assert.equal(v.codigo, "");
   assert.equal(v.num_serie, "");
-  assert.equal(v.responsable, "");
+  assert.deepEqual(v.responsables, []);
   assert.deepEqual(v.fotos, []);
   assert.equal(v.modelo, "GA7040S");
   assert.equal(v.especificaciones.voltaje, "220");
@@ -144,18 +151,43 @@ test("la placa es solo de vehículos", () => {
   assert.equal(esVehiculo("Amoladora"), false);
 });
 
-test("los tipos son los configurados más los que ya existen, ordenados", () => {
-  assert.deepEqual(tiposDeEquipo([config, { tipo_equipo: "Escalera", campos: [] }], [amoladora, { ...amoladora, tipo_equipo: "Arnes" }]), [
-    "Amoladora",
-    "Arnes",
-    "Escalera",
-  ]);
-});
-
 test("filtrar por ubicación incluye lo que está dentro; el texto busca también responsable", () => {
   const f = filtrosVacios();
   assert.equal(filtrarEquipos([amoladora], { ...f, ubicacion: "U0" }).length, 1);
   assert.equal(filtrarEquipos([amoladora], { ...f, ubicacion: "U9" }).length, 0);
   assert.equal(filtrarEquipos([amoladora], { ...f, texto: "CONTRAT" }).length, 1);
   assert.equal(filtrarEquipos([amoladora], { ...f, area: "TG", tipo: "Esmeril" }).length, 0);
+});
+
+test("el payload manda los responsables con su vínculo, sin vacíos; vaciar la lista se envía", () => {
+  const v = valoresDesdeEquipo(amoladora);
+  assert.deepEqual(v.responsables, [{ nombre: "contratista" }]);
+  v.responsables = [{ trabajador_id: "t1", nombre: " Ana Quispe " }, { nombre: "  " }, { nombre: "GEO AGUAS" }];
+  assert.deepEqual(payloadDesdeValores(v).responsables, [
+    { trabajador_id: "t1", nombre: "Ana Quispe" },
+    { nombre: "GEO AGUAS" },
+  ]);
+  v.responsables = [];
+  assert.deepEqual(payloadDesdeValores(v).responsables, []);
+});
+
+test("filtrar por responsable encuentra los equipos compartidos; se muestran con « / »", () => {
+  const compartido = {
+    ...amoladora,
+    _id: "e3",
+    responsables: [
+      { trabajador_id: "t1", nombre: "Gomez Velasco Limbert" },
+      { trabajador_id: "t2", nombre: "Viñola Vargas Jose Luis" },
+    ],
+  };
+  const f = filtrosVacios();
+  assert.equal(filtrarEquipos([amoladora, compartido], { ...f, responsable: "VINOLA VARGAS JOSE LUIS" }).length, 1);
+  assert.equal(filtrarEquipos([amoladora, compartido], { ...f, texto: "limbert" }).length, 1);
+  assert.equal(textoResponsables(compartido), "Gomez Velasco Limbert / Viñola Vargas Jose Luis");
+  assert.equal(textoResponsables({}), "");
+  assert.deepEqual(responsablesEnUso([amoladora, compartido]), [
+    "contratista",
+    "Gomez Velasco Limbert",
+    "Viñola Vargas Jose Luis",
+  ]);
 });

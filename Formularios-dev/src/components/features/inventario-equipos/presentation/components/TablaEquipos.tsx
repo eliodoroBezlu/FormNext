@@ -22,6 +22,8 @@ import {
   Info as InfoIcon,
 } from "@mui/icons-material";
 import type { Equipo } from "../../domain/models/Equipo";
+import { textoResponsables } from "../../domain/filtrosEquipos";
+import { claseDeEstado, COLOR_DE_ESTADO } from "@/lib/inventario/estadoEquipo";
 
 interface Props {
   cargando: boolean;
@@ -35,6 +37,8 @@ interface Props {
   onEditar: (e: Equipo) => void;
   onDuplicar: (e: Equipo) => void;
   onEliminar: (e: Equipo) => void;
+  /** Nombre visible de un tipo (la clave si no está en el catálogo). */
+  nombreTipo: (clave: string) => string;
 }
 
 const COLUMNAS = 11;
@@ -51,6 +55,7 @@ export function TablaEquipos({
   onEditar,
   onDuplicar,
   onEliminar,
+  nombreTipo,
 }: Props) {
   return (
     <TableContainer component={Paper}>
@@ -92,7 +97,7 @@ export function TablaEquipos({
                   <Chip label={e.codigo} size="small" color="primary" variant="outlined" sx={{ fontFamily: "monospace" }} />
                 </TableCell>
                 <TableCell sx={{ fontWeight: 500 }}>{e.descripcion}</TableCell>
-                <TableCell>{e.tipo_equipo}</TableCell>
+                <TableCell>{nombreTipo(e.tipo_equipo)}</TableCell>
                 <TableCell>
                   {e.marca || "—"} / {e.modelo || "—"}
                 </TableCell>
@@ -100,12 +105,12 @@ export function TablaEquipos({
                   {e.area_id?.nombre ?? e.superintendencia_id?.nombre ?? e.gerencia_id?.nombre ?? "—"}
                 </TableCell>
                 <TableCell>{e.ubicacion_id?.ruta || e.ubicacion_id?.nombre || "—"}</TableCell>
-                <TableCell>{e.responsable || "—"}</TableCell>
+                <TableCell>{textoResponsables(e) || "—"}</TableCell>
                 <TableCell align="center">{e.cantidad}</TableCell>
                 <TableCell align="center">
                   <Chip
                     label={e.estado || "Operativo"}
-                    color={!e.estado || e.estado === "Operativo" ? "success" : e.estado === "Mantenimiento" ? "warning" : "error"}
+                    color={COLOR_DE_ESTADO[claseDeEstado(e.estado)]}
                     size="small"
                   />
                 </TableCell>

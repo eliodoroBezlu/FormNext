@@ -10,6 +10,7 @@ import {
   Chip,
   Skeleton,
   Button,
+  Alert,
 } from "@mui/material";
 import { ExpandMore, PlayArrow } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
@@ -27,6 +28,9 @@ import type { FilaEmergencia } from "../../domain/models/carpetaVirtual";
 import { CarpetaFiltros } from "./CarpetaFiltros";
 import { CarpetaTable, ChipsDeCodigo, EmptyFolders, KpiCard, ModuloSection } from "./CarpetaPiezas";
 import { MARCA } from "@/styles/marca";
+import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
+import { TarjetaCobertura } from "./TarjetaCobertura";
+import { claveDeCarpeta, esIsop, type ModuloContado } from "../../domain/models/contadores";
 
 const VIEW_ONLY_ACTIONS = { view: true, pdf: true, edit: false, excel: false, duplicate: false, delete: false };
 
@@ -45,27 +49,47 @@ export function MisInspeccionesView({ usuario, area: areaDelPerfil }: MisInspecc
     setTecnico,
     tecnicos,
     nombreTecnico,
+    quienLaHizo,
     area,
     setArea,
     periodo,
     setPeriodo,
-    totalHerra,
     loadingHerra,
     errorHerra,
     carpetasHerra,
-    totalIso,
+    coberturas,
+    cargandoCobertura,
+    errorCobertura,
+    preseleccionarEquipo,
     loadingIso,
     errorIso,
     carpetasIso,
     filasDeEmergencia,
     loadingEmergencia,
     errorEmergencia,
-    totalActivo,
+    contadores,
+    carpetaAbierta,
+    setCarpetaAbierta,
     cargandoAlgo,
     downloadHerraEquipoPdf,
     downloadIroIsopPdf,
     downloadEmergenciaPdf,
   } = useMisInspecciones(usuario, areaDelPerfil);
+
+  /** Abre la plantilla con el equipo pendiente ya elegido. */
+  const inspeccionar = (templateCode: string, codigo: string) => {
+    preseleccionarEquipo(templateCode, codigo);
+    router.push(`/dashboard/form-herra-equipos/${encodeURIComponent(templateCode)}`);
+  };
+
+  /** Una carpeta abierta a la vez: los contadores siguen a la abierta. */
+  const acordeon = (modulo: ModuloContado, key: string) => {
+    const clave = claveDeCarpeta({ modulo, key });
+    return {
+      expanded: carpetaAbierta === clave,
+      onChange: (_: React.SyntheticEvent, abrir: boolean) => setCarpetaAbierta(abrir ? clave : null),
+    };
+  };
 
   const columnasHerra: ReportColumn<InspectionResponse>[] = [
     {
@@ -83,13 +107,20 @@ export function MisInspeccionesView({ usuario, area: areaDelPerfil }: MisInspecc
       render: (row) => <ChipsDeCodigo codigos={getEquipmentIds(row)} />,
     },
     {
+      key: "realizadaPor",
+      label: "Realizada por",
+      render: (row) => quienLaHizo(row.submittedBy, row.inspectorSignature?.inspectorName),
+    },
+    {
       key: "acciones",
       label: "Acciones",
       align: "center",
       render: (row) => (
         <ReportActionButtons
           onView={() =>
-            router.push(`/dashboard/form-herra-equipos/${row.templateCode}?id=${row._id}&mode=view`)
+            router.push(
+              `/dashboard/form-herra-equipos/${encodeURIComponent(row.templateCode)}/${row._id}?mode=view&step=5`,
+            )
           }
           onDownloadPdf={() => downloadHerraEquipoPdf(row._id)}
           show={VIEW_ONLY_ACTIONS}
@@ -104,6 +135,7 @@ export function MisInspeccionesView({ usuario, area: areaDelPerfil }: MisInspecc
       label: "Fecha",
       render: (row) => (row.createdAt ? new Date(row.createdAt).toLocaleDateString("es-BO") : "N/A"),
     },
+    { key: "realizadaPor", label: "Realizada por", render: (row) => quienLaHizo(row.createdBy) },
     {
       key: "cumplimiento",
       label: "Cumplimiento",
@@ -195,21 +227,27 @@ export function MisInspeccionesView({ usuario, area: areaDelPerfil }: MisInspecc
         onPeriodo={setPeriodo}
       />
 
-      {/* KPI Row: lo del periodo elegido */}
-      <Box sx={{ display: "flex", gap: 2, mb: 3, flexWrap: "wrap" }}>
+      {/* Contadores: siguen a los filtros y a la carpeta abierta */}
+      <Box sx={{ display: "flex", gap: 2, mb: 1, flexWrap: "wrap" }}>
         {cargandoAlgo ? (
-          [1, 2].map((i) => (
+          [1, 2, 3, 4, 5].map((i) => (
             <Skeleton key={i} variant="rounded" height={80} sx={{ flex: 1, minWidth: 90, borderRadius: 2.5 }} />
           ))
         ) : (
           <>
-            <KpiCard value={totalActivo} label="Total en esta vista" color={MARCA.acero} />
-            <KpiCard value={totalHerra} label="Herramientas y Equipos" color="#2563eb" />
-            <KpiCard value={totalIso} label="IRO-ISOP" color={MARCA.petroleo} />
-            <KpiCard value={filasDeEmergencia.length} label="Sistemas de Emergencia" color="#d97706" />
+            <KpiCard value={contadores.total} label="Total en esta vista" color={MARCA.acero} />
+            <KpiCard value={contadores.herramientas} label="Herramientas y Equipos" color="#2563eb" />
+            <KpiCard value={contadores.emergencia} label="Sistemas de Emergencia" color="#d97706" />
+            <KpiCard value={contadores.iro} label="IRO" color={MARCA.petroleo} />
+            <KpiCard value={contadores.isop} label="ISOP" color={MARCA.petroleo} />
           </>
         )}
       </Box>
+      <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 3 }} aria-live="polite">
+        {contadores.carpeta
+          ? `Los contadores muestran solo la carpeta abierta: ${contadores.carpeta}.`
+          : "Abra una carpeta y los contadores mostrarán solo lo de ella."}
+      </Typography>
 
       {/* Herramientas y Equipos */}
       <ModuloSection
@@ -217,27 +255,77 @@ export function MisInspeccionesView({ usuario, area: areaDelPerfil }: MisInspecc
         loading={loadingHerra}
         error={errorHerra}
         folders={
-          carpetasHerra.length === 0 ? (
-            <EmptyFolders />
-          ) : (
-            carpetasHerra.map((folder) => (
-              <Accordion key={folder.key} disableGutters>
-                <AccordionSummary expandIcon={<ExpandMore />}>
-                  <Typography sx={{ fontWeight: 700, fontSize: "13px" }}>{folder.label}</Typography>
-                  <Chip label={folder.rows.length} size="small" sx={{ ml: 1.5, height: 20 }} />
-                </AccordionSummary>
-                <AccordionDetails>
-                  <CarpetaTable
-                    rows={folder.rows}
-                    columns={columnasHerra}
-                    rowKey={(row) => row._id}
-                    getSearchText={(row) => `${getArea(row)} ${row.status}`}
-                    emptyMessage="Sin inspecciones en esta carpeta"
-                  />
-                </AccordionDetails>
-              </Accordion>
-            ))
-          )
+          <>
+            {/* La cobertura (qué equipos faltan) es por área y por mes. */}
+            {vista === "area" && area && periodo.mes === null && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1.5 }}>
+                Elija un mes para ver, en cada carpeta, qué equipos faltan inspeccionar.
+              </Typography>
+            )}
+            {errorCobertura && (
+              <Alert severity="warning" sx={{ mb: 1.5 }}>
+                {errorCobertura}
+              </Alert>
+            )}
+            {carpetasHerra.length === 0 ? (
+              <EmptyFolders />
+            ) : (
+              carpetasHerra.map((folder) => {
+                const cobertura = coberturas[folder.key];
+                return (
+                  <Accordion key={folder.key} disableGutters {...acordeon("herramientas", folder.key)}>
+                    <AccordionSummary expandIcon={<ExpandMore />}>
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: "13px" }}>{folder.label}</Typography>
+                        <Chip label={folder.rows.length} size="small" sx={{ height: 20 }} />
+                        {cobertura &&
+                          (cobertura.pendientes.length > 0 ? (
+                            <EstadoChip
+                              etiqueta={
+                                cobertura.pendientes.length === 1
+                                  ? "1 atrasada"
+                                  : `${cobertura.pendientes.length} atrasadas`
+                              }
+                              color="warning"
+                              title="Equipos del inventario sin inspección este mes"
+                            />
+                          ) : (
+                            <EstadoChip etiqueta="Completo" color="success" />
+                          ))}
+                        {!cobertura && cargandoCobertura && (
+                          <Skeleton variant="rounded" width={90} height={20} />
+                        )}
+                      </Box>
+                    </AccordionSummary>
+                    <AccordionDetails>
+                      <Box
+                        sx={{
+                          display: "grid",
+                          gap: 2,
+                          alignItems: "start",
+                          gridTemplateColumns: { xs: "1fr", lg: cobertura ? "minmax(0, 1fr) 360px" : "1fr" },
+                        }}
+                      >
+                        <CarpetaTable
+                          rows={folder.rows}
+                          columns={columnasHerra}
+                          rowKey={(row) => row._id}
+                          getSearchText={(row) => `${getArea(row)} ${row.status}`}
+                          emptyMessage="Sin inspecciones en esta carpeta"
+                        />
+                        {cobertura && (
+                          <TarjetaCobertura
+                            cobertura={cobertura}
+                            onInspeccionar={(codigo) => inspeccionar(folder.key, codigo)}
+                          />
+                        )}
+                      </Box>
+                    </AccordionDetails>
+                  </Accordion>
+                );
+              })
+            )}
+          </>
         }
       />
 
@@ -251,7 +339,11 @@ export function MisInspeccionesView({ usuario, area: areaDelPerfil }: MisInspecc
             <EmptyFolders />
           ) : (
             carpetasIso.map((folder) => (
-              <Accordion key={folder.key} disableGutters>
+              <Accordion
+                key={folder.key}
+                disableGutters
+                {...acordeon(esIsop(folder.label) ? "isop" : "iro", folder.key)}
+              >
                 <AccordionSummary expandIcon={<ExpandMore />}>
                   <Typography sx={{ fontWeight: 700, fontSize: "13px" }}>{folder.label}</Typography>
                   <Chip label={folder.rows.length} size="small" sx={{ ml: 1.5, height: 20 }} />

@@ -6,7 +6,6 @@ import {
   darDeBajaEquipo,
   exportarInventario,
   guardarEquipo,
-  importarInventario,
   listarCatalogos,
   listarEquipos,
 } from "../../infrastructure/adapters/inventarioAdapter";
@@ -18,6 +17,7 @@ import type {
 import {
   filtrarEquipos,
   filtrosVacios,
+  responsablesEnUso,
   tiposEnUso,
   type FiltrosEquipos,
 } from "../../domain/filtrosEquipos";
@@ -38,18 +38,19 @@ const catalogosVacios = (): CatalogosInventario => ({
   ubicaciones: [],
   clasificaciones: [],
   configs: [],
+  personas: [],
 });
 
 /**
  * El inventario de equipos: la lista, sus catálogos, los filtros y las
- * acciones (guardar, dar de baja, importar y exportar el Excel).
+ * acciones (guardar, dar de baja y exportar el Excel; la importación vive en
+ * `useImportacionInventario`).
  */
 export function useInventarioEquipos() {
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [catalogos, setCatalogos] = useState<CatalogosInventario>(catalogosVacios);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [importando, setImportando] = useState(false);
   const [exportando, setExportando] = useState(false);
   const [aviso, setAviso] = useState<Aviso | null>(null);
 
@@ -122,28 +123,14 @@ export function useInventarioEquipos() {
     [avisar, recargar],
   );
 
-  const importar = useCallback(
-    async (archivo?: File) => {
-      setImportando(true);
-      try {
-        const r = await importarInventario(archivo);
-        if (r.exito) {
-          avisar(`Importación lista: ${r.creados} creados, ${r.actualizados} actualizados`, "success");
-          await Promise.all([recargar(), recargarCatalogos()]);
-        } else {
-          avisar("La importación no se completó", "error");
-        }
-      } catch (e) {
-        avisar(mensajeParaUsuario(e, "No se pudo importar el Excel"), "error");
-      } finally {
-        setImportando(false);
-      }
-    },
-    [avisar, recargar, recargarCatalogos],
-  );
+  /** Después de importar: la lista y los catálogos (puede haber tipos nuevos). */
+  const recargarTodo = useCallback(async () => {
+    await Promise.all([recargar(), recargarCatalogos()]);
+  }, [recargar, recargarCatalogos]);
 
   const filtrados = useMemo(() => filtrarEquipos(equipos, filtros), [equipos, filtros]);
   const tipos = useMemo(() => tiposEnUso(equipos), [equipos]);
+  const responsables = useMemo(() => responsablesEnUso(equipos), [equipos]);
   const visibles = useMemo(
     () => filtrados.slice(pagina * porPagina, pagina * porPagina + porPagina),
     [filtrados, pagina, porPagina],
@@ -176,7 +163,6 @@ export function useInventarioEquipos() {
     catalogos,
     cargando,
     error,
-    importando,
     exportando,
     aviso,
     avisar,
@@ -184,6 +170,7 @@ export function useInventarioEquipos() {
     filtros,
     cambiarFiltro,
     tipos,
+    responsables,
     filtrados,
     visibles,
     pagina,
@@ -192,7 +179,7 @@ export function useInventarioEquipos() {
     cambiarPorPagina,
     guardar,
     darDeBaja,
-    importar,
+    recargarTodo,
     exportar,
   };
 }

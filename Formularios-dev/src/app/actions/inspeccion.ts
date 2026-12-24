@@ -15,6 +15,7 @@ import type {
   FiltrosInspeccion,
   InspeccionExtintor,
   ExtintorAreaResponse,
+  ExtintoresDelMesResponse,
   QRGenerateRequest,
   QRGenerateResponse,
   QRCompleteResponse,
@@ -481,6 +482,21 @@ export async function obtenerExtintoresPorArea(
   );
 
   return handleApiResponse<ExtintorAreaResponse>(response);
+}
+
+/** Los extintores activos del área con su estado de inspección en ese mes y año. */
+export async function obtenerExtintoresDelMes(
+  area: string,
+  mes: string,
+  anio: number
+): Promise<ExtintoresDelMesResponse> {
+  const headers = await getAuthHeaders();
+  const params = new URLSearchParams({ area, mes, anio: String(anio) });
+  const response = await fetch(
+    `${API_BASE_URL}/inspecciones-emergencia/extintores-del-mes?${params.toString()}`,
+    { headers, cache: "no-store" }
+  );
+  return handleApiResponse<ExtintoresDelMesResponse>(response);
 }
 
 export async function generarCodigoQR(

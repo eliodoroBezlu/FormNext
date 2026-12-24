@@ -4,16 +4,35 @@ import { API_BASE_URL } from "../constants";
 import { getAuthHeaders, handleApiResponse } from "./helpers";
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
 
+/**
+ * Una característica de un tipo de equipo. `name` es la clave fija con la que
+ * se guarda el valor (vacía en una nueva: el backend la saca de la etiqueta);
+ * `label` se puede corregir sin tocar datos.
+ */
 export interface CampoFormulario {
   name: string;
   label: string;
-  type: string; // "text" | "number" | "select" | "boolean"
+  type: string; // "text" | "number" | "select" | "boolean" | "date"
   required: boolean;
   options?: string[];
+  obsoleto?: boolean;
+  orden?: number;
+  ayuda?: string;
+  unidad?: string;
+  min?: number;
+  max?: number;
 }
 
+/** Un tipo de equipo del catálogo («Tipos de equipo»). */
 export interface ConfigFormularioBackend {
+  /** Clave fija del tipo. */
   tipo_equipo: string;
+  /** Nombre visible. */
+  nombre?: string;
+  descripcion?: string;
+  /** Nombres anteriores (los reconoce el importador). */
+  alias?: string[];
+  version?: number;
   campos: CampoFormulario[];
   createdAt?: string;
   updatedAt?: string;

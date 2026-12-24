@@ -85,6 +85,25 @@ export async function aplicarSincronizacionIam(
   return handleApiResponse(response);
 }
 
+/** Una persona del padrón, lo justo para elegirla y vincularla por su `_id`. */
+export interface OpcionTrabajador {
+  _id: string;
+  nombre: string;
+  puesto?: string;
+  area?: string;
+}
+
+/** El padrón liviano, para elegir personas (p. ej. responsables de un equipo). */
+export async function obtenerOpcionesTrabajadores(): Promise<OpcionTrabajador[]> {
+  const headers = await getAuthHeaders();
+  const response = await fetch(`${API_BASE_URL}/trabajadores/opciones`, {
+    method: "GET",
+    headers,
+    cache: "no-store",
+  });
+  return await handleApiResponse<OpcionTrabajador[]>(response);
+}
+
 // Obtener todos los trabajadores
 export async function obtenerTrabajadores(): Promise<Trabajador[]> {
   try {

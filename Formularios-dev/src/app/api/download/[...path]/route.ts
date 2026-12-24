@@ -21,7 +21,7 @@ export async function GET(
   }
 
   const backendPath = path.join("/");
-  const url = `${API_BASE_URL}/${backendPath}`;
+  const url = `${API_BASE_URL}/${backendPath}${request.nextUrl.search}`;
 
   console.log("📥 [DOWNLOAD PROXY] →", url);
 

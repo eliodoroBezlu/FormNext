@@ -67,6 +67,7 @@ export function SpccEquipoSelectors({
                 ...seleccion,
                 [elemento.clave]: valor
                   ? {
+                      _id: valor._id,
                       codigo: valor.codigo,
                       marca: valor.marca,
                       descripcion: valor.descripcion,

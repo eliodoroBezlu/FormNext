@@ -18,12 +18,13 @@ import {
 } from "@mui/icons-material";
 import { useNotificationBell } from "../../application/hooks/useNotificationBell";
 import { InspectionEventCard } from "./InspectionEventCard";
+import { AvisoEquipoCard } from "./AvisoEquipoCard";
 import { alpha } from "@mui/material/styles";
 import { superficieDeMarca } from "@/styles/marca";
 
 export function NotificationBell() {
   // ✅ TODOS los hooks PRIMERO — nunca después de un return condicional
-  const { user, isSupervisorLike, notifications, unreadCount, loading, openAndRefresh } =
+  const { user, isSupervisorLike, notifications, avisos, unreadCount, loading, openAndRefresh } =
     useNotificationBell();
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
@@ -138,7 +139,7 @@ export function NotificationBell() {
             <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
               <CircularProgress size={28} sx={{ color: "primary.main" }} />
             </Box>
-          ) : notifications.length === 0 ? (
+          ) : notifications.length === 0 && avisos.length === 0 ? (
             <Box sx={{ textAlign: "center", py: 4 }}>
               <CheckCircleOutline sx={{ fontSize: 44, color: "#c7d2fe", mb: 1 }} />
               <Typography variant="body2" color="text.secondary" fontWeight={600}>
@@ -149,14 +150,20 @@ export function NotificationBell() {
               </Typography>
             </Box>
           ) : (
-            notifications.map((insp) => (
-              <InspectionEventCard
-                key={insp._id}
-                inspection={insp}
-                showApproveButton
-                compact={false}
-              />
-            ))
+            <>
+              {/* Primero lo que no puede esperar: equipos que no deben usarse. */}
+              {avisos.map((aviso) => (
+                <AvisoEquipoCard key={aviso.inspeccionId} aviso={aviso} onIr={handleClose} />
+              ))}
+              {notifications.map((insp) => (
+                <InspectionEventCard
+                  key={insp._id}
+                  inspection={insp}
+                  showApproveButton
+                  compact={false}
+                />
+              ))}
+            </>
           )}
         </Box>
 

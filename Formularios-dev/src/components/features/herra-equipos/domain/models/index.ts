@@ -7,3 +7,4 @@ export * from './Config';
 export * from './EquipmentAutofill';
 export * from './SpccElementos';
 export * from './EstadoAlEnviar';
+export * from './ControlInteligente';

@@ -1,15 +1,20 @@
 import { EquipoBackend } from "@/lib/actions/equipo-actions";
+import { valorDatoEquipo } from "./DatoEquipo";
 import {
   esCampoDeGerencia,
   esCampoDeSuperintendencia,
 } from "@/lib/organizacion/cadenaOrganizativa";
 
-// Mapea el código de plantilla al/los tipo(s) de equipo del inventario que debe
-// ofrecer para autocompletar (ver módulo equipos/ubicacion/clasificacion del backend).
+/**
+ * **Respaldo** para las plantillas que todavía no dicen qué tipos de equipo
+ * ofrecen (`tiposEquipo`, que se edita en el constructor). Las migradas con
+ * `scripts/vincular-plantillas-equipos.cjs` ya lo traen; cuando todas lo
+ * tengan, este mapa se elimina. Usar `tiposDePlantilla`, no el mapa directo.
+ */
 export const TEMPLATE_EQUIPMENT_MAP: Record<string, string[]> = {
   '1.02.P06.F39': ['Amoladora'],
   '1.02.P06.F40': ['Esmeril de banco'],
-  '2.03.P10.F05': ['TALADRO', 'Taldro de banco'],
+  '2.03.P10.F05': ['TALADRO', 'Taladro de banco'],
   '1.02.P06.F42': ['EquiposSoldar'],
   '1.02.P06.F33': ['Escalera'],
   // SPCC — los cinco tipos que conviven en la hoja `ArnesAuConAncl` del
@@ -27,6 +32,15 @@ export const TEMPLATE_EQUIPMENT_MAP: Record<string, string[]> = {
     'Retractil',
   ],
   '3.04.P48.F03': ['Vehiculos'],
+};
+
+/**
+ * Los tipos de equipo que ofrece el selector de una plantilla: los que dice
+ * la plantilla, o el mapa de respaldo si todavía no los tiene.
+ */
+export const tiposDePlantilla = (template?: { code?: string; tiposEquipo?: string[] } | null): string[] => {
+  if (template?.tiposEquipo?.length) return template.tiposEquipo;
+  return (template?.code && TEMPLATE_EQUIPMENT_MAP[template.code]) || [];
 };
 
 const normalizeLabel = (label: string): string =>
@@ -209,7 +223,17 @@ export const resolveAutofillValue = (
   area: string,
   code: string,
   equipo?: EquipoBackend,
+  /** De qué dato del equipo sale el campo, si la plantilla lo dice. */
+  datoEquipo?: string,
 ): string | undefined => {
+  // La plantilla lo dice: no se adivina por la etiqueta.
+  if (datoEquipo) {
+    if (datoEquipo === "codigo") return code || equipo?.codigo || undefined;
+    if (!equipo) return datoEquipo === "area" ? area || undefined : undefined;
+    const valor = valorDatoEquipo(datoEquipo, equipo);
+    return valor || (datoEquipo === "area" ? area : "") || undefined;
+  }
+
   // La placa se pregunta antes que el número interno: hay vehículos cuyo
   // «código» del inventario es en realidad la placa, y en ese caso es el único
   // identificador que tenemos. Si no hay placa cargada, el campo se deja vacío
@@ -262,14 +286,14 @@ export const resolveAutofillValue = (
 export const autofillEquipmentFields = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setValue: any,
-  templateFields: { label: string }[],
+  templateFields: { label: string; datoEquipo?: string }[],
   area: string,
   code: string,
   equipo?: EquipoBackend,
 ) => {
   templateFields.forEach((field) => {
     const targetKey = verificationFieldPath(field.label);
-    const value = resolveAutofillValue(field.label, area, code, equipo);
+    const value = resolveAutofillValue(field.label, area, code, equipo, field.datoEquipo);
     if (value !== undefined) {
       setValue(targetKey, value, { shouldValidate: true, shouldDirty: true });
     }
@@ -279,6 +303,9 @@ export const autofillEquipmentFields = (
   // del equipo elegido. Se guarda siempre —también vacío— para que reelegir
   // un equipo sin RFID no arrastre el del anterior.
   setValue("rfidEquipo", equipo?.rfid ?? undefined, { shouldDirty: true });
+  // El vínculo al equipo del inventario: la inspección guarda además su copia
+  // en `verification`, que no cambia si mañana se edita el equipo.
+  setValue("equipo_id", equipo?._id ?? undefined, { shouldDirty: true });
 };
 
 /**
