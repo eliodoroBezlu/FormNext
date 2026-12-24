@@ -119,7 +119,7 @@ Lo que tienen que mostrar, según la copia de producción del 24 de diciembre:
 | 4 | 8 plantillas |
 | 5 | unas 960 inspecciones |
 | 6 | 142 cuentas; 28 renombradas y 3 repetidas que se descartan |
-| 7 | 7 plantillas en mensual |
+| 7 | 6 plantillas en mensual |
 
 Los scripts 4 y 5 solo muestran estos números si los anteriores ya se aplicaron: simular, aplicar y pasar al siguiente.
 
