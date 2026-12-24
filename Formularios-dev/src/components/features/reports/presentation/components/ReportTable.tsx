@@ -15,6 +15,8 @@ export interface ReportColumn<T> {
 
 interface ReportTableBaseProps<T> {
   title?: string;
+  /** Agrega el total de filas al título («(16)»). Desactívelo si el título ya lo dice. */
+  mostrarTotalEnTitulo?: boolean;
   titleExtra?: React.ReactNode;
   columns: ReportColumn<T>[];
   rows: T[];
@@ -48,6 +50,7 @@ type ReportTableProps<T> = ReportTableBaseProps<T> &
 
 export function ReportTable<T>({
   title,
+  mostrarTotalEnTitulo = true,
   titleExtra,
   columns,
   rows,
@@ -136,7 +139,7 @@ export function ReportTable<T>({
         }}>
           {title && (
             <Typography variant="h6">
-              {title} ({totalItems})
+              {mostrarTotalEnTitulo ? `${title} (${totalItems})` : title}
             </Typography>
           )}
           {titleExtra}

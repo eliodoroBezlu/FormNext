@@ -22,6 +22,10 @@ export type ResponseType =
 export const FIXED_OPTION_COLORS: readonly string[] = ['#1976d2', '#607d8b', '#ffffff'];
 
 export const DEFAULT_OPTIONS_MAP: Partial<Record<ResponseType, ResponseOption[]>> = {
+  boolean: [
+    { value: true, label: 'Sí' },
+    { value: false, label: 'No' },
+  ],
   si_no_na: [
     { value: 'si', label: 'Sí' },
     { value: 'no', label: 'No' },

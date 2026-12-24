@@ -58,6 +58,12 @@ function getSegmentLabel(segment: string): string {
     "aprobacion": "Aprobación",
     "configuracion": "Configuración",
     "seguimiento": "Seguimiento",
+    "charlas": "Charlas",
+    "hsdms": "HSDMS",
+    "ambiente": "Medio ambiente",
+    "libre": "Charla libre",
+    "mes": "Por mes",
+    "material": "Material",
   };
 
   return map[segmentLower] || segment.replace(/-/g, " ").toUpperCase();

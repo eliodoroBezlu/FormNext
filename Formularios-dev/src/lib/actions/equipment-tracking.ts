@@ -5,19 +5,19 @@ import { getAuthHeaders, handleApiResponse } from "./helpers";
 import { API_BASE_URL } from "../constants";
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
 
-export interface CheckEquipmentStatusResponse {
-  canProceed: boolean;
-  openForm: string;
-  message: string;
-  shouldRedirect: boolean;
-  requiresFrecuente: boolean;
-  trackingData?: {
-    preUsoCount?: number;
-    usageInterval?: number;
-    remainingUses?: number;
-    lastInspection?: Date;
-  };
-  redirectToPreUso?: boolean;
+/**
+ * Qué plantilla le toca a un equipo según el control de usos (la regla que
+ * se configura en la plantilla: «cada 6 pre-usos, la frecuente»).
+ */
+export interface DecisionControlDeUsos {
+  /** `false`: la plantilla no participa de ningún control. */
+  aplica: boolean;
+  abrir: string;
+  redirigir: boolean;
+  mensaje: string;
+  usos?: number;
+  limite?: number;
+  faltan?: number;
 }
 
 export interface DisponibilidadEquipo {
@@ -56,43 +56,27 @@ export async function obtenerDisponibilidadEquipos(
   }
 }
 
-export async function checkEquipmentStatus(
-  equipmentId: string,
-  templateCode: string
-) {
+export async function verificarControlDeUsos(
+  codigo: string,
+  templateCode: string,
+): Promise<
+  { ok: true; decision: DecisionControlDeUsos } | { ok: false; error: string }
+> {
   try {
     const headers = await getAuthHeaders();
-    
-
-    // ✅ USANDO API_BASE_URL y handleApiResponse
+    const params = new URLSearchParams({ codigo, templateCode });
     const response = await fetch(
-      `${API_BASE_URL}/equipment-tracking/check-status?equipmentId=${equipmentId}&templateCode=${templateCode}`,
-      {
-        method: "GET",
-        headers,
-      }
+      `${API_BASE_URL}/equipment-tracking/control-de-usos?${params.toString()}`,
+      { method: "GET", headers, cache: "no-store" },
     );
-
-    // ✅ USANDO handleApiResponse para manejar la respuesta
-    const data = await handleApiResponse<CheckEquipmentStatusResponse>(response);
-
-    console.log("📨 [ACTION] Respuesta del backend:", data);
-
     return {
-      success: true,
-      data: {
-        canProceed: data.canProceed,
-        openForm: data.openForm,
-        shouldRedirect: data.shouldRedirect,
-        message: data.message,
-        trackingData: data.trackingData,
-      },
+      ok: true,
+      decision: await handleApiResponse<DecisionControlDeUsos>(response),
     };
   } catch (error) {
-    console.error("❌ [ACTION] Error:", error);
     return {
-      success: false,
-      error: mensajeParaUsuario(error, "Error desconocido"),
+      ok: false,
+      error: mensajeParaUsuario(error, "No se pudo revisar el control de usos del equipo"),
     };
   }
 }

@@ -44,11 +44,11 @@ export default function InventarioEquiposConfigMenu() {
     },
     {
       id: "config-formulario",
-      title: "Campos Dinámicos",
-      description: "Personaliza las especificaciones técnicas requeridas por tipo de equipo",
+      title: "Tipos de equipo",
+      description: "Las herramientas y equipos que se cargan en el inventario y las características que pide cada uno",
       icon: ListAltIcon,
       color: "#9c27b0",
-      items: ["Configurar campos", "Tipos de dato", "Requeridos"],
+      items: ["Crear tipos", "Características", "Obsoletas"],
     },
   ]
 

@@ -10,7 +10,6 @@ import {
   FormTemplateHerraEquipos,
   SelectableItemConfig,
   Section,
-  ResponsesData,
   InspectionStatus,
   estadoAlTerminarDeLlenar,
   resolverEstadoAlEnviar,
@@ -19,7 +18,7 @@ import {
   rebuildVerification,
   verificationFieldPath,
   sanitizeVerificationObject,
-  TEMPLATE_EQUIPMENT_MAP,
+  tiposDePlantilla,
   FormFeatureConfig,
   localizarPreguntas,
   esPreguntaCodigo,
@@ -468,61 +467,6 @@ export function useStandardInspectionForm({
     return approvalStatuses.includes(initialData.status as InspectionStatus);
   };
 
-  const ensureAllBooleanFields = (
-    data: FormDataHerraEquipos,
-    sections: Section[],
-  ): FormDataHerraEquipos => {
-    const result = { ...data };
-    if (!result.responses) {
-      result.responses = {};
-    }
-
-    const processSections = (secs: Section[], path: string) => {
-      secs.forEach((section, sIdx) => {
-        const sectionKey = `section_${sIdx}`;
-        const fullPath = path ? `${path}.${sectionKey}` : sectionKey;
-        const pathParts = fullPath.split(".");
-        let currentLevel: ResponsesData = result.responses!;
-
-        for (let i = 0; i < pathParts.length - 1; i++) {
-          if (!currentLevel[pathParts[i]]) {
-            currentLevel[pathParts[i]] = {};
-          }
-          currentLevel = currentLevel[pathParts[i]] as unknown as ResponsesData;
-        }
-
-        const finalKey = pathParts[pathParts.length - 1];
-        if (!currentLevel[finalKey]) {
-          currentLevel[finalKey] = {};
-        }
-
-        const sectionData = currentLevel[finalKey];
-
-        if (!section.isParent && section.questions) {
-          section.questions.forEach((question, qIdx) => {
-            if (question.responseConfig.type === "boolean") {
-              const questionKey = `q${qIdx}`;
-              if (!sectionData[questionKey]) {
-                sectionData[questionKey] = {
-                  value: false,
-                  description: "",
-                  observacion: "",
-                };
-              }
-            }
-          });
-        }
-
-        if (section.subsections && section.subsections.length > 0) {
-          processSections(section.subsections, fullPath);
-        }
-      });
-    };
-
-    processSections(sections, "");
-    return result;
-  };
-
   const handleSelectionChange = (path: string, selected: string[]) => {
     setSelectedItems((prev) => ({
       ...prev,
@@ -579,7 +523,7 @@ export function useStandardInspectionForm({
     }
 
     setHasSubmitErrors(false);
-    const completeData = ensureAllBooleanFields(data, template.sections);
+    const completeData = { ...data };
     const requiresApproval = config.approval?.enabled === true;
 
     if (requiresApproval && !isViewMode) {
@@ -639,7 +583,7 @@ export function useStandardInspectionForm({
       template.verificationFields,
     );
     if (onSaveDraft) {
-      const completeData = ensureAllBooleanFields(data, template.sections);
+      const completeData = { ...data };
       completeData.status = InspectionStatus.DRAFT;
       onSaveDraft(completeData);
     }
@@ -672,7 +616,7 @@ export function useStandardInspectionForm({
 
   // Mapped forms with equipment: show equipment selector in step 1 (new inspections only)
   const hasEquipmentSelection =
-    TEMPLATE_EQUIPMENT_MAP[template.code] !== undefined && !initialData;
+    tiposDePlantilla(template).length > 0 && !initialData;
 
   // Stepper Section Navigation Handlers
   const handleNextStep = async () => {
@@ -732,7 +676,7 @@ export function useStandardInspectionForm({
             getValues,
             template.verificationFields,
           );
-          const completeData = ensureAllBooleanFields(data, template.sections);
+          const completeData = { ...data };
 
           // Firmar cierra el llenado: se guarda con su estado definitivo, no
           // como borrador. Antes esto dejaba 328 inspecciones firmadas sin

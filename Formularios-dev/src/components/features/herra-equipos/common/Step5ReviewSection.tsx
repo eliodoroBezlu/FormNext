@@ -53,6 +53,7 @@ import { SupervisorSignature } from "./SupervisorSignature";
 import { ApprovalSection } from "./ApprovalSection";
 import { getFormConfig } from "../config/form-config.helpers";
 import { seccionesParaRevisar } from "../utils/section-utils";
+import { ResultadoDelControl } from "./ResultadoDelControl";
 import { alpha } from "@mui/material/styles";
 
 interface Step5ReviewSectionProps {
@@ -393,6 +394,10 @@ export function Step5ReviewSection({
       </Box>
 
       {pdfError && <Alert severity="error">{pdfError}</Alert>}
+
+      {yaEnviada && formData.controlInteligente && (
+        <ResultadoDelControl resultado={formData.controlInteligente} />
+      )}
 
       {/* 1. SECCIÓN: DATOS DE VERIFICACIÓN (PASO 1 Y PASO 2) */}
       <Card

@@ -9,12 +9,14 @@
  * TypeScript «borrable» (sin enums; solo imports de tipos): sus pruebas
  * corren con `yarn test`.
  */
+import type { FrecuenciaDeEquipo } from "@/lib/inventario/estadoEquipo";
 import type {
   Ambito,
   ConfigTipoEquipo,
   Equipo,
   EquipoPayload,
   FotoEquipo,
+  ResponsableEquipo,
 } from "./models/Equipo";
 
 export interface ValoresEquipo {
@@ -36,12 +38,15 @@ export interface ValoresEquipo {
   marca: string;
   modelo: string;
   num_serie: string;
-  responsable: string;
+  /** Del padrón (con su vínculo) o texto libre. Ver `responsables.ts`. */
+  responsables: ResponsableEquipo[];
   // Más datos
   cantidad: string;
   estado: string;
   codigo_antiguo: string;
   frecuencia_uso: string;
+  /** Cada cuánto se inspecciona; vacía mientras no se haya definido. */
+  frecuencia_inspeccion: "" | FrecuenciaDeEquipo;
   costo: string;
   observaciones: string;
   fotos: FotoEquipo[];
@@ -66,11 +71,12 @@ export const valoresVacios = (): ValoresEquipo => ({
   marca: "",
   modelo: "",
   num_serie: "",
-  responsable: "",
+  responsables: [],
   cantidad: "1",
   estado: "Operativo",
   codigo_antiguo: "",
   frecuencia_uso: "",
+  frecuencia_inspeccion: "",
   costo: "",
   observaciones: "",
   fotos: [],
@@ -101,11 +107,12 @@ export function valoresDesdeEquipo(e: Equipo): ValoresEquipo {
     marca: texto(e.marca),
     modelo: texto(e.modelo),
     num_serie: texto(e.num_serie),
-    responsable: texto(e.responsable),
+    responsables: e.responsables ?? [],
     cantidad: texto(e.cantidad ?? 1),
     estado: e.estado || "Operativo",
     codigo_antiguo: texto(e.codigo_antiguo),
     frecuencia_uso: texto(e.frecuencia_uso),
+    frecuencia_inspeccion: e.frecuencia_inspeccion ?? "",
     // Un 0 guardado casi siempre es «no se cargó», no un costo real.
     costo: e.costo ? String(e.costo) : "",
     observaciones: texto(e.observaciones),
@@ -127,9 +134,11 @@ export function valoresParaDuplicar(e: Equipo): ValoresEquipo {
     codigo_parte: "",
     placa: "",
     num_serie: "",
-    responsable: "",
+    responsables: [],
     codigo_antiguo: "",
     observaciones: "",
+    // De cada unidad se responde la suya.
+    frecuencia_inspeccion: "",
     fotos: [],
     rfid: "",
   };
@@ -172,9 +181,10 @@ const opcional = (v: string): string | undefined => v.trim() || undefined;
  *
  * - Solo va la referencia del nivel elegido (área, superintendencia o
  *   gerencia): con dos, el equipo parecería pertenecer a ambos.
- * - Con configuración del tipo, solo van sus datos técnicos (al cambiar de
- *   tipo no quedan restos del anterior), los numéricos como número y los
- *   de sí/no como booleano.
+ * - Con configuración del tipo, solo van sus características —también las
+ *   obsoletas, para no perder lo cargado— (al cambiar de tipo no quedan
+ *   restos del anterior), los numéricos como número y los de sí/no como
+ *   booleano.
  */
 export function payloadDesdeValores(
   v: ValoresEquipo,
@@ -206,6 +216,7 @@ export function payloadDesdeValores(
     costo: numero(v.costo),
     num_serie: opcional(v.num_serie),
     frecuencia_uso: opcional(v.frecuencia_uso),
+    frecuencia_inspeccion: v.frecuencia_inspeccion || undefined,
     estado: v.estado || "Operativo",
     observaciones: opcional(v.observaciones),
     tipo_equipo: v.tipo_equipo,
@@ -216,7 +227,10 @@ export function payloadDesdeValores(
     superintendencia_id: v.ambito === "superintendencia" ? v.superintendencia_id : undefined,
     gerencia_id: v.ambito === "gerencia" ? v.gerencia_id : undefined,
     subarea: opcional(v.subarea),
-    responsable: opcional(v.responsable),
+    // El backend termina de limpiarlos y de vincularlos al padrón.
+    responsables: v.responsables
+      .map((r) => ({ ...(r.trabajador_id ? { trabajador_id: r.trabajador_id } : {}), nombre: r.nombre.trim() }))
+      .filter((r) => r.nombre),
     ubicacion_id: v.ubicacion_id,
     clasificacion_id: v.clasificacion_id,
     especificaciones,
@@ -234,14 +248,6 @@ export function referenciaElegida(v: Pick<ValoresEquipo, "ambito" | "area_id" | 
 /** La placa solo tiene sentido en vehículos. */
 export const esVehiculo = (tipo: string): boolean =>
   /veh[ií]culo|camioneta|cami[oó]n|minib[uú]s|\bbus\b|montacarga/i.test(tipo);
-
-/** Los tipos que se pueden elegir: los configurados y los que ya hay en el inventario. */
-export function tiposDeEquipo(configs: ConfigTipoEquipo[], equipos: Equipo[]): string[] {
-  const tipos = new Set<string>();
-  for (const c of configs) if (c.tipo_equipo) tipos.add(c.tipo_equipo);
-  for (const e of equipos) if (e.tipo_equipo) tipos.add(e.tipo_equipo);
-  return [...tipos].sort((a, b) => a.localeCompare(b, "es"));
-}
 
 /**
  * La clasificación que más tienen los equipos de ese tipo (todas las
@@ -278,7 +284,7 @@ export interface OpcionTexto {
   usos: number;
 }
 
-type CampoTexto = "marca" | "modelo" | "responsable" | "frecuencia_uso";
+type CampoTexto = "marca" | "modelo" | "frecuencia_uso";
 
 /**
  * Los valores ya cargados de un campo, para sugerirlos al escribir. Las

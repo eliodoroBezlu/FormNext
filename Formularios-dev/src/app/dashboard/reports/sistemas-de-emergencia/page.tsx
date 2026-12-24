@@ -15,6 +15,7 @@ import {
   Button,
   Container,
   Chip,
+  Tooltip,
 } from "@mui/material";
 import {
   Search as SearchIcon,
@@ -29,11 +30,13 @@ import {
   descargarZipInspeccionesEmergenciaCliente,
 } from "@/lib/actions/client";
 import {
-  obtenerExtintoresPorArea,
+  obtenerExtintoresDelMes,
   obtenerSistemasEmergenciaReport,
 } from "@/app/actions/inspeccion";
 import type {
-  ExtintorBackend,
+  EstadoExtintorDelMes,
+  ExtintorDelMes,
+  ExtintoresDelMesResponse,
   FiltrosInspeccion,
   InspeccionServiceExport,
 } from "@/types/formTypes";
@@ -81,6 +84,28 @@ const ORDEN_MESES = [
 ];
 
 /** Desde el primer año con formularios hasta el actual, el más reciente primero. */
+/** Cómo se muestra cada estado del extintor en el mes. */
+const ESTADO_EXTINTOR: Record<
+  EstadoExtintorDelMes,
+  { etiqueta: string; color: "success" | "warning" | "error" }
+> = {
+  inspeccionado: { etiqueta: "Inspeccionado", color: "success" },
+  con_observaciones: { etiqueta: "Con observaciones", color: "warning" },
+  no_inspeccionado: { etiqueta: "No inspeccionado", color: "error" },
+};
+
+const mesLegible = (mes: string) => mes.charAt(0) + mes.slice(1).toLowerCase();
+
+/** «2026-10-05» → «05/10/2026»; vacío si no hay fecha. */
+const fechaCorta = (fecha?: string) => {
+  const m = fecha?.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : fecha || "—";
+};
+
+const resumenTexto = (r: ExtintoresDelMesResponse["resumen"]) =>
+  `${r.inspeccionados + r.conObservaciones} de ${r.total} inspeccionados` +
+  (r.conObservaciones ? ` (${r.conObservaciones} con observaciones)` : "");
+
 const GESTIONES = Array.from({ length: new Date().getFullYear() - 2024 + 1 }, (_, i) =>
   String(new Date().getFullYear() - i),
 );
@@ -162,7 +187,12 @@ function ListaInspeccionesComponent() {
    */
   const ultimaBusqueda = useRef<string | null>(null);
 
-  const [extintores, setExtintores] = useState<ExtintorBackend[]>([]);
+  const [extintores, setExtintores] = useState<ExtintorDelMes[]>([]);
+  /** El mes y año de la tabla de extintores, con su resumen. */
+  const [extintoresDelMes, setExtintoresDelMes] = useState<Omit<
+    ExtintoresDelMesResponse,
+    "extintores"
+  > | null>(null);
 
   // ── Permisos ──────────────────────────────────────────────────────────────
   // (Migrados al sistema granular de permisos)
@@ -316,16 +346,20 @@ function ListaInspeccionesComponent() {
       setError("Por favor selecciona un área para ver los extintores");
       return;
     }
+    // El estado es el del mes y la gestión elegidos; sin ellos, el mes en curso.
+    const hoy = new Date();
+    const mes = mesFilter || MESES[hoy.getMonth()];
+    const anio = Number(gestionFilter) || hoy.getFullYear();
     try {
       setLoadingExtintores(true);
       setError(null);
-      const response = await obtenerExtintoresPorArea(areaFilter);
-      if (response?.extintores && Array.isArray(response.extintores)) {
-        setExtintores(response.extintores);
-      } else {
-        setExtintores([]);
-        setError("La respuesta del servidor no tiene el formato esperado");
-      }
+      const { extintores: lista, ...periodo } = await obtenerExtintoresDelMes(
+        areaFilter,
+        mes,
+        anio,
+      );
+      setExtintores(lista);
+      setExtintoresDelMes(periodo);
       setMostrarExtintores(true);
       setMostrarResultados(false);
     } catch (err) {
@@ -344,6 +378,7 @@ function ListaInspeccionesComponent() {
     setGestionFilter("");
     setInspecciones([]);
     setExtintores([]);
+    setExtintoresDelMes(null);
     setMostrarResultados(false);
     setMostrarExtintores(false);
     setError(null);
@@ -430,22 +465,39 @@ function ListaInspeccionesComponent() {
   ];
 
   // ── Columnas de extintores ────────────────────────────────────────────────
-  const columnasExtintores: ReportColumn<ExtintorBackend>[] = [
+  const columnasExtintores: ReportColumn<ExtintorDelMes>[] = [
     { key: "area", label: "Área" },
     { key: "tag", label: "Tag" },
     { key: "CodigoExtintor", label: "Código Extintor" },
     { key: "Ubicacion", label: "Ubicación" },
     {
-      key: "inspeccionado",
-      label: "Estado Inspección",
+      key: "estadoMes",
+      label: extintoresDelMes
+        ? `Inspección ${mesLegible(extintoresDelMes.mes)} ${extintoresDelMes.anio}`
+        : "Estado Inspección",
       align: "center",
-      render: (row) => (
-        <Chip
-          label={row.inspeccionado ? "Inspeccionado" : "No Inspeccionado"}
-          color={row.inspeccionado ? "success" : "error"}
-          size="small"
-        />
-      ),
+      render: (row) => {
+        const chip = (
+          <Chip
+            label={ESTADO_EXTINTOR[row.estadoMes].etiqueta}
+            color={ESTADO_EXTINTOR[row.estadoMes].color}
+            size="small"
+          />
+        );
+        const detalle = [
+          row.fallas.length ? `Con X: ${row.fallas.join(", ")}` : "",
+          row.observaciones ?? "",
+        ]
+          .filter(Boolean)
+          .join(". ");
+        return detalle ? <Tooltip title={detalle}>{chip}</Tooltip> : chip;
+      },
+    },
+    {
+      key: "fechaInspeccion",
+      label: "Fecha",
+      align: "center",
+      render: (row) => fechaCorta(row.fechaInspeccion),
     },
     {
       key: "activo",
@@ -576,7 +628,12 @@ function ListaInspeccionesComponent() {
         {mostrarExtintores && (
           <Box sx={{ mb: 4 }}>
             <ReportTable
-              title={`Extintores del Área: ${areaFilter}`}
+              title={
+                extintoresDelMes
+                  ? `Extintores de ${extintoresDelMes.area} · ${mesLegible(extintoresDelMes.mes)} ${extintoresDelMes.anio} · ${resumenTexto(extintoresDelMes.resumen)}`
+                  : `Extintores del Área: ${areaFilter}`
+              }
+              mostrarTotalEnTitulo={!extintoresDelMes}
               titleExtra={
                 mostrarResultados ? (
                   <Button

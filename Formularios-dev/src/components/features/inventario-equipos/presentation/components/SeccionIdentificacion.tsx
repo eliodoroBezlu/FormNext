@@ -6,6 +6,8 @@ import { useFormContext, useWatch } from "react-hook-form";
 import type { OpcionTexto, ValoresEquipo } from "../../domain/formularioEquipo";
 import type { SugerenciaCodigo } from "../../domain/codigoEquipo";
 import { CampoSugerido, CampoTexto } from "./CamposEquipo";
+import { CampoResponsables } from "./CampoResponsables";
+import type { OpcionResponsable } from "../../domain/responsables";
 import { TituloSeccion } from "./TituloSeccion";
 
 interface Props {
@@ -15,7 +17,7 @@ interface Props {
   validarCodigo: (valor: string) => string | true;
   mostrarPlaca: boolean;
   marcaParecida: string | null;
-  opciones: { marcas: OpcionTexto[]; modelos: OpcionTexto[]; responsables: OpcionTexto[] };
+  opciones: { marcas: OpcionTexto[]; modelos: OpcionTexto[]; responsables: OpcionResponsable[] };
 }
 
 /** Por qué se propone ese código: el usuario ve de dónde sale y puede cambiarlo. */
@@ -112,11 +114,10 @@ export function SeccionIdentificacion({
         </Grid>
 
         <Grid size={{ xs: 12, sm: mostrarPlaca ? 6 : 12 }}>
-          <CampoSugerido
-            nombre="responsable"
-            label="Responsable"
+          <CampoResponsables
+            label="Responsables"
             opciones={opciones.responsables}
-            ayuda="Persona que tiene el equipo a cargo, si está asignado."
+            ayuda="Una o varias personas del padrón. Si no está (un taller, un contratista), escríbalo."
           />
         </Grid>
         {mostrarPlaca && (

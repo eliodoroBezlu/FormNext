@@ -29,6 +29,7 @@ import {
   ConfiguracionIcon,
   MisInspeccionesIcon,
   LinternasIcon,
+  CharlasIcon,
 } from "@/components/features/dashboard/presentation/components/serviceIcons";
 
 interface User {
@@ -154,6 +155,16 @@ const serviceItems = [
       "inspector_asignado",
     ],
     icon: MisInspeccionesIcon,
+  },
+  {
+    id: "charlas",
+    title: "Charlas",
+    subtitle: "Difusiones y asistencia",
+    href: "/dashboard/charlas",
+    color: MARCA.acero,
+    // Los mismos que admite el servidor en `/charlas`.
+    roles: ["admin", "supervisor", "superintendente", "tecnico", "inspector"],
+    icon: CharlasIcon,
   },
   {
     id: "linternas",

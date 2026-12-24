@@ -9,7 +9,8 @@ import {
   Domain as DomanIcon,
   Accessibility as AccessibilityIcon,
   Build as BuildIcon,
-  History as HistoryIcon
+  History as HistoryIcon,
+  EventBusy as EventBusyIcon,
 } from "@mui/icons-material";
 
 
@@ -85,6 +86,15 @@ const SettingsPage: React.FC = () => {
       icon: BuildIcon,
       color: "#009688",
       items: ["Equipos", "Ubicaciones", "Clasificaciones", "Campos dinámicos"],
+    },
+    {
+      id: "paradas-planta",
+      title: "Paradas de planta",
+      description:
+        "Los meses con parada de planta: en ellos se inspeccionan los equipos en estado «Parada de planta»",
+      icon: EventBusyIcon,
+      color: "#0369a1",
+      items: ["Calendario", "Por mes", "Toda la planta"],
     },
     {
       id: "inspecciones/gestion",

@@ -18,6 +18,9 @@ import {
 } from "@/lib/actions/instance-actions";
 import { obtenerSistemasEmergenciaReport } from "@/app/actions/inspeccion";
 import { obtenerTecnicosConUsuario } from "@/lib/actions/trabajador-actions";
+import { obtenerCobertura } from "@/lib/actions/cobertura-actions";
+import { obtenerAvisosDeEquipos } from "@/lib/actions/graficos-herramientas-actions";
+import { guardarPreseleccion } from "@/components/features/herra-equipos/application/hooks/useControlDeUsos";
 import {
   descargarPdfHerraEquipoCliente,
   descargarPdfIroIsopCliente,
@@ -44,6 +47,24 @@ export interface EmergenciaReportFilters {
 }
 
 export const dashboardAdapter = {
+  /** Cobertura mensual de una plantilla en un área (tarjeta de pendientes). */
+  async getCobertura(consulta: { templateCode: string; area: string; anio: number; mes: number }) {
+    return obtenerCobertura(consulta);
+  },
+
+  /**
+   * Deja elegido el equipo para la plantilla: al abrirla, el selector lo trae
+   * marcado (lo mismo que usa el control de usos).
+   */
+  preseleccionarEquipo(templateCode: string, codigo: string) {
+    guardarPreseleccion(templateCode, codigo);
+  },
+
+  /** Los equipos que una inspección dejó inoperativos en los últimos días. */
+  async getAvisosDeEquipos(area?: string) {
+    return obtenerAvisosDeEquipos(area);
+  },
+
   /** Inspecciones de Herramientas y Equipos (propias o filtradas). */
   async getHerraEquiposInspections(filtros?: HerraEquiposFilters) {
     return getInspectionsHerraEquipos(filtros);

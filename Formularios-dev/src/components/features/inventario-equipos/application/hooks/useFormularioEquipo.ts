@@ -18,7 +18,6 @@ import {
   parecidoA,
   payloadDesdeValores,
   referenciaElegida,
-  tiposDeEquipo,
   valoresDesdeEquipo,
   valoresParaDuplicar,
   valoresParaOtro,
@@ -26,6 +25,8 @@ import {
   type ValoresEquipo,
 } from "../../domain/formularioEquipo";
 import { codigoParteDesde, equipoConCodigo, sugerirCodigo } from "../../domain/codigoEquipo";
+import { opcionesResponsables } from "../../domain/responsables";
+import { nombreDeClave, opcionesDeTipo } from "../../domain/tiposEquipo";
 import type { Severidad } from "./useInventarioEquipos";
 
 /** Cómo se abrió el formulario. */
@@ -81,9 +82,14 @@ export function useFormularioEquipo({ modo, equipos, catalogos, guardar, avisar,
   const editando = modo.tipo === "editar";
   const idActual = modo.tipo === "editar" ? modo.equipo._id : undefined;
 
+  /** La descripción que se pone sola al elegir el tipo: su nombre («Equipos de soldar»). */
+  const nombreTipo = useCallback((t: string) => nombreDeClave(catalogos.configs, t), [catalogos.configs]);
   const auto = useRef<Autollenado>({
     ...sinAutollenado(),
-    descripcion: iniciales.descripcion === iniciales.tipo_equipo ? iniciales.descripcion : "",
+    descripcion:
+      iniciales.tipo_equipo && iniciales.descripcion === nombreDeClave(catalogos.configs, iniciales.tipo_equipo)
+        ? iniciales.descripcion
+        : "",
   });
   /** Sube con «Guardar y agregar otro»: vuelve a proponer el código aunque nada más cambie. */
   const [ronda, setRonda] = useState(0);
@@ -139,9 +145,14 @@ export function useFormularioEquipo({ modo, equipos, catalogos, guardar, avisar,
       const v = getValues();
       setValue("tipo_equipo", nuevo, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
       setValue("especificaciones", {}, { shouldDirty: true });
-      if (libre(v.descripcion, auto.current.descripcion) || v.descripcion === v.tipo_equipo) {
-        setValue("descripcion", nuevo, { shouldDirty: true });
-        auto.current.descripcion = nuevo;
+      const nombre = nuevo ? nombreTipo(nuevo) : "";
+      if (
+        libre(v.descripcion, auto.current.descripcion) ||
+        v.descripcion === v.tipo_equipo ||
+        (v.tipo_equipo && v.descripcion === nombreTipo(v.tipo_equipo))
+      ) {
+        setValue("descripcion", nombre, { shouldDirty: true });
+        auto.current.descripcion = nombre;
         clearErrors("descripcion");
       }
       if (!editando) {
@@ -153,7 +164,7 @@ export function useFormularioEquipo({ modo, equipos, catalogos, guardar, avisar,
         }
       }
     },
-    [editando, equipos, getValues, setValue, clearErrors],
+    [editando, equipos, getValues, setValue, clearErrors, nombreTipo],
   );
 
   /** Vuelve a poner el código propuesto después de haberlo cambiado a mano. */
@@ -177,13 +188,13 @@ export function useFormularioEquipo({ modo, equipos, catalogos, guardar, avisar,
 
   const opciones = useMemo(
     () => ({
-      tipos: tiposDeEquipo(catalogos.configs, equipos),
+      tipos: opcionesDeTipo(catalogos.configs),
       marcas: opcionesDe(equipos, "marca"),
       modelos: opcionesDe(equipos, "modelo", (e) => !marca?.trim() || clave(e.marca ?? "") === clave(marca)),
-      responsables: opcionesDe(equipos, "responsable"),
+      responsables: opcionesResponsables(equipos, catalogos.personas),
       frecuencias: opcionesDe(equipos, "frecuencia_uso"),
     }),
-    [catalogos.configs, equipos, marca],
+    [catalogos.configs, catalogos.personas, equipos, marca],
   );
   const marcaParecida = useMemo(() => parecidoA(marca ?? "", opciones.marcas), [marca, opciones.marcas]);
 
@@ -202,7 +213,7 @@ export function useFormularioEquipo({ modo, equipos, catalogos, guardar, avisar,
         reset(valoresParaOtro(v));
         auto.current = {
           ...sinAutollenado(),
-          descripcion: v.descripcion === v.tipo_equipo ? v.descripcion : "",
+          descripcion: v.descripcion === nombreTipo(v.tipo_equipo) ? v.descripcion : "",
           clasificacion_id: v.clasificacion_id,
         };
         setRonda((r) => r + 1);

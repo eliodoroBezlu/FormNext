@@ -1,8 +1,8 @@
 "use client";
 
 import type React from "react";
-import { useCallback, useEffect } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { useCallback, useEffect, useMemo } from "react";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { ROLES_ASIGNABLES_A_PLANTILLA } from "@/lib/routePermissions";
 import {
   Alert,
@@ -24,6 +24,11 @@ import { FormBuilderDataSchema } from "../../../domain/schemas/builderSchemas";
 import { SectionBuilder } from "./SectionBuilder";
 import { CamposVerificacionBuilder } from "./CamposVerificacionBuilder";
 import { FrecuenciaInspeccionCard } from "./FrecuenciaInspeccionCard";
+import { EquiposDePlantillaCard } from "./EquiposDePlantillaCard";
+import { ControlDeUsosCard } from "./ControlDeUsosCard";
+import { usePlantillasParaControl } from "../../../application/hooks/useControlDeUsos";
+import { useCatalogoTiposEquipo } from "../../../application/hooks/useCatalogoTiposEquipo";
+import { opcionesDatoEquipo } from "../../../domain/models/DatoEquipo";
 import type { FormBuilderDataHerraEquipos, FormTemplateHerraEquipos } from "../../../domain/models/BuilderTypes";
 
 interface FormBuilderProps {
@@ -80,6 +85,16 @@ export const FormBuilder: React.FC<FormBuilderProps> = ({ template, onSave, onCa
   }, [template, mode, reset]);
 
   const { fields: sections, append, remove } = useFieldArray({ control, name: "sections" });
+
+  // Con tipos de equipo elegidos, cada campo de la cabecera puede decir de qué
+  // dato del equipo se llena (los fijos y las características de esos tipos).
+  const { tipos: catalogoTipos, cargado: catalogoCargado } = useCatalogoTiposEquipo();
+  const tiposElegidos = useWatch({ control, name: "tiposEquipo" });
+  const plantillas = usePlantillasParaControl();
+  const opcionesDato = useMemo(
+    () => ((tiposElegidos?.length ?? 0) > 0 ? opcionesDatoEquipo(catalogoTipos, tiposElegidos ?? []) : []),
+    [catalogoTipos, tiposElegidos],
+  );
 
   const addSection = (isParent: boolean) =>
     append({
@@ -217,7 +232,22 @@ export const FormBuilder: React.FC<FormBuilderProps> = ({ template, onSave, onCa
 
         <FrecuenciaInspeccionCard control={control} setValue={setValue} disabled={isReadOnly} />
 
-        <CamposVerificacionBuilder control={control} setValue={setValue} disabled={isReadOnly} />
+        <EquiposDePlantillaCard
+          control={control}
+          catalogo={catalogoTipos}
+          catalogoCargado={catalogoCargado}
+          disabled={isReadOnly}
+        />
+
+        <ControlDeUsosCard control={control} setValue={setValue} disabled={isReadOnly} plantillas={plantillas} />
+
+        <CamposVerificacionBuilder
+          control={control}
+          setValue={setValue}
+          disabled={isReadOnly}
+          opcionesDato={opcionesDato}
+          catalogoCargado={catalogoCargado}
+        />
 
         {!isReadOnly && (
           <Box display="flex" gap={2} mb={3}>

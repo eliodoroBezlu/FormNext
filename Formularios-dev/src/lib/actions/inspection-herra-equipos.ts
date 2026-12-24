@@ -69,6 +69,10 @@ interface InspectionPayload {
   templateCode: string;
   templateName?: string;
   verification: Record<string, string | number>;
+  /** El equipo del inventario elegido (en el SPCC, uno por elemento). */
+  equipo_id?: string;
+  equipos_ids?: string[];
+  rfidEquipo?: string;
   responses: Record<string, Record<string, QuestionResponseUnion>>;
   generalObservations?: string;
   inspectorSignature?: Record<string, string | number>;
@@ -117,6 +121,9 @@ function mapFormDataToPayload(
     templateCode,
     templateName: additionalData?.templateName,
     verification: formData.verification || {},
+    equipo_id: formData.equipo_id || undefined,
+    equipos_ids: formData.equipos_ids?.length ? formData.equipos_ids : undefined,
+    rfidEquipo: formData.rfidEquipo || undefined,
     responses,
     generalObservations: formData.generalObservations,
     inspectorSignature: formData.inspectorSignature,

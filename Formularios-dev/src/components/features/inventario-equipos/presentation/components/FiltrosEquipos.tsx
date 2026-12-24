@@ -1,9 +1,10 @@
 "use client";
 
-import { Grid, IconButton, MenuItem, Paper, TextField } from "@mui/material";
+import { Autocomplete, Grid, IconButton, MenuItem, Paper, TextField } from "@mui/material";
 import { Clear as ClearIcon } from "@mui/icons-material";
 import { SelectorUbicacion } from "@/components/features/ubicaciones/presentation/components/SelectorUbicacion";
 import type { FiltrosEquipos as Filtros } from "../../domain/filtrosEquipos";
+import { nombreDeClave } from "../../domain/tiposEquipo";
 import type { CatalogosInventario } from "../../domain/models/Equipo";
 
 interface Props {
@@ -11,13 +12,15 @@ interface Props {
   cambiar: <K extends keyof Filtros>(campo: K, valor: Filtros[K]) => void;
   catalogos: CatalogosInventario;
   tipos: string[];
+  /** Las personas que tienen algún equipo. */
+  responsables: string[];
 }
 
-export function FiltrosEquipos({ filtros, cambiar, catalogos, tipos }: Props) {
+export function FiltrosEquipos({ filtros, cambiar, catalogos, tipos, responsables }: Props) {
   return (
     <Paper sx={{ p: 2, mb: 3 }}>
       <Grid container spacing={2} alignItems="center">
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
           <TextField
             fullWidth
             size="small"
@@ -36,7 +39,7 @@ export function FiltrosEquipos({ filtros, cambiar, catalogos, tipos }: Props) {
             }}
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <TextField
             select
             fullWidth
@@ -55,7 +58,7 @@ export function FiltrosEquipos({ filtros, cambiar, catalogos, tipos }: Props) {
             ))}
           </TextField>
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2 }}>
           <SelectorUbicacion
             opciones={catalogos.ubicaciones}
             valor={filtros.ubicacion || null}
@@ -65,7 +68,7 @@ export function FiltrosEquipos({ filtros, cambiar, catalogos, tipos }: Props) {
             size="small"
           />
         </Grid>
-        <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+        <Grid size={{ xs: 12, sm: 6, md: 6, lg: 2 }}>
           <TextField
             select
             fullWidth
@@ -79,10 +82,20 @@ export function FiltrosEquipos({ filtros, cambiar, catalogos, tipos }: Props) {
             </MenuItem>
             {tipos.map((t) => (
               <MenuItem key={t} value={t}>
-                {t}
+                {nombreDeClave(catalogos.configs, t)}
               </MenuItem>
             ))}
           </TextField>
+        </Grid>
+        <Grid size={{ xs: 12, sm: 12, md: 6, lg: 3 }}>
+          <Autocomplete
+            size="small"
+            autoHighlight
+            options={responsables}
+            value={filtros.responsable || null}
+            onChange={(_, v) => cambiar("responsable", v ?? "")}
+            renderInput={(params) => <TextField {...params} label="Responsable" placeholder="Todos" />}
+          />
         </Grid>
       </Grid>
     </Paper>

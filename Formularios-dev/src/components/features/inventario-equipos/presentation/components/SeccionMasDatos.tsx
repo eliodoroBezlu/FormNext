@@ -6,10 +6,11 @@ import { ExpandMore } from "@mui/icons-material";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { FotosEquipo } from "@/components/features/herra-equipos/presentation/components/management/FotosEquipo";
 import { numero, type OpcionTexto, type ValoresEquipo } from "../../domain/formularioEquipo";
+import { ETIQUETA_DE_FRECUENCIA, FRECUENCIAS_DE_INSPECCION } from "@/lib/inventario/estadoEquipo";
 import { ESTADOS_EQUIPO } from "../../domain/models/Equipo";
 import { CampoSelect, CampoSugerido, CampoTexto } from "./CamposEquipo";
 
-const CAMPOS_DE_LA_SECCION = ["cantidad", "costo", "estado", "codigo_antiguo", "frecuencia_uso", "observaciones"] as const;
+const CAMPOS_DE_LA_SECCION = ["cantidad", "costo", "estado", "codigo_antiguo", "frecuencia_uso", "frecuencia_inspeccion", "observaciones"] as const;
 
 /**
  * 4. Lo opcional, plegado: casi nunca cambia al cargar. Se abre solo si tiene
@@ -20,6 +21,9 @@ export function SeccionMasDatos({ frecuencias }: { frecuencias: OpcionTexto[] })
   const [abierta, setAbierta] = useState(false);
   const conError = CAMPOS_DE_LA_SECCION.some((c) => formState.errors[c]);
   const [estado, cantidad, fotos] = useWatch({ control, name: ["estado", "cantidad", "fotos"] });
+
+  // Una vez definida se puede cambiar, pero no volver a dejarla sin definir.
+  const sinDefinir = !formState.defaultValues?.frecuencia_inspeccion;
 
   const resumen = [
     estado || "Operativo",
@@ -81,6 +85,17 @@ export function SeccionMasDatos({ frecuencias }: { frecuencias: OpcionTexto[] })
               }}
               ayuda="Déjelo vacío si no lo sabe."
               slotProps={{ htmlInput: { inputMode: "decimal" } }}
+            />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <CampoSelect
+              nombre="frecuencia_inspeccion"
+              label="Frecuencia de inspección"
+              ayuda="Las de parada solo se piden en los meses de parada de planta."
+              opciones={[
+                ...(sinDefinir ? [{ valor: "", etiqueta: "Sin definir" }] : []),
+                ...FRECUENCIAS_DE_INSPECCION.map((f) => ({ valor: f, etiqueta: ETIQUETA_DE_FRECUENCIA[f] })),
+              ]}
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>

@@ -24,7 +24,7 @@ import { FormFiller } from "@/components/features/herra-equipos/FormRenderer";
 import {
   FormTemplateHerraEquipos,
   FormDataHerraEquipos,
-  TEMPLATE_EQUIPMENT_MAP,
+  tiposDePlantilla,
   isAreaField,
   isSuperintendenciaField,
   resolveAutofillValue,
@@ -38,11 +38,11 @@ import {
   finalizeInspection, // ✅ NUEVO
   getInspectionById, // ✅ NUEVO
 } from "@/lib/actions/inspection-herra-equipos";
-import { TagVerificationModal } from "@/components/features/herra-equipos/common/TagVerificationModal";
 import { useUserRole } from "@/hooks/useUserRole";
 import { obtenerTrabajadorPorUsername } from "@/lib/actions/trabajador-actions";
 import { fetchDataBySource } from "@/lib/actions/dataSourceService";
-import { obtenerEquipos, EquipoBackend } from "@/lib/actions/equipo-actions";
+import type { EquipoBackend } from "@/lib/actions/equipo-actions";
+import { obtenerEquiposParaInspeccionAdapter } from "@/components/features/herra-equipos/infrastructure/adapters/catalogDataAdapter";
 import { obtenerDisponibilidadEquipos } from "@/lib/actions/equipment-tracking";
 import { Trabajador } from "@/types/trabajador";
 import { EsqueletoFormulario } from "@/components/ui/feedback/EsqueletoFormulario";
@@ -59,11 +59,6 @@ import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
  * firmas y observaciones; ahora basta con darle su config.
  */
 const tieneUiEspecializada = (code: string) => getFormConfig(code) !== null;
-
-const FORMS_REQUIRING_TAG_VERIFICATION = [
-  "3.04.P37.F24", // Pre-uso tecles
-  "3.04.P37.F25", // Frecuente tecles
-];
 
 export default function FormularioDinamicoPage() {
   const params = useParams();
@@ -83,15 +78,6 @@ export default function FormularioDinamicoPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  // Estados para verificación de TAG
-  const [showTagVerification, setShowTagVerification] = useState(false);
-  const [verifiedEquipmentId, setVerifiedEquipmentId] = useState<string | null>(
-    null,
-  );
-  const [verifiedTemplateCode, setVerifiedTemplateCode] = useState<
-    string | null
-  >(null);
 
   const [duplicateData, setDuplicateData] =
     useState<FormDataHerraEquipos | null>(null);
@@ -169,16 +155,6 @@ export default function FormularioDinamicoPage() {
 
           setExistingInspection(inspectionResult.data);
 
-          // ✅ Si la inspección tiene un TAG, pre-llenarlo
-          if (inspectionResult.data?.verification?.TAG) {
-            const tag = String(inspectionResult.data.verification.TAG);
-            setVerifiedEquipmentId(tag);
-            setVerifiedTemplateCode(foundTemplate.code);
-          }
-
-          // ✅ NO mostrar modal de TAG si ya existe la inspección
-          setShowTagVerification(false);
-
           // ✅ Mostrar mensaje informativo según el estado
           if (inspectionResult.data?.status === "in_progress") {
             setSnackbar({
@@ -192,9 +168,6 @@ export default function FormularioDinamicoPage() {
         // 3. NUEVA INSPECCIÓN - VERIFICAR TAG SI ES NECESARIO O CARGAR PANTALLA DE SELECCIÓN
         // ============================================
         else {
-          const requiresVerification =
-            FORMS_REQUIRING_TAG_VERIFICATION.includes(foundTemplate.code);
-
           // Cargar trabajador completo
           let userTrabajador: Trabajador | null = null;
           if (user?.username) {
@@ -229,10 +202,11 @@ export default function FormularioDinamicoPage() {
 
           // Cargar equipos del tipo correspondiente a la de la plantilla
           let relatedEquipos: EquipoBackend[] = [];
-          if (TEMPLATE_EQUIPMENT_MAP[code]) {
+          const tiposDeEstaPlantilla = tiposDePlantilla(foundTemplate);
+          if (tiposDeEstaPlantilla.length) {
             try {
-              const allEquipos = await obtenerEquipos();
-              const allowedTypes = TEMPLATE_EQUIPMENT_MAP[code];
+              const allEquipos = await obtenerEquiposParaInspeccionAdapter();
+              const allowedTypes = tiposDeEstaPlantilla;
               relatedEquipos = allEquipos.filter((e) =>
                 allowedTypes.includes(e.tipo_equipo),
               );
@@ -266,56 +240,7 @@ export default function FormularioDinamicoPage() {
             }
           }
 
-          if (requiresVerification) {
-            // Verificar pre-verificación en sessionStorage
-            const preverifiedEquipmentId = sessionStorage.getItem(
-              "preverified_equipment_id",
-            );
-            const preverifiedFromForm = sessionStorage.getItem(
-              "preverified_from_form",
-            );
-            const verificationTimestamp = sessionStorage.getItem(
-              "verification_timestamp",
-            );
-
-            // Validar que la verificación sea reciente (máximo 5 minutos)
-            const isVerificationValid = verificationTimestamp
-              ? Date.now() - parseInt(verificationTimestamp) < 5 * 60 * 1000
-              : false;
-
-            console.log(`📋 [PAGE] Pre-verificación:`, {
-              equipmentId: preverifiedEquipmentId,
-              fromForm: preverifiedFromForm,
-              currentForm: code,
-              isValid: isVerificationValid,
-            });
-
-            if (preverifiedEquipmentId && isVerificationValid) {
-              console.log(
-                `✅ [PAGE] TAG pre-verificado: ${preverifiedEquipmentId}`,
-              );
-
-              setVerifiedEquipmentId(preverifiedEquipmentId);
-              setVerifiedTemplateCode(code);
-
-              setSnackbar({
-                open: true,
-                message: `🔍 Equipo ${preverifiedEquipmentId} ya verificado`,
-                severity: "info",
-              });
-
-              setShowTagVerification(false);
-            } else {
-              console.log(`⚠️ [PAGE] Requiere verificación de TAG`);
-
-              // Limpiar datos antiguos
-              sessionStorage.removeItem("preverified_equipment_id");
-              sessionStorage.removeItem("preverified_from_form");
-              sessionStorage.removeItem("verification_timestamp");
-
-              setShowTagVerification(true);
-            }
-          } else if (TEMPLATE_EQUIPMENT_MAP[code]) {
+          if (tiposDeEstaPlantilla.length) {
             // Formulario mapeado a tipo de equipo
             if (relatedEquipos.length === 0) {
               // No hay equipos registrados de este tipo → ir directo a Step 2 con datos del usuario
@@ -365,7 +290,6 @@ export default function FormularioDinamicoPage() {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             setPrefilledData({ verification: prefilledVerification } as any);
             setStartStep(2);
-            setShowTagVerification(false);
             setShowSelectionScreen(false);
           }
         }
@@ -446,6 +370,7 @@ export default function FormularioDinamicoPage() {
           selectedArea,
           selectedCode,
           selectedEquip,
+          field.datoEquipo,
         );
         if (value !== undefined) {
           prefilledVerification[field.label] = value;
@@ -493,63 +418,6 @@ export default function FormularioDinamicoPage() {
   // HANDLERS
   // ============================================
 
-  const handleTagVerified = (result: {
-    equipmentId: string;
-    openForm: string;
-    shouldRedirect: boolean;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    trackingData?: any;
-  }) => {
-    console.log("✅ [PAGE] TAG verificado:", result);
-
-    // CASO 1: REDIRECCIÓN A OTRO FORMULARIO
-    if (result.shouldRedirect) {
-      console.log(`🔄 [PAGE] REDIRECCIÓN: ${code} → ${result.openForm}`);
-
-      // Guardar en sessionStorage
-      sessionStorage.setItem("preverified_equipment_id", result.equipmentId);
-      sessionStorage.setItem("preverified_from_form", code);
-      sessionStorage.setItem("verification_timestamp", Date.now().toString());
-
-      setShowTagVerification(false);
-
-      const newUrl = `/dashboard/form-herra-equipos/${result.openForm}`;
-
-      setSnackbar({
-        open: true,
-        message: `🔄 Redirigiendo a ${result.openForm === "3.04.P37.F25" ? "Inspección Frecuente" : "Pre-uso"}...`,
-        severity: "warning",
-      });
-
-      setTimeout(() => {
-        router.push(newUrl);
-      }, 500);
-
-      return;
-    }
-
-    // CASO 2: SIN REDIRECCIÓN
-    console.log("✅ [PAGE] Sin redirección - continuar con formulario actual");
-
-    setVerifiedEquipmentId(result.equipmentId);
-    setVerifiedTemplateCode(result.openForm);
-    setShowTagVerification(false);
-
-    sessionStorage.setItem("preverified_equipment_id", result.equipmentId);
-    sessionStorage.setItem("preverified_from_form", code);
-    sessionStorage.setItem("verification_timestamp", Date.now().toString());
-
-    if (result.trackingData) {
-      const { preUsoCount, usageInterval, remainingUses } = result.trackingData;
-
-      setSnackbar({
-        open: true,
-        message: `📊 Equipo ${result.equipmentId}: ${preUsoCount || 0}/${usageInterval || 6} pre-usos${remainingUses ? ` (faltan ${remainingUses})` : ""}`,
-        severity: "info",
-      });
-    }
-  };
-
   const handleSaveDraft = async (data: FormDataHerraEquipos) => {
     if (!template) return;
 
@@ -559,7 +427,6 @@ export default function FormularioDinamicoPage() {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
 
@@ -622,7 +489,6 @@ export default function FormularioDinamicoPage() {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
 
@@ -671,7 +537,6 @@ export default function FormularioDinamicoPage() {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
 
@@ -701,11 +566,6 @@ export default function FormularioDinamicoPage() {
         localStorage.removeItem(`draft_${code}`);
 
         // Limpiar sessionStorage
-        sessionStorage.removeItem("preverified_equipment_id");
-        sessionStorage.removeItem("preverified_from_form");
-        sessionStorage.removeItem("verification_timestamp");
-
-        console.log("🧹 [PAGE] SessionStorage limpiado");
 
         setSnackbar({
           open: true,
@@ -746,7 +606,6 @@ export default function FormularioDinamicoPage() {
       ...data,
       verification: {
         ...data.verification,
-        ...(verifiedEquipmentId && { TAG: verifiedEquipmentId }),
       },
     };
 
@@ -762,12 +621,6 @@ export default function FormularioDinamicoPage() {
 
       if (result.success) {
         localStorage.removeItem(`draft_${code}`);
-
-        sessionStorage.removeItem("preverified_equipment_id");
-        sessionStorage.removeItem("preverified_from_form");
-        sessionStorage.removeItem("verification_timestamp");
-
-        console.log("🧹 [PAGE] SessionStorage limpiado después de submit");
 
         setSnackbar({
           open: true,
@@ -794,18 +647,6 @@ export default function FormularioDinamicoPage() {
     } finally {
       setSaving(false);
     }
-  };
-
-  const handleTagVerificationClose = () => {
-    console.log("❌ [PAGE] Usuario canceló verificación");
-
-    setShowTagVerification(false);
-
-    sessionStorage.removeItem("preverified_equipment_id");
-    sessionStorage.removeItem("preverified_from_form");
-    sessionStorage.removeItem("verification_timestamp");
-
-    router.push("/dashboard/form-herra-equipos");
   };
 
   // ============================================
@@ -1025,26 +866,6 @@ export default function FormularioDinamicoPage() {
         </Box>
       )}
 
-      {/* Modal de verificación TAG */}
-      {showTagVerification && template && (
-        <TagVerificationModal
-          open={showTagVerification}
-          onClose={handleTagVerificationClose}
-          onVerified={handleTagVerified}
-          templateCode={template.code}
-          formName={template.name}
-        />
-      )}
-
-      {/* Indicador de equipo verificado */}
-      {verifiedEquipmentId && !existingInspection && (
-        <Alert severity="success" sx={{ m: 2 }}>
-          🔍 Equipo: <strong>{verifiedEquipmentId}</strong>
-          {verifiedTemplateCode === "3.04.P37.F25" && " - Inspección Frecuente"}
-          {verifiedTemplateCode === "3.04.P37.F24" && " - Inspección Pre-uso"}
-        </Alert>
-      )}
-
       {/* Indicador de inspección en progreso */}
       {existingInspection?.status === "in_progress" && (
         <Alert severity="warning" sx={{ m: 2 }}>
@@ -1067,12 +888,7 @@ export default function FormularioDinamicoPage() {
       <Button
         variant="outlined"
         startIcon={<ArrowBack />}
-        onClick={() => {
-          sessionStorage.removeItem("preverified_equipment_id");
-          sessionStorage.removeItem("preverified_from_form");
-          sessionStorage.removeItem("verification_timestamp");
-          router.push("/dashboard/form-herra-equipos");
-        }}
+        onClick={() => router.push("/dashboard/form-herra-equipos")}
         sx={{ m: 2 }}
         disabled={saving}
       >

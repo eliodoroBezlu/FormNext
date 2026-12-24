@@ -9,11 +9,14 @@ import {
   useInventarioEquipos,
 } from "../../application/hooks/useInventarioEquipos";
 import type { ModoFormulario } from "../../application/hooks/useFormularioEquipo";
+import { useImportacionInventario } from "../../application/hooks/useImportacionInventario";
+import { nombreDeClave } from "../../domain/tiposEquipo";
 import type { Equipo } from "../../domain/models/Equipo";
 import { FiltrosEquipos } from "./FiltrosEquipos";
 import { TablaEquipos } from "./TablaEquipos";
 import { DialogoEquipo } from "./DialogoEquipo";
 import { DialogoEspecificaciones } from "./DialogoEspecificaciones";
+import { DialogoImportacion } from "./DialogoImportacion";
 
 /** Inventario de herramientas y equipos: lista, filtros, alta y Excel. */
 export function InventarioEquiposView() {
@@ -21,17 +24,15 @@ export function InventarioEquiposView() {
   const confirmar = useConfirmar();
   const [modo, setModo] = useState<ModoFormulario | null>(null);
   const [verEspecificaciones, setVerEspecificaciones] = useState<Equipo | null>(null);
+  const importacion = useImportacionInventario({ avisar: inv.avisar, alAplicar: inv.recargarTodo });
 
-  const importarLocal = async () => {
-    if (await confirmar("¿Importar el inventario desde el archivo Inventario.xlsx que está en el servidor?")) {
-      await inv.importar();
-    }
-  };
+  // Primero la vista previa: nada se escribe hasta «Aplicar importación».
+  const importarLocal = () => importacion.previsualizar();
 
-  const importarArchivo = async (e: ChangeEvent<HTMLInputElement>) => {
+  const importarArchivo = (e: ChangeEvent<HTMLInputElement>) => {
     const archivo = e.target.files?.[0];
     e.target.value = "";
-    if (archivo) await inv.importar(archivo);
+    if (archivo) void importacion.previsualizar(archivo);
   };
 
   const exportar = async () => {
@@ -54,7 +55,7 @@ export function InventarioEquiposView() {
     if (await confirmar(`¿Eliminar el equipo ${e.codigo} (${e.descripcion})?`)) await inv.darDeBaja(e);
   };
 
-  const ocupado = inv.importando || inv.exportando;
+  const ocupado = importacion.trabajando || inv.exportando;
 
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
@@ -73,7 +74,7 @@ export function InventarioEquiposView() {
           <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportar} disabled={ocupado}>
             Exportar Excel
           </Button>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setModo({ tipo: "crear" })} disabled={inv.importando}>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setModo({ tipo: "crear" })} disabled={importacion.trabajando}>
             Agregar equipo
           </Button>
         </Box>
@@ -84,18 +85,19 @@ export function InventarioEquiposView() {
           Generando el Excel del inventario…
         </Alert>
       )}
-      {inv.importando && (
-        <Alert severity="info" sx={{ mb: 3 }} icon={<CircularProgress size={18} />}>
-          Importando el inventario desde el Excel… Puede tardar unos minutos.
-        </Alert>
-      )}
       {inv.error && (
         <Alert severity="error" sx={{ mb: 3 }}>
           {inv.error}
         </Alert>
       )}
 
-      <FiltrosEquipos filtros={inv.filtros} cambiar={inv.cambiarFiltro} catalogos={inv.catalogos} tipos={inv.tipos} />
+      <FiltrosEquipos
+        filtros={inv.filtros}
+        cambiar={inv.cambiarFiltro}
+        catalogos={inv.catalogos}
+        tipos={inv.tipos}
+        responsables={inv.responsables}
+      />
 
       <TablaEquipos
         cargando={inv.cargando}
@@ -109,6 +111,7 @@ export function InventarioEquiposView() {
         onEditar={(equipo) => setModo({ tipo: "editar", equipo })}
         onDuplicar={(equipo) => setModo({ tipo: "duplicar", equipo })}
         onEliminar={eliminar}
+        nombreTipo={(clave) => nombreDeClave(inv.catalogos.configs, clave)}
       />
 
       <DialogoEquipo
@@ -120,7 +123,21 @@ export function InventarioEquiposView() {
         onCerrar={() => setModo(null)}
       />
 
-      <DialogoEspecificaciones equipo={verEspecificaciones} onCerrar={() => setVerEspecificaciones(null)} />
+      <DialogoEspecificaciones
+        equipo={verEspecificaciones}
+        config={inv.catalogos.configs.find((c) => c.tipo_equipo === verEspecificaciones?.tipo_equipo) ?? null}
+        onCerrar={() => setVerEspecificaciones(null)}
+      />
+
+      <DialogoImportacion
+        abierto={importacion.abierto}
+        nombreArchivo={importacion.nombreArchivo}
+        vistaPrevia={importacion.vistaPrevia}
+        resultado={importacion.resultado}
+        trabajando={importacion.trabajando}
+        onAplicar={importacion.aplicar}
+        onCerrar={importacion.cerrar}
+      />
 
       {inv.aviso && (
         <Snackbar

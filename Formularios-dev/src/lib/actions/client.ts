@@ -48,8 +48,8 @@ async function descargarConAuth(backendUrl: string, nombreArchivo: string) {
 
   // Extraer solo el path desde la URL del backend
   // Ej: https://backend.railway.app/instances/123/excel → /instances/123/excel
-  const path = new URL(backendUrl).pathname;
-  const proxyUrl = `/api/download${path}`;
+  const { pathname, search } = new URL(backendUrl);
+  const proxyUrl = `/api/download${pathname}${search}`;
 
   console.log("  🌐 Proxy URL:", proxyUrl);
 
@@ -147,6 +147,16 @@ export async function descargarExcelPlanAccionCliente(id: string): Promise<void>
     `${API_BASE_URL}/planes-accion/${id}/excel`,
     `plan-accion-${id}.xlsx`
   );
+}
+
+/** Documentos de las charlas. El nombre del archivo lo pone el servidor. */
+export async function descargarDeCharlas(ruta: string): Promise<void> {
+  await descargarConAuth(`${API_BASE_URL}/charlas${ruta}`, "charlas");
+}
+
+/** Excel y PDF de los gráficos de herramientas. El nombre del archivo lo pone el servidor. */
+export async function descargarDeGraficosHerramientas(ruta: string): Promise<void> {
+  await descargarConAuth(`${API_BASE_URL}/graficos-herramientas${ruta}`, "herramientas");
 }
 
 // ============= DESCARGA MASIVA (ZIP) =============

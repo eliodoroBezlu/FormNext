@@ -1,4 +1,5 @@
 import type { CamposVersionado } from "@/types/versionado"
+import type { ControlDeUsos } from "./ControlDeUsos"
 
 export type ResponseType =
   | "si_no_na"
@@ -85,6 +86,8 @@ export interface VerificationFieldHerraEquipos {
    */
   valorPorDefecto?: string
   obligatorio?: boolean
+  /** De qué dato del equipo elegido se llena (`marca`, `espec:<clave>`…). Ver `DatoEquipo.ts`. */
+  datoEquipo?: string
 }
 
 export type UnidadFrecuencia =
@@ -111,7 +114,11 @@ export interface FormBuilderDataHerraEquipos {
   verificationFields: VerificationFieldHerraEquipos[]
   sections: SectionHerraEquipos[]
   campoCodigoEquipo?: string
+  /** Tipos de equipo del catálogo que ofrece el selector (claves). */
+  tiposEquipo?: string[]
   frecuencia?: FrecuenciaInspeccionHerraEquipos
+  /** Cada N inspecciones, exigir otra plantilla (ver `ControlDeUsos.ts`). */
+  controlDeUsos?: ControlDeUsos
   /**
    * Roles que ven y pueden llenar esta plantilla.
    * Vacío = visible para todos (comportamiento por defecto).

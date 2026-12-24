@@ -1,4 +1,5 @@
 import { Section } from './Section';
+import type { ControlDeUsos } from './ControlDeUsos';
 
 export interface VerificationField {
   label: string;
@@ -14,6 +15,8 @@ export interface VerificationField {
    */
   valorPorDefecto?: string;
   obligatorio?: boolean;
+  /** De qué dato del equipo elegido se llena (`marca`, `espec:<clave>`…). Ver `DatoEquipo.ts`. */
+  datoEquipo?: string;
 }
 
 export type UnidadFrecuencia =
@@ -41,7 +44,11 @@ export interface FormTemplateHerraEquipos {
   verificationFields: VerificationField[];
   sections: Section[];
   campoCodigoEquipo?: string;
+  /** Tipos de equipo del catálogo que ofrece el selector (claves). */
+  tiposEquipo?: string[];
   frecuencia?: FrecuenciaInspeccion;
+  /** Cada N inspecciones, exigir otra plantilla (ver `ControlDeUsos.ts`). */
+  controlDeUsos?: ControlDeUsos;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -1,5 +1,9 @@
 import { fetchDataBySource, DataSourceType } from "@/lib/actions/dataSourceService";
 import { obtenerEquipos, EquipoBackend } from "@/lib/actions/equipo-actions";
+import { obtenerConfigFormularios } from "@/lib/actions/config-formulario-actions";
+import { conUnidades, type TipoParaDato } from "../../domain/models/DatoEquipo";
+import { seInspecciona } from "@/lib/inventario/estadoEquipo";
+import { obtenerMesActualParada } from "@/lib/actions/paradas-planta-actions";
 import {
   obtenerAreas,
   obtenerCadenaDeAreas,
@@ -29,11 +33,27 @@ export const fetchDataBySourceAdapter = async (
 };
 
 /**
- * Obtiene el listado completo de equipos registrados en el backend,
- * usado para autocompletar/autollenar campos de código de equipo.
+ * Los equipos que se pueden elegir para una inspección, con lo que hace falta
+ * para autollenar los campos con sus datos.
+ *
+ * Solo los que se inspeccionan este mes: los operativos y, si es mes de parada
+ * de planta, los de parada (por estado o frecuencia; `lib/inventario/estadoEquipo.ts`). Si
+ * el calendario no responde, se ofrecen solo los operativos. Van con la unidad
+ * de cada característica (el campo se llena con «2 t»).
  */
-export const obtenerEquiposAdapter = async (): Promise<EquipoBackend[]> => {
-  return obtenerEquipos();
+export const obtenerEquiposParaInspeccionAdapter = async (): Promise<EquipoBackend[]> => {
+  const [equipos, tipos, mesActual] = await Promise.all([
+    obtenerEquipos(),
+    // El catálogo de tipos solo lo lee el administrador. Sin él se pierden las
+    // unidades, pero el técnico tiene que poder elegir su herramienta igual.
+    listarTiposEquipoAdapter().catch((): TipoParaDato[] => []),
+    obtenerMesActualParada(),
+  ]);
+  const esMesDeParada = mesActual.ok && mesActual.datos.esMesDeParada;
+  return conUnidades(
+    equipos.filter((e) => seInspecciona(e.estado, esMesDeParada, e.frecuencia_inspeccion)),
+    tipos,
+  );
 };
 
 /**
@@ -64,3 +84,15 @@ export const obtenerDisponibilidadEquiposAdapter = async (
 ): Promise<DisponibilidadEquipo[]> => {
   return obtenerDisponibilidadEquipos(templateCode, area);
 };
+
+/**
+ * El catálogo de tipos de equipo («Tipos de equipo» del inventario), para que
+ * el constructor diga qué tipos ofrece la plantilla y de qué característica
+ * sale cada campo.
+ */
+export const listarTiposEquipoAdapter = async (): Promise<TipoParaDato[]> =>
+  (await obtenerConfigFormularios()).map((t) => ({
+    tipo_equipo: t.tipo_equipo,
+    nombre: t.nombre,
+    campos: t.campos.map((c) => ({ name: c.name, label: c.label, obsoleto: c.obsoleto, unidad: c.unidad })),
+  }));

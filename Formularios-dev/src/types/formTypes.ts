@@ -253,6 +253,31 @@ export interface ExtintorBackend {
   updatedAt?: Date;
 }
 
+/** Estado de un extintor en un mes, calculado desde los formularios (no la marca `inspeccionado`). */
+export type EstadoExtintorDelMes = "inspeccionado" | "con_observaciones" | "no_inspeccionado";
+
+export interface ExtintorDelMes {
+  _id: string
+  tag: string
+  CodigoExtintor: string
+  Ubicacion: string
+  area: string
+  activo: boolean
+  estadoMes: EstadoExtintorDelMes
+  fechaInspeccion?: string
+  /** Las verificaciones que salieron con X. */
+  fallas: string[]
+  observaciones?: string
+}
+
+export interface ExtintoresDelMesResponse {
+  area: string
+  mes: string
+  anio: number
+  resumen: { total: number; inspeccionados: number; conObservaciones: number; noInspeccionados: number }
+  extintores: ExtintorDelMes[]
+}
+
 export interface ExtintorAreaResponse {
   success: boolean;
   extintores: ExtintorBackend[]; // <- Directamente el array, no anidado

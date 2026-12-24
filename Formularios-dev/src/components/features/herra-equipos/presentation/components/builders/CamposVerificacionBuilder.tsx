@@ -13,6 +13,7 @@ import {
   Grid,
   IconButton,
   InputLabel,
+  ListSubheader,
   MenuItem,
   Select,
   TextField,
@@ -25,6 +26,7 @@ import type {
   VerificationFieldHerraEquipos,
   VerificationFieldType,
 } from "../../../domain/models/BuilderTypes";
+import type { OpcionDatoEquipo } from "../../../domain/models/DatoEquipo";
 
 const DATA_SOURCES: Array<{ value: string; label: string }> = [
   { value: "area", label: "Área" },
@@ -42,10 +44,24 @@ interface Props {
   control: Control<FormBuilderDataHerraEquipos>;
   setValue: UseFormSetValue<FormBuilderDataHerraEquipos>;
   disabled: boolean;
+  /**
+   * De qué datos del equipo se puede llenar un campo (los fijos y las
+   * características de los tipos que ofrece la plantilla). Vacío si la
+   * plantilla no ofrece equipos: entonces no se muestra el selector.
+   */
+  opcionesDato?: OpcionDatoEquipo[];
+  /** Mientras carga el catálogo, un dato que no aparece no es un error. */
+  catalogoCargado?: boolean;
 }
 
 /** «Campos de Lista de Verificación» del constructor de herramientas. */
-export function CamposVerificacionBuilder({ control, setValue, disabled }: Props) {
+export function CamposVerificacionBuilder({
+  control,
+  setValue,
+  disabled,
+  opcionesDato = [],
+  catalogoCargado = true,
+}: Props) {
   const { fields, append, remove } = useFieldArray({ control, name: "verificationFields" });
   const agregar = useCallback(() => append({ label: "", type: "text" }), [append]);
 
@@ -68,6 +84,8 @@ export function CamposVerificacionBuilder({ control, setValue, disabled }: Props
             setValue={setValue}
             disabled={disabled}
             onRemove={remove}
+            opcionesDato={opcionesDato}
+            catalogoCargado={catalogoCargado}
           />
         ))}
         {fields.length === 0 && (
@@ -95,7 +113,15 @@ interface CampoProps extends Props {
 }
 
 /** Una fila: vigila solo su propio campo, así que escribir aquí no redibuja las demás. */
-const CampoVerificacion = memo(function CampoVerificacion({ index, control, setValue, disabled, onRemove }: CampoProps) {
+const CampoVerificacion = memo(function CampoVerificacion({
+  index,
+  control,
+  setValue,
+  disabled,
+  onRemove,
+  opcionesDato = [],
+  catalogoCargado = true,
+}: CampoProps) {
   const ruta = `verificationFields.${index}` as const;
   const campo = (useWatch({ control, name: ruta }) ?? {}) as Partial<VerificationFieldHerraEquipos>;
   const tipo = campo.type ?? "text";
@@ -196,6 +222,40 @@ const CampoVerificacion = memo(function CampoVerificacion({ index, control, setV
             <IconButton color="error" onClick={() => onRemove(index)} size="small" aria-label="Eliminar campo">
               <Delete />
             </IconButton>
+          </Grid>
+        )}
+        {opcionesDato.length > 0 && (
+          <Grid size={{ xs: 12, sm: 5 }}>
+            <FormControl fullWidth size="small" disabled={disabled}>
+              <InputLabel>Se llena con el dato del equipo</InputLabel>
+              <Select
+                value={campo.datoEquipo ?? ""}
+                label="Se llena con el dato del equipo"
+                onChange={(e) => setValue(`${ruta}.datoEquipo`, e.target.value || undefined)}
+              >
+                <MenuItem value="">
+                  <em>Ninguno (lo escribe el inspector, o se adivina por la etiqueta)</em>
+                </MenuItem>
+                {(["Datos del equipo", "Características"] as const).flatMap((grupo) => {
+                  const delGrupo = opcionesDato.filter((o) => o.grupo === grupo);
+                  return delGrupo.length
+                    ? [
+                        <ListSubheader key={grupo}>{grupo}</ListSubheader>,
+                        ...delGrupo.map((o) => (
+                          <MenuItem key={o.valor} value={o.valor}>
+                            {o.etiqueta}
+                          </MenuItem>
+                        )),
+                      ]
+                    : [];
+                })}
+                {campo.datoEquipo && !opcionesDato.some((o) => o.valor === campo.datoEquipo) && (
+                  <MenuItem value={campo.datoEquipo}>
+                    {catalogoCargado ? `${campo.datoEquipo} (ya no está en los tipos elegidos)` : "Cargando…"}
+                  </MenuItem>
+                )}
+              </Select>
+            </FormControl>
           </Grid>
         )}
         {tipo === "select" && (

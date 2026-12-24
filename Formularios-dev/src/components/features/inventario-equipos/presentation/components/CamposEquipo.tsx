@@ -9,8 +9,7 @@ import {
   type FieldPath,
   type RegisterOptions,
 } from "react-hook-form";
-import type { ValoresEquipo } from "../../domain/formularioEquipo";
-import type { OpcionTexto } from "../../domain/formularioEquipo";
+import type { OpcionTexto, ValoresEquipo } from "../../domain/formularioEquipo";
 
 type Ruta = FieldPath<ValoresEquipo>;
 type Reglas = Omit<RegisterOptions<ValoresEquipo, Ruta>, "valueAsNumber" | "valueAsDate" | "setValueAs" | "disabled">;
@@ -27,7 +26,7 @@ interface Base {
  * Marca `data-question-error` en el contenedor (MUI no lleva `aria-invalid`
  * al DOM) para que un envío con errores lleve hasta el primero.
  */
-function useCampo(nombre: Ruta) {
+export function useCampo(nombre: Ruta) {
   const { control, formState } = useFormContext<ValoresEquipo>();
   const error = get(formState.errors, nombre) as { message?: string } | undefined;
   return { control, error };
@@ -58,7 +57,7 @@ export function CampoTexto({
             onChange={(e) => field.onChange(e.target.value)}
             onBlur={field.onBlur}
             fullWidth
-            required={!!reglas?.required}
+            required={!!reglas?.required || !!props.required}
             error={!!error}
             helperText={error?.message ?? ayuda}
           />
@@ -81,7 +80,14 @@ export function CampoSelect({
   ayuda,
   opciones,
   vacio,
-}: Base & { opciones: OpcionSelect[]; /** Texto si la lista está vacía. */ vacio?: string }) {
+  requerido,
+}: Base & {
+  opciones: OpcionSelect[];
+  /** Texto si la lista está vacía. */
+  vacio?: string;
+  /** Marca el campo como obligatorio cuando la regla es un `validate`. */
+  requerido?: boolean;
+}) {
   const { control, error } = useCampo(nombre);
   return (
     <Controller
@@ -99,7 +105,7 @@ export function CampoSelect({
             onChange={(e) => field.onChange(e.target.value)}
             onBlur={field.onBlur}
             fullWidth
-            required={!!reglas?.required}
+            required={!!reglas?.required || !!requerido}
             error={!!error}
             helperText={error?.message ?? ayuda}
           >
@@ -121,7 +127,7 @@ export function CampoSelect({
 }
 
 /**
- * Texto libre con sugerencias de lo ya cargado (marca, modelo, responsable).
+ * Texto libre con sugerencias de lo ya cargado (marca, modelo).
  * Se puede escribir un valor nuevo; elegir uno existente evita variantes como
  * «BOCH» y «BOSCH» (Patrón 8 de `CLAUDE.md`).
  */

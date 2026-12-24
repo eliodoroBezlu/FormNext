@@ -104,6 +104,23 @@ export function filasEmergencia<F extends FormularioEmergenciaMin>(
   return filas;
 }
 
+/**
+ * Quién hizo la inspección. Manda el nombre con el que firmó el inspector (Herramientas lo guarda
+ * en `inspectorSignature.inspectorName`; muchas inspecciones no tienen usuario). Si no hay firma,
+ * el usuario (`submittedBy` / `createdBy`) con su nombre del padrón, o tal cual si no está.
+ */
+export function nombreDeUsuario(
+  tecnicos: readonly { username: string; nombre?: string }[],
+  username: string | null | undefined,
+  firmado?: unknown,
+): string {
+  const nombreFirmado = typeof firmado === "string" ? firmado.trim() : "";
+  if (nombreFirmado) return nombreFirmado;
+  const u = username?.trim();
+  if (!u) return "—";
+  return tecnicos.find((t) => t.username === u)?.nombre?.trim() || u;
+}
+
 /** Años para elegir: desde el primero con inspecciones digitales hasta el actual. */
 export const añosDisponibles = (hoy: Date = new Date(), desde = 2024): number[] =>
   Array.from({ length: hoy.getFullYear() - desde + 1 }, (_, i) => hoy.getFullYear() - i);

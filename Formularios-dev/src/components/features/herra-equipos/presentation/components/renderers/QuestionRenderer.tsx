@@ -15,10 +15,8 @@ import {
   TextField,
   ToggleButtonGroup,
   ToggleButton,
-  FormControlLabel,
   FormControl,
   FormLabel,
-  Checkbox,
   Paper,
   FormHelperText,
 } from "@mui/material";
@@ -30,7 +28,13 @@ import {
   FormFeatureConfig,
   DEFAULT_OPTIONS_MAP,
   ResponseType,
+  MENSAJE_JUSTIFICAR,
+  esPreguntaCritica,
+  faltaJustificar,
+  noCumple,
 } from "../../../types/IProps";
+import { alpha } from "@mui/material/styles";
+import { useInspeccionDeEquipo } from "../../context/InspeccionDeEquipoContext";
 
 // Semantic colors for toggle buttons
 const OPTION_COLORS: Record<
@@ -39,6 +43,8 @@ const OPTION_COLORS: Record<
 > = {
   si: { bg: "#1b5e20", fg: "#fff", border: "#1b5e20" },
   no: { bg: "#b71c1c", fg: "#fff", border: "#b71c1c" },
+  true: { bg: "#1b5e20", fg: "#fff", border: "#1b5e20" },
+  false: { bg: "#b71c1c", fg: "#fff", border: "#b71c1c" },
   na: { bg: "#546e7a", fg: "#fff", border: "#546e7a" },
   nr: { bg: "#455a64", fg: "#fff", border: "#455a64" },
   bueno: { bg: "#1b5e20", fg: "#fff", border: "#1b5e20" },
@@ -94,12 +100,17 @@ export const QuestionRenderer = <
 
   const { type, options, placeholder, min, max } = question.responseConfig;
 
+  // Crítica: si no cumple, el equipo no debe usarse. Solo en los formularios
+  // que inspeccionan un equipo del inventario.
+  const { conControl } = useInspeccionDeEquipo();
+  const esCritica = conControl && esPreguntaCritica(question);
+
   const getCurrentValue = (fieldValue: unknown): QuestionResponse => {
     if (fieldValue && typeof fieldValue === "object" && "value" in fieldValue) {
       return fieldValue as QuestionResponse;
     }
     return {
-      value: type === "boolean" ? false : "",
+      value: "",
       description: "",
       observacion: "",
     };
@@ -110,6 +121,8 @@ export const QuestionRenderer = <
     getNestedError(errors, fieldName as string);
   const descripcionError = getNestedError(errors, `${fieldName}.description`);
   const observacionError = getNestedError(errors, `${fieldName}.observacion`);
+  // Falta la justificación: el error se muestra en la observación, no en la respuesta.
+  const sinJustificar = error?.message === MENSAJE_JUSTIFICAR;
 
   const updateValue = (
     currentFieldValue: unknown,
@@ -139,17 +152,17 @@ export const QuestionRenderer = <
   const buildValidate = (valueType: string) => (value: unknown) => {
     const response = getCurrentValue(value);
 
-    if (valueType !== "boolean") {
-      const numValue = Number(response.value);
-      if (response.value === "" || response.value === undefined || response.value === null)
-        return "Este campo es obligatorio";
-      if (valueType === "number" && isNaN(numValue))
-        return "Debe ser un número válido";
-      if (valueType === "number" && min !== undefined && numValue < min)
-        return `Mínimo: ${min}`;
-      if (valueType === "number" && max !== undefined && numValue > max)
-        return `Máximo: ${max}`;
-    }
+    const numValue = Number(response.value);
+    if (response.value === "" || response.value === undefined || response.value === null)
+      return "Este campo es obligatorio";
+    if (valueType === "number" && isNaN(numValue))
+      return "Debe ser un número válido";
+    if (valueType === "number" && min !== undefined && numValue < min)
+      return `Mínimo: ${min}`;
+    if (valueType === "number" && max !== undefined && numValue > max)
+      return `Máximo: ${max}`;
+
+    if (conControl && faltaJustificar(question, response)) return MENSAJE_JUSTIFICAR;
 
     if (descriptionRequired && showDescription && !response.description?.trim())
       return "La descripción es obligatoria";
@@ -195,9 +208,12 @@ export const QuestionRenderer = <
   const renderObservacionInline = (
     field: ControllerRenderProps<T, FieldPath<T>>,
   ) => {
-    if (!showObservations) return null;
     const obsErrorId = `${uid}-obs-err`;
     const current = getCurrentValue(field.value);
+    const debeJustificar = esCritica && noCumple(current.value);
+    if (!showObservations && !debeJustificar) return null;
+    const obligatoria = observationRequired || debeJustificar;
+    const mensajeDeError = observacionError?.message ?? (sinJustificar ? MENSAJE_JUSTIFICAR : undefined);
     return (
       <Box mt={2}>
         <TextField
@@ -207,19 +223,18 @@ export const QuestionRenderer = <
           }
           fullWidth
           size="small"
-          label={observationLabel}
-          placeholder={observationPlaceholder}
+          label={debeJustificar ? "Justifique la observación" : observationLabel}
+          placeholder={debeJustificar ? "Qué encontró y por qué no cumple" : observationPlaceholder}
           multiline
           rows={2}
-          error={!!observacionError}
-          helperText={observacionError?.message}
+          error={!!mensajeDeError}
+          helperText={mensajeDeError}
           disabled={readonly}
-          required={observationRequired}
+          required={obligatoria}
           inputProps={{
-            id: obsErrorId,
-            "aria-required": observationRequired ? "true" : undefined,
-            "aria-invalid": !!observacionError ? "true" : undefined,
-            "aria-describedby": observacionError ? obsErrorId : undefined,
+            "aria-required": obligatoria ? "true" : undefined,
+            "aria-invalid": mensajeDeError ? "true" : undefined,
+            "aria-describedby": mensajeDeError ? obsErrorId : undefined,
           }}
           FormHelperTextProps={{ id: obsErrorId }}
         />
@@ -229,6 +244,7 @@ export const QuestionRenderer = <
 
   const renderInput = () => {
     switch (type) {
+      case "boolean":
       case "si_no_na":
       case "bueno_malo_na":
       case "bien_mal":
@@ -249,7 +265,7 @@ export const QuestionRenderer = <
                 <>
                   <FormControl
                     component="fieldset"
-                    error={!!error}
+                    error={!!error && !sinJustificar}
                     fullWidth
                     aria-required={question.obligatorio ? "true" : undefined}
                   >
@@ -261,7 +277,8 @@ export const QuestionRenderer = <
                       {question.text}
                     </FormLabel>
                     <ToggleButtonGroup
-                      value={current.value || null}
+                      // «No» se guarda como `false`: solo lo vacío es «sin responder».
+                      value={current.value === "" ? null : current.value}
                       exclusive
                       onChange={(_, newValue) => {
                         if (newValue !== null || !question.obligatorio) {
@@ -313,7 +330,7 @@ export const QuestionRenderer = <
                         );
                       })}
                     </ToggleButtonGroup>
-                    {error && (
+                    {error && !sinJustificar && (
                       <FormHelperText id={errorId}>{error.message}</FormHelperText>
                     )}
                   </FormControl>
@@ -511,37 +528,6 @@ export const QuestionRenderer = <
           />
         );
 
-      case "boolean":
-        return (
-          <Controller
-            name={fieldName}
-            control={control}
-            render={({ field }) => {
-              const current = getCurrentValue(field.value);
-              const isChecked = Boolean(current.value);
-              return (
-                <>
-                  <FormControlLabel
-                    control={
-                      <Checkbox
-                        checked={isChecked}
-                        onChange={(e) =>
-                          field.onChange(updateValue(field.value, e.target.checked))
-                        }
-                        disabled={readonly}
-                        inputProps={{ "aria-label": question.text }}
-                      />
-                    }
-                    label="Confirmar"
-                  />
-                  {renderDescripcionInline(field)}
-                  {renderObservacionInline(field)}
-                </>
-              );
-            }}
-          />
-        );
-
       case "date":
         return (
           <Controller
@@ -595,7 +581,13 @@ export const QuestionRenderer = <
       sx={{
         p: 2,
         mb: 2,
-        backgroundColor: (theme) => theme.palette.mode === "dark" ? "background.paper" : "action.hover",
+        // Fondo rojo = pregunta crítica (lo explica la nota al comienzo del paso).
+        backgroundColor: (theme) =>
+          esCritica
+            ? alpha(theme.palette.error.main, theme.palette.mode === "dark" ? 0.16 : 0.07)
+            : theme.palette.mode === "dark"
+              ? "background.paper"
+              : "action.hover",
         borderLeft: `3px solid ${stripColor}`,
         transition: "border-left-color 0.2s ease",
       }}
@@ -621,6 +613,17 @@ export const QuestionRenderer = <
           </Box>
         )}
         <Box flex={1}>
+          {conControl && (
+            <Typography
+              variant="caption"
+              component="p"
+              fontWeight={700}
+              color={esCritica ? "error" : "text.secondary"}
+              sx={{ letterSpacing: "0.04em", mb: 0.25 }}
+            >
+              {esCritica ? "CRÍTICA" : "PREGUNTA"} · {questionIndex + 1}
+            </Typography>
+          )}
           <FormLabel
             component="legend"
             id={labelId}

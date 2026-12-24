@@ -170,6 +170,7 @@ export const FormFiller: React.FC<FormFillerProps> = ({
           readonly={readonly}
           setValue={setValue}
           templateCode={template.code}
+          tiposEquipo={template.tiposEquipo}
         />
 
         {/* Secciones del formulario */}
