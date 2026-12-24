@@ -36,11 +36,13 @@ No hay librerías nuevas ni variables de entorno nuevas.
   - [ ] la plantilla F19 «Arnés y conectores» (Rev 4) está **obsoleta**;
   - [ ] las ubicaciones muestran el árbol (la migración de octubre está hecha);
   - [ ] el inventario tiene cargados los equipos (unos 1.900), y si alguien los corrigió ahí;
-  - [ ] la limpieza del 27 de noviembre (`limpieza-datos/`: extintores, áreas, formularios duplicados e IRO/ISOP) ya se subió. Si no, esos JSON quedaron viejos: hay que exportar de nuevo y regenerarlos.
+  - [x] la limpieza del 27 de noviembre (`limpieza-datos/`) ya se subió.
 - [ ] Decidir dónde van los archivos de las charlas.
 - [ ] Elegir día y hora fuera de turno, y avisar.
 
 ## Paso 2. Respaldo
+
+Solo lee producción. Se corre **dos veces**: unos días antes, para ensayar los scripts sobre una copia con los datos reales, y el mismo día, como respaldo.
 
 Desde `BackendForm/BackendForm`, en PowerShell. La cadena de conexión la pone usted.
 
@@ -49,7 +51,7 @@ $env:MONGODB_URI = "<cadena de conexión de producción>"
 ```
 
 ```powershell
-node scripts/respaldar-colecciones.cjs templateherraequipos equipos config_formularios inspections_herra_equipos equipment_inspection_tracking clasificaciones ubicacions plantillas_monitoreo reportes_monitoreo prestamos_spcc solicitudes_prestamo
+node scripts/respaldar-colecciones.cjs templateherraequipos equipos config_formularios inspections_herra_equipos equipment_inspection_tracking clasificaciones ubicacions plantillas_monitoreo reportes_monitoreo prestamos_spcc solicitudes_prestamo areas superintendencias gerencias trabajadors
 ```
 
 - [ ] La salida dice la base de **producción** y se creó la carpeta en `respaldos/`.
