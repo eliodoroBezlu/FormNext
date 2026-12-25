@@ -14,7 +14,7 @@ export function FrecuenciaDeInspeccionCard() {
         Frecuencia de inspección de cada herramienta
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        Al elegir una herramienta que aún no la tiene, se le pregunta al inspector una sola vez si es de uso cotidiano o
+        Al elegir una herramienta que aún no la tiene, se le pregunta al inspector una sola vez si es de uso continuo o
         solo de parada de planta. Las de parada solo se piden en los meses anotados arriba.
       </Typography>
 
@@ -48,7 +48,7 @@ export function FrecuenciaDeInspeccionCard() {
           <Box sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
             {(
               [
-                ["Uso cotidiano", resumen.cotidiano],
+                ["Uso continuo", resumen.cotidiano],
                 ["Solo en parada", resumen.paradaDePlanta],
                 ["Sin definir", resumen.sinDefinir],
               ] as const

@@ -165,4 +165,4 @@ export interface CatalogosInventario {
 }
 
 /** Ver `lib/inventario/estadoEquipo.ts`: qué estado se inspecciona y cuándo. */
-export { ESTADOS_EQUIPO } from "@/lib/inventario/estadoEquipo";
+export { ESTADOS_AL_CARGAR } from "@/lib/inventario/estadoEquipo";

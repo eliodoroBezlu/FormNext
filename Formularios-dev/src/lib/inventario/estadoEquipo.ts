@@ -14,14 +14,19 @@
  * TypeScript puro: lo usan el inventario y el selector de equipos.
  */
 
-export const ESTADOS_EQUIPO = ["Operativo", "Inoperativo", "Mantenimiento", "De Baja", "Parada de planta"] as const;
+/**
+ * Lo que se elige al cargar un equipo nuevo. Los demás no: «Mantenimiento» lo
+ * ponen una inspección o «Cambiar estado», y «Parada de planta» se dice en la
+ * frecuencia de inspección.
+ */
+export const ESTADOS_AL_CARGAR = ["Operativo", "Inoperativo", "De Baja"] as const;
 
 /** Cada cuánto se inspecciona, según se respondió una vez por herramienta. */
 export const FRECUENCIAS_DE_INSPECCION = ["cotidiano", "parada-de-planta"] as const;
 export type FrecuenciaDeEquipo = (typeof FRECUENCIAS_DE_INSPECCION)[number];
 
 export const ETIQUETA_DE_FRECUENCIA: Record<FrecuenciaDeEquipo, string> = {
-  cotidiano: "De uso cotidiano",
+  cotidiano: "Uso continuo",
   "parada-de-planta": "Solo en parada de planta",
 };
 

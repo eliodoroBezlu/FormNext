@@ -30,6 +30,7 @@ import {
   MisInspeccionesIcon,
   LinternasIcon,
   CharlasIcon,
+  FueraDeUsoIcon,
 } from "@/components/features/dashboard/presentation/components/serviceIcons";
 
 interface User {
@@ -165,6 +166,16 @@ const serviceItems = [
     // Los mismos que admite el servidor en `/charlas`.
     roles: ["admin", "supervisor", "superintendente", "tecnico", "inspector"],
     icon: CharlasIcon,
+  },
+  {
+    id: "fuera-de-uso",
+    title: "Equipos fuera de uso",
+    subtitle: "Por qué y desde cuándo",
+    href: "/dashboard/equipos-fuera-de-uso",
+    color: "#EF4444",
+    // Los mismos que admite el servidor en `/equipos/fuera-de-uso`.
+    roles: ["admin", "supervisor", "superintendente"],
+    icon: FueraDeUsoIcon,
   },
   {
     id: "linternas",

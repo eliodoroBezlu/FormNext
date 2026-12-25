@@ -27,7 +27,7 @@ export function NotasDelControl({ control, equipos, conPreguntas }: NotasDelCont
   const frecuencia =
     delEquipo === "parada-de-planta"
       ? "solo en parada de planta"
-      : (frecuenciaDelFormulario ?? (delEquipo === "cotidiano" ? "uso cotidiano" : null));
+      : (frecuenciaDelFormulario ?? (delEquipo === "cotidiano" ? "uso continuo" : null));
   if (!frecuencia && !conPreguntas) return null;
 
   return (
