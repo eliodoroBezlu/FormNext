@@ -24,6 +24,9 @@ import { useFueraDeUso, usePuedeCambiarEstado } from "../../application/hooks/us
 import type { EquipoFueraDeUso } from "../../domain/models/cambioEstado";
 import { CambiarEstadoDialog } from "./CambiarEstadoDialog";
 
+/** En una pantalla angosta van debajo del código: así el botón siempre se ve. */
+const SOLO_ANCHA = { display: { xs: "none", md: "table-cell" } };
+
 /** Los equipos que hoy no se pueden usar, por qué, y cómo devolverlos. */
 export function FueraDeUsoView() {
   const { datos, error, cargando, recargar } = useFueraDeUso();
@@ -61,10 +64,10 @@ export function FueraDeUsoView() {
             <TableHead>
               <TableRow>
                 <TableCell>Equipo</TableCell>
-                <TableCell>Área</TableCell>
+                <TableCell sx={SOLO_ANCHA}>Área</TableCell>
                 <TableCell>Estado</TableCell>
-                <TableCell>Desde</TableCell>
-                <TableCell>Por qué</TableCell>
+                <TableCell sx={SOLO_ANCHA}>Desde</TableCell>
+                <TableCell sx={SOLO_ANCHA}>Por qué</TableCell>
                 {puedeCambiar && <TableCell align="right">Acciones</TableCell>}
               </TableRow>
             </TableHead>
@@ -85,13 +88,18 @@ export function FueraDeUsoView() {
                     <Typography variant="caption" color="text.secondary">
                       {e.descripcion}
                     </Typography>
+                    <Typography variant="body2" sx={{ display: { md: "none" } }}>
+                      {[e.area, e.desde && `desde el ${dayjs(e.desde).format("DD/MM/YYYY")}`].filter(Boolean).join(", ")}
+                      <br />
+                      {e.motivo ?? "Sin motivo anotado"}
+                    </Typography>
                   </TableCell>
-                  <TableCell>{e.area || "—"}</TableCell>
+                  <TableCell sx={SOLO_ANCHA}>{e.area || "—"}</TableCell>
                   <TableCell>
                     <EstadoChip etiqueta={e.estado} color={COLOR_DE_ESTADO[claseDeEstado(e.estado)]} />
                   </TableCell>
-                  <TableCell>{e.desde ? dayjs(e.desde).format("DD/MM/YYYY") : "—"}</TableCell>
-                  <TableCell>{e.motivo ?? "Sin motivo anotado"}</TableCell>
+                  <TableCell sx={SOLO_ANCHA}>{e.desde ? dayjs(e.desde).format("DD/MM/YYYY") : "—"}</TableCell>
+                  <TableCell sx={SOLO_ANCHA}>{e.motivo ?? "Sin motivo anotado"}</TableCell>
                   {puedeCambiar && (
                     <TableCell align="right">
                       <Button type="button" size="small" variant="outlined" onClick={() => setElegido(e)}>
@@ -117,9 +125,11 @@ export function FueraDeUsoView() {
         />
       )}
       <Snackbar open={aviso !== null} autoHideDuration={4000} onClose={() => setAviso(null)}>
-        <Alert severity="success" variant="filled" onClose={() => setAviso(null)}>
-          {aviso}
-        </Alert>
+        {aviso ? (
+          <Alert severity="success" variant="filled" onClose={() => setAviso(null)}>
+            {aviso}
+          </Alert>
+        ) : undefined}
       </Snackbar>
     </Box>
   );
