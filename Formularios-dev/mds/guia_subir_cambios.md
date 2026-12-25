@@ -23,7 +23,7 @@ No hay librerías nuevas ni variables de entorno nuevas.
 | Una plantilla se actualiza mientras alguien llena una inspección | Hacerlo fuera de turno y avisar |
 | Reemplazar colecciones con JSON borra lo que se registró mientras tanto | **No** usar esa vía esta vez: correr los scripts directo contra producción |
 | Llevar a producción los datos locales | No exportar la base local: tiene datos de prueba y pisaría lo que producción tenga distinto. El inventario corregido se sube por Excel (paso 7) |
-| Una respuesta buena deja el equipo inoperativo (F42, pregunta 13) | Corregirla **antes** del script 4 (paso 4) |
+| El control inteligente bloquea por algo que el formato no marca en rojo (Vehículos) | Corregirlo **antes** del script 4 (paso 4) |
 | La regla de los 6 usos del tecle queda apagada al subir el backend | Correr el script 6 enseguida |
 | Los archivos subidos se borran en cada despliegue | Ver «Archivos de las charlas» |
 | Cruzarse con la subida del IAM | No hacer las dos el mismo día. Esta no depende de ella |
@@ -62,13 +62,21 @@ node scripts/respaldar-colecciones.cjs templateherraequipos equipos config_formu
 
 El frontend viejo sigue funcionando con el backend nuevo, salvo la edición de equipos: que nadie edite el inventario hasta terminar.
 
-## Paso 4. Corregir la pregunta al revés
+## Paso 4. Que las preguntas críticas sean las del formato oficial
 
-En el constructor, plantilla **F42 Equipos de soldar**, pregunta 13 «Presenta fugas o pérdida de fluidos (General)»: el «No» es lo bueno.
+**Criterio (usuario, 2026-12-24): si en el Excel oficial la casilla está en rojo, es crítica; si no, no.** «Obligatorio» en el constructor tiene que coincidir con ese rojo.
 
-- [ ] **Nueva revisión** → quitar «Obligatorio» a esa pregunta (o redactarla al derecho: «No presenta fugas…») → publicar.
+Comparado con los Excel de `src/templates`:
 
-Conviene una revisión nueva, y no editar encima, porque la plantilla ya tiene inspecciones hechas.
+| Plantilla | Resultado |
+|---|---|
+| F39 Amoladora, F40 Esmeril, F05 Taladro, F42 Equipos de soldar, F33 Escaleras | Coinciden todas |
+| F19 SPCC | Coincide; las 4 distintas son datos («Tipo de arnés»…), no pueden fallar |
+| **3.04.P48.F03 Vehículos** | Sobran 3: **Interior, Placa y Micas**, en «Luces», no están en rojo |
+
+La 13 de la F42 («Presenta fugas…») **se queda como está**: la columna del formato es «Condición es estándar: SI / NO», así que «Sí» es la condición correcta.
+
+- [ ] *Configuración › Herramientas*, **3.04.P48.F03**: **Nueva revisión** → en «Luces», quitar «Obligatorio» a Interior, Placa y Micas → guardar → **Publicar revisión**. Sin esto, 10 de las 444 inspecciones de vehículos habrían dejado el vehículo inoperativo por algo que el formato no considera crítico.
 
 ## Paso 5. Scripts de la base, en este orden
 

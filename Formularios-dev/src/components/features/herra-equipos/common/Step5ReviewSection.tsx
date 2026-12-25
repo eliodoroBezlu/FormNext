@@ -396,7 +396,7 @@ export function Step5ReviewSection({
       {pdfError && <Alert severity="error">{pdfError}</Alert>}
 
       {yaEnviada && formData.controlInteligente && (
-        <ResultadoDelControl resultado={formData.controlInteligente} />
+        <ResultadoDelControl resultado={formData.controlInteligente} cierre={formData.outOfService?.status} />
       )}
 
       {/* 1. SECCIÓN: DATOS DE VERIFICACIÓN (PASO 1 Y PASO 2) */}

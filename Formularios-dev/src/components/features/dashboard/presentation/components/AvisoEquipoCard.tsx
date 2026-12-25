@@ -13,6 +13,7 @@ export function AvisoEquipoCard({ aviso, onIr }: { aviso: AvisoDeEquipo; onIr: (
   const varios = aviso.equipos.length > 1;
   const descripcion = [aviso.equipos[0]?.descripcion || aviso.plantilla, aviso.area].filter(Boolean).join(" · ");
   const n = aviso.fallas.length;
+  const estado = aviso.enMantenimiento ? "en mantenimiento" : varios ? "inoperativos" : "inoperativo";
 
   return (
     <Paper
@@ -28,15 +29,15 @@ export function AvisoEquipoCard({ aviso, onIr }: { aviso: AvisoDeEquipo; onIr: (
       <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "error.main" }}>
         <Block sx={{ fontSize: 16 }} />
         <Typography variant="caption" fontWeight={700}>
-          {varios ? "Equipos inoperativos" : "Equipo inoperativo"} · {haceCuanto(aviso.fecha)}
+          {varios ? "Equipos" : "Equipo"} {estado} · {haceCuanto(aviso.fecha)}
         </Typography>
       </Box>
       <Typography variant="body2" fontWeight={700} sx={{ mt: 0.5 }}>
         {codigos} {varios ? "no deben usarse" : "no debe usarse"}
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        {descripcion}. Inspeccionada por {aviso.inspector}: no cumplió{" "}
-        {n === 1 ? "1 pregunta crítica" : `${n} preguntas críticas`}.
+        {descripcion}. Inspeccionada por {aviso.inspector}
+        {n > 0 && `: no cumplió ${n === 1 ? "1 pregunta crítica" : `${n} preguntas críticas`}`}.
       </Typography>
       <Box component="ul" sx={{ m: 0, mt: 1, pl: 2.5 }}>
         {aviso.fallas.map((f) => (

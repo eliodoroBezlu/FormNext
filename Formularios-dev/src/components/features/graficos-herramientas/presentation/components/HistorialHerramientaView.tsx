@@ -126,8 +126,8 @@ export function HistorialHerramientaView({ id }: { id: string }) {
                   <TableCell>{dia(f.fecha)}</TableCell>
                   <TableCell>
                     <EstadoChip
-                      etiqueta={f.resultado === "inoperativo" ? "Inoperativo" : "Operativo"}
-                      color={f.resultado === "inoperativo" ? "error" : "success"}
+                      etiqueta={ETIQUETA_DE_ESTADO[f.resultado]}
+                      color={COLOR_DE_ESTADO[f.resultado]}
                     />
                   </TableCell>
                   <TableCell>{f.observacion || "—"}</TableCell>
