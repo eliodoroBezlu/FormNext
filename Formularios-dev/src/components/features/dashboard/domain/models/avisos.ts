@@ -8,6 +8,8 @@ export interface AvisoDeEquipo {
   inspector: string;
   /** Los que quedaron inoperativos, de `revisados`. */
   equipos: { id: string; codigo: string; descripcion?: string }[];
+  /** El formato concluyó «Mantenimiento», no «Rechazado». */
+  enMantenimiento?: boolean;
   revisados: number;
   fallas: { numero: number; pregunta: string; observacion: string }[];
 }

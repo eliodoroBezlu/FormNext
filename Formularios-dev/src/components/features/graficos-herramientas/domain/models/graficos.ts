@@ -73,7 +73,7 @@ export interface HistorialDeHerramienta {
   filas: {
     id: string;
     fecha: string;
-    resultado: "operativo" | "inoperativo";
+    resultado: "operativo" | "inoperativo" | "mantenimiento";
     observacion: string;
     inspector: string;
   }[];

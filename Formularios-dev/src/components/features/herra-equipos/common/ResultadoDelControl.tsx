@@ -6,19 +6,33 @@ import dayjs from "dayjs";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import type { ControlInteligente } from "../types/IProps";
 
+/** Los formatos que terminan en una conclusión (tecles, inspección frecuente). */
+const CONCLUSIONES = ["apto", "mantenimiento", "rechazado"] as const;
+
 /** Lo que el inspector tiene que saber al terminar: si el equipo puede usarse. */
-export function ResultadoDelControl({ resultado }: { resultado: ControlInteligente }) {
+export function ResultadoDelControl({ resultado, cierre }: { resultado: ControlInteligente; cierre?: string }) {
+  // En otros formatos el mismo campo dice sí/no: ahí deciden las preguntas.
+  const conclusion = CONCLUSIONES.find((c) => c === cierre);
   const { fallas, equipos, evaluadoEn } = resultado;
-  if (fallas.length === 0) {
+  const inoperativos = equipos.filter((e) => e.resultado !== "cumple");
+  const enMantenimiento = conclusion === "mantenimiento";
+  const puedeUsarse = conclusion
+    ? conclusion === "apto"
+    : fallas.length === 0;
+  if (puedeUsarse) {
     return (
       <Alert severity="success">
         <AlertTitle>Inspección terminada</AlertTitle>
-        Todas las preguntas críticas cumplieron: el equipo puede usarse.
+        {fallas.length === 0
+          ? "Todas las preguntas críticas cumplieron: el equipo puede usarse."
+          : `La conclusión es Apto: el equipo puede usarse. Quedó anotado para corregir: ${fallas
+              .map((f) => `${f.numero} · ${f.pregunta}`)
+              .join("; ")}.`}
       </Alert>
     );
   }
 
-  const inoperativos = equipos.filter((e) => e.resultado === "inoperativo");
+  const estado = enMantenimiento ? "Mantenimiento" : "Inoperativo";
   const codigos = inoperativos.map((e) => e.codigo).join(", ");
 
   return (
@@ -35,14 +49,18 @@ export function ResultadoDelControl({ resultado }: { resultado: ControlInteligen
       </Box>
       <Typography variant="body2">
         {inoperativos.length > 0
-          ? "Su estado en el inventario quedó en Inoperativo."
-          : "No se pudo reconocer el equipo en el inventario, así que su estado no cambió. Avise para que lo marquen como Inoperativo."}
+          ? `Su estado en el inventario quedó en ${estado}.`
+          : `No se pudo reconocer el equipo en el inventario, así que su estado no cambió. Avise para que lo marquen como ${estado}.`}
       </Typography>
 
-      <Divider sx={{ my: 2 }} />
-      <Typography variant="overline" color="text.secondary" fontWeight={700}>
-        No cumplieron
-      </Typography>
+      {fallas.length > 0 && (
+        <>
+          <Divider sx={{ my: 2 }} />
+          <Typography variant="overline" color="text.secondary" fontWeight={700}>
+            No cumplieron
+          </Typography>
+        </>
+      )}
       <Box component="ul" sx={{ listStyle: "none", p: 0, m: 0 }}>
         {fallas.map((f) => (
           <Box component="li" key={`${f.seccion}-${f.numero}-${f.pregunta}`} sx={{ py: 0.75 }}>
@@ -71,8 +89,8 @@ export function ResultadoDelControl({ resultado }: { resultado: ControlInteligen
                 <strong>{e.codigo}</strong> {e.descripcion}
               </Typography>
               <EstadoChip
-                etiqueta={e.resultado === "inoperativo" ? "Inoperativo" : "Puede usarse"}
-                color={e.resultado === "inoperativo" ? "error" : "success"}
+                etiqueta={e.resultado === "cumple" ? "Puede usarse" : estado}
+                color={e.resultado === "cumple" ? "success" : "error"}
               />
             </Box>
           ))}

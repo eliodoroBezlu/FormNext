@@ -547,7 +547,7 @@ export const standardFormConfigs: Record<string, FormFeatureConfig> = {
         fields: [
           {
             type: "radioGroup",
-            label: "¿El equipo está fuera de servicio?",
+            label: "Conclusión",
             required: true,
             fieldName: "outOfService.status",
             responseType: "AP-MAN-RECH",

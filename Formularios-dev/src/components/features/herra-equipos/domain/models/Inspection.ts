@@ -57,7 +57,7 @@ export interface ControlInteligente {
     codigo: string;
     descripcion?: string;
     tipo?: string;
-    resultado: "cumple" | "inoperativo";
+    resultado: "cumple" | "inoperativo" | "mantenimiento";
   }[];
 }
 
