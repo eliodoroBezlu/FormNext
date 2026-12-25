@@ -3,7 +3,6 @@
 import {
   Alert,
   Box,
-  Link,
   Paper,
   Skeleton,
   Table,
@@ -16,7 +15,6 @@ import {
 } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
-import NextLink from "next/link";
 import dayjs from "dayjs";
 import { Button } from "@/components/ui/buttons/Button";
 import { BotonDescargar } from "@/components/ui/buttons/BotonDescargar";
@@ -24,6 +22,7 @@ import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import { COLOR_DE_ESTADO } from "@/lib/inventario/estadoEquipo";
 import { useHistorialDeHerramienta } from "../../application/hooks/useHistorialDeHerramienta";
 import { ETIQUETA_DE_ESTADO } from "../../domain/models/graficos";
+import { HistorialDeEstados } from "@/components/features/estado-equipos/presentation/components/HistorialDeEstados";
 import { Dato, SinDatos } from "./Bloque";
 
 const dia = (fecha: string) => dayjs(fecha).format("DD/MM/YYYY");
@@ -141,13 +140,10 @@ export function HistorialHerramientaView({ id }: { id: string }) {
           </Table>
         </TableContainer>
       )}
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-        Para cambiar su estado o su frecuencia, edítela en{" "}
-        <Link component={NextLink} href="/dashboard/config">
-          Configuración
-        </Link>
-        .
+      <Typography variant="h6" component="h2" sx={{ mt: 4, mb: 1.5 }}>
+        Cambios de estado
       </Typography>
+      <HistorialDeEstados equipoId={id} />
     </Box>
   );
 }

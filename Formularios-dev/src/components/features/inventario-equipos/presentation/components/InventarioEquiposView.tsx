@@ -17,6 +17,7 @@ import { TablaEquipos } from "./TablaEquipos";
 import { DialogoEquipo } from "./DialogoEquipo";
 import { DialogoEspecificaciones } from "./DialogoEspecificaciones";
 import { DialogoImportacion } from "./DialogoImportacion";
+import { CambiarEstadoDialog } from "@/components/features/estado-equipos/presentation/components/CambiarEstadoDialog";
 
 /** Inventario de herramientas y equipos: lista, filtros, alta y Excel. */
 export function InventarioEquiposView() {
@@ -24,6 +25,7 @@ export function InventarioEquiposView() {
   const confirmar = useConfirmar();
   const [modo, setModo] = useState<ModoFormulario | null>(null);
   const [verEspecificaciones, setVerEspecificaciones] = useState<Equipo | null>(null);
+  const [cambiarEstado, setCambiarEstado] = useState<Equipo | null>(null);
   const importacion = useImportacionInventario({ avisar: inv.avisar, alAplicar: inv.recargarTodo });
 
   // Primero la vista previa: nada se escribe hasta «Aplicar importación».
@@ -111,6 +113,7 @@ export function InventarioEquiposView() {
         onEditar={(equipo) => setModo({ tipo: "editar", equipo })}
         onDuplicar={(equipo) => setModo({ tipo: "duplicar", equipo })}
         onEliminar={eliminar}
+        onCambiarEstado={setCambiarEstado}
         nombreTipo={(clave) => nombreDeClave(inv.catalogos.configs, clave)}
       />
 
@@ -122,6 +125,18 @@ export function InventarioEquiposView() {
         avisar={inv.avisar}
         onCerrar={() => setModo(null)}
       />
+
+      {cambiarEstado && (
+        <CambiarEstadoDialog
+          equipo={{ ...cambiarEstado, id: cambiarEstado._id }}
+          onCerrar={() => setCambiarEstado(null)}
+          onCambiado={(estado) => {
+            inv.avisar(`${cambiarEstado.codigo} pasó a ${estado}`, "success");
+            setCambiarEstado(null);
+            void inv.recargarTodo();
+          }}
+        />
+      )}
 
       <DialogoEspecificaciones
         equipo={verEspecificaciones}

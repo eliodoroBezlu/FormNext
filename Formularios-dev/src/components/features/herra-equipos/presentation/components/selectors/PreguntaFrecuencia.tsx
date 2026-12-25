@@ -20,7 +20,7 @@ interface PreguntaFrecuenciaProps {
   templateName: string;
   equipos: Herramienta[];
   area: string;
-  /** «mensual»…; con él se nombra la opción de uso cotidiano. */
+  /** «mensual»…; con él se nombra la opción de uso continuo. */
   frecuenciaDelFormulario: string | null;
   onVolver: () => void;
   onListo: (respuestas: Record<string, FrecuenciaDeEquipo>) => void;
@@ -47,9 +47,9 @@ export function PreguntaFrecuencia({
   const opciones = [
     {
       valor: "cotidiano" as const,
-      titulo: frecuenciaDelFormulario ? mayuscula(frecuenciaDelFormulario) : "De uso cotidiano",
+      titulo: frecuenciaDelFormulario ? mayuscula(frecuenciaDelFormulario) : "Uso continuo",
       detalle: frecuenciaDelFormulario
-        ? `Uso cotidiano: su inspección es ${frecuenciaDelFormulario}`
+        ? `Uso continuo: su inspección es ${frecuenciaDelFormulario}`
         : "Se inspecciona durante todo el año",
       Icono: EventRepeat,
     },

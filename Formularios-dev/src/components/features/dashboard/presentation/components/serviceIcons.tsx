@@ -365,6 +365,21 @@ export const CharlasIcon = (
   </svg>
 );
 
+export const FueraDeUsoIcon = (
+  <svg width="45" height="45" viewBox="0 0 64 64" fill="none">
+    {/* Llave de boca, tachada */}
+    <path
+      d="M40 12a11 11 0 0 0-10 15L12 45a5 5 0 0 0 7 7l18-18a11 11 0 0 0 14-14l-7 7-7-2-2-7 7-6z"
+      fill="currentColor"
+      fillOpacity={0.04}
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    />
+    <path d="M12 12l40 40" stroke={MARCA.acero} strokeWidth="2.5" strokeLinecap="round" />
+  </svg>
+);
+
 export const MisInspeccionesIcon = (
   <svg width="45" height="45" viewBox="0 0 64 64" fill="none">
     <path

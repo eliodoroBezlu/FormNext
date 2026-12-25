@@ -192,7 +192,6 @@ export function useFormularioEquipo({ modo, equipos, catalogos, guardar, avisar,
       marcas: opcionesDe(equipos, "marca"),
       modelos: opcionesDe(equipos, "modelo", (e) => !marca?.trim() || clave(e.marca ?? "") === clave(marca)),
       responsables: opcionesResponsables(equipos, catalogos.personas),
-      frecuencias: opcionesDe(equipos, "frecuencia_uso"),
     }),
     [catalogos.configs, catalogos.personas, equipos, marca],
   );

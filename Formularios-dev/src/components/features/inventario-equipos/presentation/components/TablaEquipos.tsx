@@ -20,6 +20,7 @@ import {
   Delete as DeleteIcon,
   Edit as EditIcon,
   Info as InfoIcon,
+  SwapHoriz as EstadoIcon,
 } from "@mui/icons-material";
 import type { Equipo } from "../../domain/models/Equipo";
 import { textoResponsables } from "../../domain/filtrosEquipos";
@@ -37,6 +38,7 @@ interface Props {
   onEditar: (e: Equipo) => void;
   onDuplicar: (e: Equipo) => void;
   onEliminar: (e: Equipo) => void;
+  onCambiarEstado: (e: Equipo) => void;
   /** Nombre visible de un tipo (la clave si no está en el catálogo). */
   nombreTipo: (clave: string) => string;
 }
@@ -55,6 +57,7 @@ export function TablaEquipos({
   onEditar,
   onDuplicar,
   onEliminar,
+  onCambiarEstado,
   nombreTipo,
 }: Props) {
   return (
@@ -129,6 +132,11 @@ export function TablaEquipos({
                   <Tooltip title="Editar">
                     <IconButton color="primary" size="small" onClick={() => onEditar(e)}>
                       <EditIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title="Cambiar estado">
+                    <IconButton color="primary" size="small" onClick={() => onCambiarEstado(e)} aria-label={`Cambiar el estado de ${e.codigo}`}>
+                      <EstadoIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
                   <Tooltip title="Agregar otro igual">

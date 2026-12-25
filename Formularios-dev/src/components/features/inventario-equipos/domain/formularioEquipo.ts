@@ -130,6 +130,8 @@ export function valoresDesdeEquipo(e: Equipo): ValoresEquipo {
 export function valoresParaDuplicar(e: Equipo): ValoresEquipo {
   return {
     ...valoresDesdeEquipo(e),
+    // La unidad nueva no hereda que la otra esté fuera de uso.
+    estado: "Operativo",
     codigo: "",
     codigo_parte: "",
     placa: "",

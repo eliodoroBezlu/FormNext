@@ -62,7 +62,10 @@ export function AvisoEquipoCard({ aviso, onIr }: { aviso: AvisoDeEquipo; onIr: (
         >
           Ver inspección
         </MuiButton>
-        <MuiButton component={NextLink} href="/dashboard/plan-accion" onClick={onIr} size="small" variant="outlined">
+        <MuiButton component={NextLink} href="/dashboard/equipos-fuera-de-uso" onClick={onIr} size="small" variant="outlined">
+          Cambiar estado
+        </MuiButton>
+        <MuiButton component={NextLink} href="/dashboard/plan-accion" onClick={onIr} size="small">
           Ir a planes de acción
         </MuiButton>
       </Box>

@@ -1,22 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Accordion, AccordionDetails, AccordionSummary, Box, Grid, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Grid, TextField, Typography } from "@mui/material";
 import { ExpandMore } from "@mui/icons-material";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { FotosEquipo } from "@/components/features/herra-equipos/presentation/components/management/FotosEquipo";
-import { numero, type OpcionTexto, type ValoresEquipo } from "../../domain/formularioEquipo";
+import { numero, type ValoresEquipo } from "../../domain/formularioEquipo";
 import { ETIQUETA_DE_FRECUENCIA, FRECUENCIAS_DE_INSPECCION } from "@/lib/inventario/estadoEquipo";
-import { ESTADOS_EQUIPO } from "../../domain/models/Equipo";
-import { CampoSelect, CampoSugerido, CampoTexto } from "./CamposEquipo";
+import { ESTADOS_AL_CARGAR } from "../../domain/models/Equipo";
+import { CampoSelect, CampoTexto } from "./CamposEquipo";
 
-const CAMPOS_DE_LA_SECCION = ["cantidad", "costo", "estado", "codigo_antiguo", "frecuencia_uso", "frecuencia_inspeccion", "observaciones"] as const;
+const CAMPOS_DE_LA_SECCION = ["cantidad", "costo", "estado", "codigo_antiguo", "frecuencia_inspeccion", "observaciones"] as const;
 
 /**
  * 4. Lo opcional, plegado: casi nunca cambia al cargar. Se abre solo si tiene
  * un error, para que el envío pueda llevar hasta él.
  */
-export function SeccionMasDatos({ frecuencias }: { frecuencias: OpcionTexto[] }) {
+export function SeccionMasDatos({ editando }: { editando: boolean }) {
   const { control, formState } = useFormContext<ValoresEquipo>();
   const [abierta, setAbierta] = useState(false);
   const conError = CAMPOS_DE_LA_SECCION.some((c) => formState.errors[c]);
@@ -45,18 +45,28 @@ export function SeccionMasDatos({ frecuencias }: { frecuencias: OpcionTexto[] })
             Más datos (opcional)
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {resumen} — estado, cantidad, código antiguo, frecuencia de uso, costo, observaciones y fotos
+            {resumen} — estado, cantidad, frecuencia de inspección, código antiguo, costo, observaciones y fotos
           </Typography>
         </Box>
       </AccordionSummary>
       <AccordionDetails>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 4 }}>
-            <CampoSelect
-              nombre="estado"
-              label="Estado"
-              opciones={ESTADOS_EQUIPO.map((e) => ({ valor: e, etiqueta: e }))}
-            />
+            {editando ? (
+              <TextField
+                label="Estado"
+                value={estado || "Operativo"}
+                disabled
+                fullWidth
+                helperText="Se cambia con «Cambiar estado», en la lista."
+              />
+            ) : (
+              <CampoSelect
+                nombre="estado"
+                label="Estado"
+                opciones={ESTADOS_AL_CARGAR.map((e) => ({ valor: e, etiqueta: e }))}
+              />
+            )}
           </Grid>
           <Grid size={{ xs: 6, sm: 4 }}>
             <CampoTexto
@@ -91,7 +101,7 @@ export function SeccionMasDatos({ frecuencias }: { frecuencias: OpcionTexto[] })
             <CampoSelect
               nombre="frecuencia_inspeccion"
               label="Frecuencia de inspección"
-              ayuda="Las de parada solo se piden en los meses de parada de planta."
+              ayuda="Uso continuo: todo el año. Parada: solo en los meses de parada de planta."
               opciones={[
                 ...(sinDefinir ? [{ valor: "", etiqueta: "Sin definir" }] : []),
                 ...FRECUENCIAS_DE_INSPECCION.map((f) => ({ valor: f, etiqueta: ETIQUETA_DE_FRECUENCIA[f] })),
@@ -100,9 +110,6 @@ export function SeccionMasDatos({ frecuencias }: { frecuencias: OpcionTexto[] })
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <CampoTexto nombre="codigo_antiguo" label="Código antiguo" ayuda="El código que tenía antes, si lo hay." />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <CampoSugerido nombre="frecuencia_uso" label="Frecuencia de uso" opciones={frecuencias} />
           </Grid>
           <Grid size={{ xs: 12 }}>
             <CampoTexto nombre="observaciones" label="Observaciones" multiline minRows={2} />

@@ -105,7 +105,7 @@ function FormularioEquipo({
                 marcaParecida={f.marcaParecida}
                 opciones={f.opciones}
               />
-              <SeccionMasDatos frecuencias={f.opciones.frecuencias} />
+              <SeccionMasDatos editando={modo.tipo === "editar"} />
             </Stack>
           </DialogContent>
 
