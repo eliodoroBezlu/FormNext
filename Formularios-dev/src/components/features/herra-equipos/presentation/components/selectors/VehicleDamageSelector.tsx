@@ -169,6 +169,9 @@ const VehicleDamageSelectorInner = <TFieldValues extends FieldValues = FieldValu
   const [hasModifications, setHasModifications] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
+  /** Cada intento de cargar el dibujo; `fallo` si el último no pudo. */
+  const [intento, setIntento] = useState(0);
+  const [fallo, setFallo] = useState(false);
 
   // Sincronizar con react-hook-form
   useEffect(() => {
@@ -367,11 +370,37 @@ const VehicleDamageSelectorInner = <TFieldValues extends FieldValues = FieldValu
       )}
 
       <Box sx={{ position: 'relative', maxWidth: 800, mx: 'auto', mb: 2 }}>
+        {fallo && (
+          <Alert
+            severity="warning"
+            sx={{ mb: 1 }}
+            action={
+              <Button
+                type="button"
+                color="inherit"
+                size="small"
+                onClick={() => {
+                  setFallo(false);
+                  setIntento((n) => n + 1);
+                }}
+              >
+                Reintentar
+              </Button>
+            }
+          >
+            No se pudo cargar el dibujo del vehículo. Revise su conexión; lo que llenó sigue aquí.
+          </Alert>
+        )}
         <img
+          key={intento}
           ref={imageRef}
           src={currentImage}
           alt="Vehículo"
           onLoad={() => setImageLoaded(true)}
+          onError={() => {
+            setImageLoaded(false);
+            setFallo(true);
+          }}
           onClick={handleImageClick}
           style={{
             width: '100%',

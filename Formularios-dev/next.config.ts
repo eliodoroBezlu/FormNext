@@ -125,6 +125,18 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Lo que no es de nadie en particular sí se guarda en el navegador. Con el
+      // `no-store` de arriba, cada paso volvía a pedir su código y sus
+      // imágenes: si se publicaba una versión o fallaba la señal con el
+      // formulario abierto, la firma y el dibujo del vehículo no aparecían.
+      {
+        source: "/_next/static/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/:imagen(.+\\.(?:png|svg|ico))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
     ];
   },
 };
