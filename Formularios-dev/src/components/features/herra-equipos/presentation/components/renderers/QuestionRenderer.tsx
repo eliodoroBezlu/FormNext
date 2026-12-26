@@ -7,6 +7,7 @@ import {
   FieldErrors,
   FieldPath,
   ControllerRenderProps,
+  useWatch,
 } from "react-hook-form";
 import {
   Box,
@@ -29,10 +30,12 @@ import {
   opcionesDeRespuesta,
   valorDeRespuesta,
   MENSAJE_JUSTIFICAR,
+  avisoDeFalla,
   esPreguntaCritica,
   faltaJustificar,
   noCumple,
 } from "../../../types/IProps";
+import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import { useInspeccionDeEquipo } from "../../context/InspeccionDeEquipoContext";
 
 // Semantic colors for toggle buttons
@@ -101,8 +104,12 @@ export const QuestionRenderer = <
 
   // Crítica: si no cumple, el equipo no debe usarse. Solo en los formularios
   // que inspeccionan un equipo del inventario.
-  const { conControl } = useInspeccionDeEquipo();
+  const { conControl, criticas, porConclusion } = useInspeccionDeEquipo();
   const esCritica = conControl && esPreguntaCritica(question);
+  const respuesta: unknown = useWatch({ control, name: fieldName, disabled: !esCritica });
+  const fallo =
+    esCritica &&
+    noCumple(respuesta && typeof respuesta === "object" && "value" in respuesta ? respuesta.value : undefined);
 
   const getCurrentValue = (fieldValue: unknown): QuestionResponse => {
     if (fieldValue && typeof fieldValue === "object" && "value" in fieldValue) {
@@ -569,8 +576,6 @@ export const QuestionRenderer = <
     }
   };
 
-  const stripColor = error ? "#d32f2f" : "transparent";
-
   return (
     <Paper
       elevation={1}
@@ -580,8 +585,11 @@ export const QuestionRenderer = <
         mb: 2,
         backgroundColor: (theme) =>
           theme.palette.mode === "dark" ? "background.paper" : "action.hover",
-        borderLeft: `3px solid ${stripColor}`,
-        transition: "border-left-color 0.2s ease",
+        border: "1px solid",
+        borderLeftWidth: 3,
+        // En rojo solo cuando hay algo que atender: falta responder o no cumple.
+        borderColor: error || fallo ? "error.main" : "transparent",
+        transition: "border-color 0.2s ease",
       }}
     >
       <Box display="flex" gap={2}>
@@ -604,37 +612,30 @@ export const QuestionRenderer = <
             />
           </Box>
         )}
-        <Box flex={1}>
-          {conControl && (
-            <Typography
-              variant="caption"
-              component="p"
-              fontWeight={700}
-              color={esCritica ? "error" : "text.secondary"}
-              sx={{ letterSpacing: "0.04em", mb: 0.25 }}
-            >
-              {esCritica ? "CRÍTICA" : "PREGUNTA"} · {questionIndex + 1}
-            </Typography>
-          )}
-          <FormLabel
-            component="legend"
-            id={labelId}
-            sx={{ mb: 1, display: "block" }}
-          >
-            <Typography variant="body1" fontWeight="medium" component="span">
-              {question.text}
-              {question.obligatorio && (
-                <Typography
-                  component="span"
-                  color="error"
-                  sx={{ ml: 0.5 }}
-                  aria-hidden="true"
-                >
-                  *
-                </Typography>
-              )}
-            </Typography>
-          </FormLabel>
+        {conControl && (
+          <Typography variant="body2" color="text.secondary" sx={{ minWidth: 20, lineHeight: 1.7 }}>
+            {questionIndex + 1}
+          </Typography>
+        )}
+        <Box flex={1} minWidth={0}>
+          <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-start", mb: 1 }}>
+            <FormLabel component="legend" id={labelId} sx={{ display: "block", flex: 1 }}>
+              <Typography variant="body1" fontWeight="medium" component="span">
+                {question.text}
+                {question.obligatorio && (
+                  <Typography
+                    component="span"
+                    color="error"
+                    sx={{ ml: 0.5 }}
+                    aria-hidden="true"
+                  >
+                    *
+                  </Typography>
+                )}
+              </Typography>
+            </FormLabel>
+            {esCritica && criticas === "algunas" && <EstadoChip etiqueta="Crítica" color="error" />}
+          </Box>
           {question.image?.caption && (
             <Typography
               variant="caption"
@@ -646,6 +647,11 @@ export const QuestionRenderer = <
             </Typography>
           )}
           {renderInput()}
+          {esCritica && (
+            <Typography variant="body2" color="error" aria-live="polite" sx={{ mt: fallo ? 1 : 0 }}>
+              {fallo && (readonly ? "No cumple." : avisoDeFalla(porConclusion))}
+            </Typography>
+          )}
         </Box>
       </Box>
     </Paper>
