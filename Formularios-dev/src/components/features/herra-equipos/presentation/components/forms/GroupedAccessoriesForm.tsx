@@ -303,7 +303,7 @@ export function GroupedAccessoriesForm({
   const handleInvalidSubmit = (errors: FieldErrors<FormDataHerraEquipos>) => {
     console.log("errors", errors);
     setHasSubmitErrors(true);
-    irAlPrimerError('[data-question-error="true"], [aria-invalid="true"]');
+    irAlPrimerError();
   };
 
   const handleFormSubmit = (data: FormDataHerraEquipos) => {
@@ -402,6 +402,7 @@ export function GroupedAccessoriesForm({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const configValid = await trigger("accesoriosConfig" as any);
       if (step2Valid && configValid) handleStepChange(3);
+      else irAlPrimerError();
     } else if (activeStep === 3) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const isValid = await trigger("responses" as any);
@@ -453,7 +454,7 @@ export function GroupedAccessoriesForm({
           if (initialData?._id) {
             handleStepChange(5);
           }
-        })();
+        }, handleInvalidSubmit)();
       } else {
         handleStepChange(5);
       }

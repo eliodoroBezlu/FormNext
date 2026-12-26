@@ -574,7 +574,7 @@ export function useStandardInspectionForm({
   const handleInvalidSubmit = (errors: FieldErrors<FormDataHerraEquipos>) => {
     setHasSubmitErrors(true);
     console.log("errors", errors);
-    irAlPrimerError('[data-question-error="true"], [aria-invalid="true"]');
+    irAlPrimerError();
   };
 
   const handleDraftSave = (data: FormDataHerraEquipos) => {
@@ -697,7 +697,7 @@ export function useStandardInspectionForm({
           if (initialData?._id) {
             handleStepChange(5);
           }
-        })();
+        }, handleInvalidSubmit)();
       } else {
         handleStepChange(5);
       }

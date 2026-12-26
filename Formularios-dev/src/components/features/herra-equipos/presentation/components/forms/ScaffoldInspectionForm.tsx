@@ -468,7 +468,7 @@ export function ScaffoldInspectionForm({
   const handleInvalidSubmit = (errors: FieldErrors<FormDataHerraEquipos>) => {
     setHasSubmitErrors(true);
     console.log("errors", errors);
-    irAlPrimerError('[data-question-error="true"], [aria-invalid="true"]');
+    irAlPrimerError();
   };
 
   const handleApprovalSubmit = () => {
@@ -560,6 +560,7 @@ export function ScaffoldInspectionForm({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const routinesValid = await trigger("scaffold.routineInspections" as any);
       if (responsesValid && routinesValid) handleStepChange(4);
+      else irAlPrimerError();
     } else if (activeStep === 4) {
       // Validate signatures / observations / final scaffold conclusion
       const step4FieldNames = [
@@ -603,7 +604,7 @@ export function ScaffoldInspectionForm({
           if (initialData?._id) {
             handleStepChange(5);
           }
-        })();
+        }, handleInvalidSubmit)();
       } else {
         handleStepChange(5);
       }
