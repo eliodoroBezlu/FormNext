@@ -26,8 +26,8 @@ import {
   Question,
   QuestionResponse,
   FormFeatureConfig,
-  DEFAULT_OPTIONS_MAP,
-  ResponseType,
+  opcionesDeRespuesta,
+  valorDeRespuesta,
   MENSAJE_JUSTIFICAR,
   esPreguntaCritica,
   faltaJustificar,
@@ -256,10 +256,8 @@ export const QuestionRenderer = <
             rules={{ validate: buildValidate(type) }}
             render={({ field }) => {
               const current = getCurrentValue(field.value);
-              const resolvedOptions =
-                options && options.length > 0
-                  ? options
-                  : (DEFAULT_OPTIONS_MAP[type as ResponseType] ?? []);
+              const resolvedOptions = opcionesDeRespuesta(type, options, current.value);
+              const elegido = valorDeRespuesta(type, current.value);
 
               return (
                 <>
@@ -278,7 +276,7 @@ export const QuestionRenderer = <
                     </FormLabel>
                     <ToggleButtonGroup
                       // «No» se guarda como `false`: solo lo vacío es «sin responder».
-                      value={current.value === "" ? null : current.value}
+                      value={elegido === "" ? null : elegido}
                       exclusive
                       onChange={(_, newValue) => {
                         if (newValue !== null || !question.obligatorio) {
@@ -292,7 +290,7 @@ export const QuestionRenderer = <
                     >
                       {resolvedOptions.map((option) => {
                         const colors = OPTION_COLORS[String(option.value)];
-                        const isSelected = current.value === option.value;
+                        const isSelected = elegido === option.value;
                         return (
                           <ToggleButton
                             key={String(option.value)}

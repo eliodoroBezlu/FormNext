@@ -46,6 +46,32 @@ export const DEFAULT_OPTIONS_MAP: Partial<Record<ResponseType, ResponseOption[]>
   ],
 };
 
+/**
+ * La respuesta de una pregunta «Sí/No» como `true` o `false`. Se guardó de dos
+ * formas (`true` y `"si"`) y las dos son la misma respuesta.
+ */
+export const valorDeRespuesta = (tipo: ResponseType, valor: unknown): unknown => {
+  if (tipo !== 'boolean') return valor;
+  if (valor === 'si' || valor === 'true') return true;
+  if (valor === 'no' || valor === 'false') return false;
+  return valor;
+};
+
+/**
+ * Los botones que ofrece una pregunta. «Sí/No» ofrece solo eso, aunque la
+ * plantilla traiga guardadas las opciones de otro tipo (el servidor le ponía
+ * SI/NO/N/A). «N/A» aparece solo si ya se había respondido así.
+ */
+export const opcionesDeRespuesta = (
+  tipo: ResponseType,
+  opciones: ResponseOption[] | undefined,
+  valor: unknown,
+): ResponseOption[] => {
+  const propias = DEFAULT_OPTIONS_MAP[tipo] ?? [];
+  if (tipo !== 'boolean') return opciones?.length ? opciones : propias;
+  return valor === 'na' ? [...propias, { value: 'na', label: 'N/A' }] : propias;
+};
+
 export interface ResponseConfig {
   type: ResponseType;
   options?: ResponseOption[];

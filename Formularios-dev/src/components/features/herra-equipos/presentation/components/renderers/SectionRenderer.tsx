@@ -218,38 +218,51 @@ export const SectionRenderer = <T extends FormDataHerraEquipos = FormDataHerraEq
           {showDesktopImages && !isMobile && (
             <Grid
               size={{ xs: 12, md: 6 }}
-              sx={{ display: "flex", flexDirection: "column", gap: 2, alignSelf: "stretch" }}
+              sx={{ alignSelf: "stretch" }}
             >
-              {effectiveImages?.map((img, idx) => (
-                <Card
-                  key={img._id || idx}
-                  variant="outlined"
-                  sx={{
-                    backgroundColor: "background.default",
-                    display: "flex",
-                    flexDirection: "column",
-                    flex: 1,
-                    minHeight: 200,
-                  }}
-                >
-                  <Box sx={{ position: "relative", width: "100%", minHeight: 200, flex: 1 }}>
-                    <Image
-                      src={img.url}
-                      alt={img.caption || "Imagen"}
-                      fill
-                      style={{ objectFit: "contain", padding: "8px" }}
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                    />
-                  </Box>
-                  {img.caption && (
-                    <Box sx={{ p: 1.5, textAlign: "center", borderTop: "1px solid #e0e0e0", flexShrink: 0 }}>
-                      <Typography variant="caption" color="text.secondary">
-                        {img.caption}
-                      </Typography>
+              {/* Con su tamaño propio y fijas al bajar: estiradas al alto de las
+                  preguntas, en una sección larga quedaban perdidas en el vacío. */}
+              <Box
+                sx={{
+                  position: "sticky",
+                  top: 80,
+                  maxHeight: "calc(100vh - 96px)",
+                  overflowY: "auto",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 2,
+                }}
+              >
+                {effectiveImages?.map((img, idx) => (
+                  <Card
+                    key={img._id || idx}
+                    variant="outlined"
+                    sx={{
+                      backgroundColor: "background.default",
+                      display: "flex",
+                      flexDirection: "column",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <Box sx={{ position: "relative", width: "100%", height: 320 }}>
+                      <Image
+                        src={img.url}
+                        alt={img.caption || "Imagen"}
+                        fill
+                        style={{ objectFit: "contain", padding: "8px" }}
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                      />
                     </Box>
-                  )}
-                </Card>
-              ))}
+                    {img.caption && (
+                      <Box sx={{ p: 1.5, textAlign: "center", borderTop: "1px solid #e0e0e0", flexShrink: 0 }}>
+                        <Typography variant="caption" color="text.secondary">
+                          {img.caption}
+                        </Typography>
+                      </Box>
+                    )}
+                  </Card>
+                ))}
+              </Box>
             </Grid>
           )}
         </Grid>
