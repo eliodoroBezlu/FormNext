@@ -1,7 +1,6 @@
 "use client";
 
 import { Box, Typography } from "@mui/material";
-import { alpha } from "@mui/material/styles";
 import { useWatch, type Control } from "react-hook-form";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import type { EquipoBackend } from "@/lib/actions/equipo-actions";
@@ -11,11 +10,11 @@ import { useInspeccionDeEquipo } from "../presentation/context/InspeccionDeEquip
 interface NotasDelControlProps {
   control: Control<FormDataHerraEquipos>;
   equipos?: EquipoBackend[];
-  /** En el paso de las preguntas: explica el fondo rojo. */
+  /** En el paso de las preguntas: explica qué es una pregunta crítica. */
   conPreguntas: boolean;
 }
 
-/** Cada cuánto se inspecciona el equipo y qué significa el fondo rojo. */
+/** Cada cuánto se inspecciona el equipo y qué es una pregunta crítica. */
 export function NotasDelControl({ control, equipos, conPreguntas }: NotasDelControlProps) {
   const { conControl, frecuenciaDelFormulario, frecuencias } = useInspeccionDeEquipo();
   const equipoId = useWatch({ control, name: "equipo_id" });
@@ -34,23 +33,7 @@ export function NotasDelControl({ control, equipos, conPreguntas }: NotasDelCont
     <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap", alignItems: "center" }}>
       {frecuencia && <EstadoChip etiqueta={`Frecuencia: ${frecuencia}`} color="info" />}
       {conPreguntas && (
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-          <Box
-            aria-hidden
-            sx={(theme) => ({
-              width: 18,
-              height: 18,
-              flexShrink: 0,
-              borderRadius: 0.5,
-              border: "1px solid",
-              borderColor: "error.main",
-              bgcolor: alpha(theme.palette.error.main, 0.16),
-            })}
-          />
-          <Typography variant="body2">
-            Fondo rojo = pregunta crítica: si no cumple, el equipo no debe usarse.
-          </Typography>
-        </Box>
+        <Typography variant="body2">«Crítica»: si no cumple, el equipo no debe usarse.</Typography>
       )}
     </Box>
   );

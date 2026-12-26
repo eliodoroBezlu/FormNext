@@ -33,7 +33,6 @@ import {
   faltaJustificar,
   noCumple,
 } from "../../../types/IProps";
-import { alpha } from "@mui/material/styles";
 import { useInspeccionDeEquipo } from "../../context/InspeccionDeEquipoContext";
 
 // Semantic colors for toggle buttons
@@ -579,13 +578,8 @@ export const QuestionRenderer = <
       sx={{
         p: 2,
         mb: 2,
-        // Fondo rojo = pregunta crítica (lo explica la nota al comienzo del paso).
         backgroundColor: (theme) =>
-          esCritica
-            ? alpha(theme.palette.error.main, theme.palette.mode === "dark" ? 0.16 : 0.07)
-            : theme.palette.mode === "dark"
-              ? "background.paper"
-              : "action.hover",
+          theme.palette.mode === "dark" ? "background.paper" : "action.hover",
         borderLeft: `3px solid ${stripColor}`,
         transition: "border-left-color 0.2s ease",
       }}
