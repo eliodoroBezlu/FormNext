@@ -42,6 +42,6 @@ export function useListaDeAsistencia(id: string) {
         return "No se pudo descargar la lista. Intente de nuevo.";
       }
     },
-    urlDelQr: datos?.difusion.charlaId ? () => charlasAdapter.urlDelQr(datos.difusion.charlaId as string) : null,
+    urlDelMaterial: datos?.codigoMaterial ? charlasAdapter.urlDelMaterial(datos.codigoMaterial) : null,
   };
 }

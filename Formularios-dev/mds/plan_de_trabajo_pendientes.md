@@ -40,7 +40,7 @@ Lienzo: «Diseño: cobertura, control inteligente y gráficos de herramientas» 
   - tarjeta «Inspecciones del mes de …»;
   - lista «Herramientas atrasadas en inspección», sin «No se esperan».
 - [x] B · Pregunta «Frecuencia de inspección», una sola vez por herramienta.
-- [x] C · Formulario: frecuencia visible; preguntas críticas (= «Obligatorio») con fondo rojo y observación obligatoria; todas las preguntas se responden.
+- [x] C · Formulario: frecuencia visible; preguntas críticas (= «Obligatorio») señaladas y observación obligatoria; todas las preguntas se responden.
 - [x] D · Control inteligente al terminar:
   - No / Malo / Mal / Mantenimiento en una crítica → el equipo pasa a **Inoperativo**;
   - en el SPCC, se decide por elemento.

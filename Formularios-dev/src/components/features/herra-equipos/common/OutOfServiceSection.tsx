@@ -201,6 +201,7 @@ const DynamicField = ({
             <FormControl
               component="fieldset"
               error={!!error}
+              data-question-error={error ? "true" : undefined}
               required={field.required}
               disabled={readonly}
               fullWidth
@@ -328,6 +329,7 @@ export function OutOfServiceSection({
               <FormControl
                 component="fieldset"
                 error={!!getNestedError("status")}
+                data-question-error={getNestedError("status") ? "true" : undefined}
                 required={config.required}
                 disabled={readonly}
                 fullWidth

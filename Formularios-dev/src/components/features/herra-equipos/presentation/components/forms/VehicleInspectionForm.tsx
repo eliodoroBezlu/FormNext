@@ -321,7 +321,7 @@ export function VehicleInspectionForm({
   const handleInvalidSubmit = (errors: FieldErrors<FormDataHerraEquipos>) => {
     console.log(errors);
     setHasSubmitErrors(true);
-    irAlPrimerError('[data-question-error="true"], [aria-invalid="true"]');
+    irAlPrimerError();
   };
 
   const handleFormSubmit = async (data: FormDataHerraEquipos) => {
@@ -451,6 +451,7 @@ export function VehicleInspectionForm({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ] as any);
       if (step2Valid && vehicleValid) handleStepChange(3);
+      else irAlPrimerError();
     } else if (activeStep === 3) {
       // Validate checklist & damages + next inspection date
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -461,6 +462,7 @@ export function VehicleInspectionForm({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ] as any);
       if (responsesValid && nextInspValid) handleStepChange(4);
+      else irAlPrimerError();
     } else if (activeStep === 4) {
       const step4FieldNames = [
         "inspectorSignature.inspectorName",
@@ -511,7 +513,7 @@ export function VehicleInspectionForm({
           if (initialData?._id) {
             handleStepChange(5);
           }
-        })();
+        }, handleInvalidSubmit)();
       } else {
         handleStepChange(5);
       }
@@ -675,7 +677,10 @@ export function VehicleInspectionForm({
                           required: "Debe seleccionar un tipo de inspección",
                         }}
                         render={({ field }) => (
-                          <Box sx={{ display: "flex", gap: 2 }}>
+                          <Box
+                            sx={{ display: "flex", gap: 2 }}
+                            data-question-error={errors.vehicle?.tipoInspeccion ? "true" : undefined}
+                          >
                             {["inicial", "periodica"].map((tipo) => (
                               <FormControlLabel
                                 key={tipo}
@@ -751,7 +756,10 @@ export function VehicleInspectionForm({
                         control={control}
                         rules={{ required: "Debe seleccionar una opción" }}
                         render={({ field }) => (
-                          <Box sx={{ display: "flex", gap: 2 }}>
+                          <Box
+                            sx={{ display: "flex", gap: 2 }}
+                            data-question-error={errors.vehicle?.certificacionMSC ? "true" : undefined}
+                          >
                             {[
                               {
                                 value: "si",

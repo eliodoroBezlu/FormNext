@@ -151,7 +151,7 @@ export function InspectorSignature({
                 : false,
             }}
             render={({ field: controllerField }) => (
-              <Box sx={{ width: "100%" }}>
+              <Box sx={{ width: "100%" }} data-question-error={commonProps.error ? "true" : undefined}>
                 <Typography variant="body2" sx={{ mb: 1, fontWeight: 500 }}>
                   {field.label || "Firma"}
                   {field.required && <span style={{ color: "red" }}> *</span>}

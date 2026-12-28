@@ -2,7 +2,14 @@
 
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { FrecuenciaDeEquipo } from "@/lib/inventario/estadoEquipo";
-import { nombreDeFrecuencia, type FormTemplateHerraEquipos } from "../../types/IProps";
+import { getFormConfig } from "../../config/form-config.helpers";
+import {
+  alcanceDeCriticas,
+  decideLaConclusion,
+  nombreDeFrecuencia,
+  type AlcanceDeCriticas,
+  type FormTemplateHerraEquipos,
+} from "../../types/IProps";
 
 interface InspeccionDeEquipo {
   /**
@@ -10,6 +17,10 @@ interface InspeccionDeEquipo {
    * deciden si el equipo puede usarse (control inteligente).
    */
   conControl: boolean;
+  /** Si todas son críticas basta un aviso; si solo algunas, cada una lleva su etiqueta. */
+  criticas: AlcanceDeCriticas;
+  /** El formato termina en una conclusión, y es ella la que decide el estado del equipo. */
+  porConclusion: boolean;
   /** Si aquí se pregunta la frecuencia. En un control de pre-uso no: se llena en cada uso. */
   puedePreguntarFrecuencia: boolean;
   /** «mensual», «cada 45 días»…; `null` si el formulario no tiene frecuencia. */
@@ -21,6 +32,8 @@ interface InspeccionDeEquipo {
 
 const Contexto = createContext<InspeccionDeEquipo>({
   conControl: false,
+  criticas: "ninguna",
+  porConclusion: false,
   puedePreguntarFrecuencia: false,
   frecuenciaDelFormulario: null,
   frecuencias: {},
@@ -46,12 +59,22 @@ export function InspeccionDeEquipoProvider({
   const valor = useMemo(
     () => ({
       conControl,
+      criticas: conControl ? alcanceDeCriticas(template.sections) : "ninguna",
+      porConclusion: decideLaConclusion(getFormConfig(template.code)),
       puedePreguntarFrecuencia: conControl && template.controlDeUsos?.activo !== true,
       frecuenciaDelFormulario: nombreDeFrecuencia(template.frecuencia),
       frecuencias,
       recordarFrecuencias,
     }),
-    [conControl, template.controlDeUsos?.activo, template.frecuencia, frecuencias, recordarFrecuencias],
+    [
+      conControl,
+      template.sections,
+      template.code,
+      template.controlDeUsos?.activo,
+      template.frecuencia,
+      frecuencias,
+      recordarFrecuencias,
+    ],
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

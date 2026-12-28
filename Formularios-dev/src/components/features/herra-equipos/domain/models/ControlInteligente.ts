@@ -1,4 +1,6 @@
+import type { FormFeatureConfig } from "./Config";
 import type { Question } from "./Question";
+import type { Section } from "./Section";
 
 /**
  * Control inteligente: una pregunta marcada «Obligatorio» en el constructor es
@@ -28,6 +30,43 @@ export const faltaJustificar = (
   pregunta: Pick<Question, "obligatorio" | "responseConfig">,
   respuesta: { value?: unknown; observacion?: string } | undefined,
 ): boolean => esPreguntaCritica(pregunta) && noCumple(respuesta?.value) && !respuesta?.observacion?.trim();
+
+/** Cuántas de las preguntas que dicen si algo cumple son críticas. */
+export type AlcanceDeCriticas = "todas" | "algunas" | "ninguna";
+
+export function alcanceDeCriticas(secciones: Pick<Section, "questions" | "subsections">[]): AlcanceDeCriticas {
+  const evaluables = (lista: Pick<Section, "questions" | "subsections">[]): Question[] =>
+    lista.flatMap((s) => [
+      ...(s.questions ?? []).filter((p) => TIPOS_EVALUABLES.has(p.responseConfig.type)),
+      ...evaluables(s.subsections ?? []),
+    ]);
+  const preguntas = evaluables(secciones);
+  const criticas = preguntas.filter(esPreguntaCritica).length;
+  if (criticas === 0) return "ninguna";
+  return criticas === preguntas.length ? "todas" : "algunas";
+}
+
+/** El formato termina en Apto / Mantenimiento / Rechazado, y eso decide el estado del equipo. */
+export const decideLaConclusion = (config: Pick<FormFeatureConfig, "outOfService"> | null): boolean =>
+  config?.outOfService?.enabled === true &&
+  (config.outOfService.footer?.fields ?? []).some(
+    (c) => c.fieldName === "outOfService.status" && c.responseType === "AP-MAN-RECH",
+  );
+
+/** El aviso al comienzo de las preguntas; `null` si ninguna es crítica. */
+export function avisoDeCriticas(alcance: AlcanceDeCriticas, porConclusion: boolean): string | null {
+  if (alcance === "ninguna") return null;
+  const cuales = alcance === "todas" ? "Todas las preguntas son críticas" : "Preguntas con la etiqueta «Crítica»";
+  return porConclusion
+    ? `${cuales}: si una no cumple, explique por qué. La conclusión decide si el equipo puede usarse.`
+    : `${cuales}: si una no cumple, el equipo no debe usarse.`;
+}
+
+/** Lo que dice la pregunta crítica que no cumplió. */
+export const avisoDeFalla = (porConclusion: boolean): string =>
+  porConclusion
+    ? "No cumple. Explique por qué en la observación; la conclusión decide si el equipo puede usarse."
+    : "No cumple: el equipo no debe usarse. Explique por qué en la observación.";
 
 interface FrecuenciaDePlantilla {
   unidad: string;

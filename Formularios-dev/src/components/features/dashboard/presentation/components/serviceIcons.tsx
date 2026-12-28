@@ -365,6 +365,31 @@ export const CharlasIcon = (
   </svg>
 );
 
+export const MatrizIcon = (
+  <svg width="45" height="45" viewBox="0 0 64 64" fill="none">
+    <rect
+      x="8"
+      y="10"
+      width="48"
+      height="44"
+      rx="4"
+      fill="currentColor"
+      fillOpacity={0.04}
+      stroke="currentColor"
+      strokeWidth="2.5"
+    />
+    <path d="M8 24h48M8 39h48M24 10v44M40 10v44" stroke="currentColor" strokeWidth="2" />
+    {/* Lo que le toca a cada área */}
+    <path
+      d="M28 31l3 3 5-6M44 46l3 3 5-6M44 31l3 3 5-6"
+      stroke={MARCA.acero}
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
 export const FueraDeUsoIcon = (
   <svg width="45" height="45" viewBox="0 0 64 64" fill="none">
     {/* Llave de boca, tachada */}

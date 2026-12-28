@@ -112,7 +112,7 @@ export const FormFiller: React.FC<FormFillerProps> = ({
     console.error("Form submission errors:", errors);
     setHasSubmitErrors(true);
     // Double rAF: first frame commits React's state update, second frame commits the DOM paint
-    irAlPrimerError('[data-question-error="true"], [aria-invalid="true"]');
+    irAlPrimerError();
   };
 
   // ============================================

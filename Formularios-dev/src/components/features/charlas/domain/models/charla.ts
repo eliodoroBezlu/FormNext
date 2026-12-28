@@ -60,7 +60,8 @@ export interface CharlaDelPgr {
   grupo: string;
   total: number;
   alcanzados: number;
-  sinContar: number;
+  /** Firmaron, pero son de otra empresa y no suman. */
+  otrasEmpresas: number;
   difusiones: { id: string; dia: string }[];
   /** Desde cuándo conviene dar la 2ª, si ya se dio la 1ª. */
   segundaDesde: string | null;
@@ -135,9 +136,79 @@ export interface Difusion extends Mes {
   motivoAnulacion?: string;
 }
 
+/** Un área para elegir. Las que dan sus charlas juntas vienen como una sola. */
+export interface AreaDeCharlas {
+  nombre: string;
+  /** Las áreas del maestro que reúne. */
+  incluye: string[];
+}
+
+/** Una fila de la lista: alguien que debe firmar, que ya firmó, o las dos cosas. */
+export interface FilaDeLista {
+  persona: Persona;
+  firma?: FirmaEnLista;
+}
+
+/**
+ * Las filas para firmar: primero los que deben estar, en su orden y sin moverse
+ * de lugar al firmar, y después los que firmaron sin ser de ese grupo.
+ */
+export function filasDeLaLista(personal: readonly Persona[], asistencias: readonly FirmaEnLista[]): FilaDeLista[] {
+  const firmas = new Map(asistencias.map((a) => [a.persona, a]));
+  const esperados = new Set(personal.map((p) => p.persona));
+  return [
+    ...personal.map((persona) => ({ persona, firma: firmas.get(persona.persona) })),
+    ...asistencias.filter((a) => !esperados.has(a.persona)).map((a) => ({ persona: a, firma: a })),
+  ];
+}
+
+export interface Cumplimiento {
+  firmaron: number;
+  /** El personal del área (o el grupo de la charla); 0 si la lista no lo guardó. */
+  total: number;
+  otrasEmpresas: number;
+}
+
+/**
+ * Cuántos firmaron sobre el personal del área. El total es fijo, pero lo cubre
+ * cualquiera de MSC aunque sea de otra área: 7 del área y 2 de otra son 9 de 10.
+ * Los de otras empresas van aparte.
+ */
+export function cumplimiento({ difusion, personal, asistencias }: Pick<Lista, "difusion" | "personal" | "asistencias">): Cumplimiento {
+  const esperados = new Set(
+    personal.length > 0 ? personal.map((p) => p.persona) : difusion.grupo.map((m) => `t:${m.trabajadorId}`),
+  );
+  const suman = asistencias.filter((a) => esperados.has(a.persona) || a.empresa.trim().toUpperCase() === "MSC").length;
+  return {
+    firmaron: esperados.size > 0 ? Math.min(suman, esperados.size) : suman,
+    total: esperados.size,
+    otrasEmpresas: asistencias.length - suman,
+  };
+}
+
+/** El área de charlas de un nombre del maestro (o de charlas); vacío si no está. */
+export const areaElegible = (areas: readonly AreaDeCharlas[], nombre: string | null | undefined): string =>
+  areas.find((a) => a.nombre === nombre || a.incluye.includes(nombre ?? ""))?.nombre ?? "";
+
+const paraComparar = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+/** Quienes tienen todas las palabras escritas, en cualquier orden y sin tildes. */
+export function personasQueCoinciden(personas: readonly Persona[], texto: string): Persona[] {
+  const palabras = paraComparar(texto).split(/\s+/).filter(Boolean);
+  return personas.filter((p) => palabras.every((w) => paraComparar(`${p.nombre} ${p.ci}`).includes(w)));
+}
+
 export interface Lista {
   difusion: Difusion;
   asistencias: FirmaEnLista[];
+  /** Quiénes deben firmar; vacío si la lista ya no está abierta. */
+  personal: Persona[];
+  /** Para abrir el material de la charla; sin esto, no tiene. */
+  codigoMaterial?: string;
 }
 
 export interface DatosContratista {

@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { esPreguntaCritica, faltaJustificar, noCumple, nombreDeFrecuencia } from "./ControlInteligente.ts";
+import {
+  alcanceDeCriticas,
+  avisoDeCriticas,
+  decideLaConclusion,
+  esPreguntaCritica,
+  faltaJustificar,
+  noCumple,
+  nombreDeFrecuencia,
+} from "./ControlInteligente.ts";
 
 const pregunta = (type, obligatorio = true) => ({ obligatorio, responseConfig: { type } });
 
@@ -28,4 +36,26 @@ test("el nombre de la frecuencia del formulario", () => {
   assert.equal(nombreDeFrecuencia({ unidad: "personalizada", valorPersonalizado: 45, activa: true }), "cada 45 días");
   assert.equal(nombreDeFrecuencia({ unidad: "mensual", activa: false }), null);
   assert.equal(nombreDeFrecuencia(undefined), null);
+});
+
+test("si todas las que se evalúan son críticas basta un aviso; los textos no cuentan", () => {
+  const texto = pregunta("text", false);
+  assert.equal(alcanceDeCriticas([{ questions: [pregunta("boolean"), texto] }]), "todas");
+  assert.equal(
+    alcanceDeCriticas([{ questions: [], subsections: [{ questions: [pregunta("boolean"), pregunta("boolean", false)] }] }]),
+    "algunas",
+  );
+  assert.equal(alcanceDeCriticas([{ questions: [texto] }]), "ninguna");
+});
+
+test("en los formatos con conclusión, el aviso dice que decide la conclusión", () => {
+  const campo = (responseType) => ({
+    outOfService: { enabled: true, footer: { enabled: true, fields: [{ fieldName: "outOfService.status", responseType }] } },
+  });
+  assert.equal(decideLaConclusion(campo("AP-MAN-RECH")), true);
+  assert.equal(decideLaConclusion(campo("yes-no")), false);
+  assert.equal(decideLaConclusion(null), false);
+  assert.match(avisoDeCriticas("todas", false), /no debe usarse/);
+  assert.match(avisoDeCriticas("algunas", true), /conclusión decide/);
+  assert.equal(avisoDeCriticas("ninguna", false), null);
 });

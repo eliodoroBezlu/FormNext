@@ -31,6 +31,7 @@ import {
   LinternasIcon,
   CharlasIcon,
   FueraDeUsoIcon,
+  MatrizIcon,
 } from "@/components/features/dashboard/presentation/components/serviceIcons";
 
 interface User {
@@ -166,6 +167,16 @@ const serviceItems = [
     // Los mismos que admite el servidor en `/charlas`.
     roles: ["admin", "supervisor", "superintendente", "tecnico", "inspector"],
     icon: CharlasIcon,
+  },
+  {
+    id: "matriz-inspecciones",
+    title: "Matriz de inspecciones",
+    subtitle: "Qué inspecciona cada área",
+    href: "/dashboard/config/matriz-inspecciones",
+    color: MARCA.acero,
+    // Igual que `/dashboard/config` y que el servidor.
+    roles: ["admin"],
+    icon: MatrizIcon,
   },
   {
     id: "fuera-de-uso",

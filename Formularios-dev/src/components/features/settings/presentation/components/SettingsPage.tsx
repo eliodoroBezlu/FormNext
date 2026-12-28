@@ -11,6 +11,7 @@ import {
   Build as BuildIcon,
   History as HistoryIcon,
   EventBusy as EventBusyIcon,
+  GridOn as GridOnIcon,
 } from "@mui/icons-material";
 
 
@@ -86,6 +87,14 @@ const SettingsPage: React.FC = () => {
       icon: BuildIcon,
       color: "#009688",
       items: ["Equipos", "Ubicaciones", "Clasificaciones", "Campos dinámicos"],
+    },
+    {
+      id: "matriz-inspecciones",
+      title: "Matriz de inspecciones",
+      description: "Qué inspecciona cada área: se marca lo que le toca y lo demás queda libre",
+      icon: GridOnIcon,
+      color: "#18364A",
+      items: ["Por área", "Columnas", "Comparar con el inventario"],
     },
     {
       id: "paradas-planta",

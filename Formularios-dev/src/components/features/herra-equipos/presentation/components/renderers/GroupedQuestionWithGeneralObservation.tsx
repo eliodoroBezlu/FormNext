@@ -198,7 +198,7 @@ export const GroupedQuestionWithGeneralObservation = <T extends FormDataHerraEqu
             }
 
             return (
-              <FormControl error={!!error} fullWidth>
+              <FormControl error={!!error} fullWidth data-question-error={error ? "true" : undefined}>
                 <Grid container spacing={{ xs: 1.5, md: 2 }}>
                   {groupedConfig.columns.map((column: ColumnConfig) => {
                     const isDisabled = column.applicability === "notApplicable"

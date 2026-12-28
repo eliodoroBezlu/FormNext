@@ -17,7 +17,6 @@ import {
 } from "@mui/material";
 import { Close } from "@mui/icons-material";
 import { Button } from "@/components/ui/buttons/Button";
-import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import { useBuscarPersonas } from "../../application/hooks/useBuscarPersonas";
 import { useUltimaFirma } from "../../application/hooks/useVistasDeCharlas";
 import type { DatosContratista, Difusion, Persona } from "../../domain/models/charla";
@@ -25,6 +24,8 @@ import { PadFirma, type PadFirmaRef } from "./PadFirma";
 
 interface FirmarDialogProps {
   difusion: Difusion;
+  /** Quien tocó su nombre en la lista: pasa directo a firmar, sin buscarse. */
+  persona?: Persona;
   /** Las que ya firmaron, para avisar antes de que firmen otra vez. */
   yaFirmaron: ReadonlySet<string>;
   ocupado: boolean;
@@ -34,10 +35,10 @@ interface FirmarDialogProps {
 
 const VACIO: DatosContratista = { ci: "", nombre: "", empresa: "", gerencia: "", cargo: "" };
 
-/** Una persona busca su nombre, revisa sus datos y firma. */
-export function FirmarDialog({ difusion, yaFirmaron, ocupado, onFirmar, onCerrar }: FirmarDialogProps) {
+/** Una persona revisa sus datos y firma. Si no está en la lista, antes se busca. */
+export function FirmarDialog({ difusion, persona, yaFirmaron, ocupado, onFirmar, onCerrar }: FirmarDialogProps) {
   const [texto, setTexto] = useState("");
-  const [elegida, setElegida] = useState<Persona | null>(null);
+  const [elegida, setElegida] = useState<Persona | null>(persona ?? null);
   const [contratista, setContratista] = useState<DatosContratista | null>(null);
   const [hayFirma, setHayFirma] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,56 +88,58 @@ export function FirmarDialog({ difusion, yaFirmaron, ocupado, onFirmar, onCerrar
           p: { xs: 2, md: 3 },
           display: "grid",
           gap: 3,
-          gridTemplateColumns: { xs: "1fr", md: "400px 1fr" },
+          gridTemplateColumns: persona ? "minmax(0, 1000px)" : { xs: "1fr", md: "400px 1fr" },
+          justifyContent: "center",
           alignItems: "start",
           bgcolor: "background.default",
           minHeight: "100%",
         }}
       >
-        <Paper sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1.5 }}>
-          <TextField
-            label="Escriba su carnet o su nombre"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            autoFocus
-            autoComplete="off"
-            slotProps={{ htmlInput: { style: { fontSize: 22 } } }}
-          />
-          <Box sx={{ height: 4 }}>{buscando && <LinearProgress />}</Box>
-          {errorBusqueda && <Alert severity="error">{errorBusqueda}</Alert>}
-          {personas.map((p) => (
-            <Card key={p.persona} variant="outlined" sx={{ boxShadow: "none" }}>
-              <CardActionArea
-                onClick={() => elegir(p)}
-                aria-pressed={elegida?.persona === p.persona}
-                sx={{
-                  p: 1.75,
-                  borderRadius: "inherit",
-                  bgcolor: elegida?.persona === p.persona ? "action.selected" : undefined,
-                }}
-              >
-                <Typography fontWeight={700}>{p.nombre}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {[p.ci, p.empresa, p.cargo].filter(Boolean).join(" · ")}
-                </Typography>
-              </CardActionArea>
-            </Card>
-          ))}
-          {sinResultados && <Typography color="text.secondary">No aparece nadie con «{texto.trim()}».</Typography>}
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={() => registrar({ ...VACIO, ci: /^\d[\d\s.]*[a-z]{0,2}$/i.test(texto.trim()) ? texto.trim() : "" })}
-          >
-            No aparezco: registrarme
-          </Button>
-        </Paper>
+        {!persona && (
+          <Paper sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1.5 }}>
+            <TextField
+              label="Escriba su carnet o su nombre"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              autoFocus
+              autoComplete="off"
+              slotProps={{ htmlInput: { style: { fontSize: 22 } } }}
+            />
+            <Box sx={{ height: 4 }}>{buscando && <LinearProgress />}</Box>
+            {errorBusqueda && <Alert severity="error">{errorBusqueda}</Alert>}
+            {personas.map((p) => (
+              <Card key={p.persona} variant="outlined" sx={{ boxShadow: "none" }}>
+                <CardActionArea
+                  onClick={() => elegir(p)}
+                  aria-pressed={elegida?.persona === p.persona}
+                  sx={{
+                    p: 1.75,
+                    borderRadius: "inherit",
+                    bgcolor: elegida?.persona === p.persona ? "action.selected" : undefined,
+                  }}
+                >
+                  <Typography fontWeight={700}>{p.nombre}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {[p.ci, p.empresa, p.cargo].filter(Boolean).join(" · ")}
+                  </Typography>
+                </CardActionArea>
+              </Card>
+            ))}
+            {sinResultados && <Typography color="text.secondary">No aparece nadie con «{texto.trim()}».</Typography>}
+            <Button
+              type="button"
+              variant="outlined"
+              onClick={() => registrar({ ...VACIO, ci: /^\d[\d\s.]*[a-z]{0,2}$/i.test(texto.trim()) ? texto.trim() : "" })}
+            >
+              No aparezco: registrarme
+            </Button>
+          </Paper>
+        )}
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
           {elegida && !contratista && (
             <DatosDePersona
               persona={elegida}
-              difusion={difusion}
               yaFirmo={yaFirmaron.has(elegida.persona)}
               onCorregir={
                 elegida.persona.startsWith("c:")
@@ -189,18 +192,15 @@ export function FirmarDialog({ difusion, yaFirmaron, ocupado, onFirmar, onCerrar
 
 function DatosDePersona({
   persona,
-  difusion,
   yaFirmo,
   onCorregir,
 }: {
   persona: Persona;
-  difusion: Difusion;
   yaFirmo: boolean;
   onCorregir?: () => void;
 }) {
   const { datos } = useUltimaFirma(persona.persona);
   const anterior = datos?.firma;
-  const cuenta = difusion.grupo.some((m) => `t:${m.trabajadorId}` === persona.persona);
   const campos = [
     ["Empresa", persona.empresa],
     ["Carnet", persona.ci || "Sin carnet registrado"],
@@ -213,12 +213,6 @@ function DatosDePersona({
         <Typography variant="h5" component="h2" sx={{ flex: 1 }}>
           {persona.nombre}
         </Typography>
-        {difusion.tipo === "pgr" && (
-          <EstadoChip
-            etiqueta={cuenta ? "Cuenta para el alcance" : "Firma, pero no cuenta"}
-            color={cuenta ? "success" : "default"}
-          />
-        )}
         {onCorregir && !yaFirmo && (
           <Button type="button" onClick={onCorregir}>
             Cambié de empresa o cargo

@@ -21,5 +21,8 @@ export const useMetas = (area: string, anio: number) =>
 
 export const useLista = (id: string) => useConsulta(id, () => charlasAdapter.obtenerLista(id));
 
+export const usePersonal = (area: string) =>
+  useConsulta(area && `personal|${area}`, () => charlasAdapter.obtenerPersonal(area));
+
 export const useUltimaFirma = (persona: string) =>
   useConsulta(persona, () => charlasAdapter.obtenerUltimaFirma(persona));

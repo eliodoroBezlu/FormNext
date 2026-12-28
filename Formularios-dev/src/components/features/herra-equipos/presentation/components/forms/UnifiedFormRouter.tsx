@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Paper, Typography } from "@mui/material";
 import { getFormType } from "../../../config/form-config.helpers";
 import { FormTemplateHerraEquipos, FormDataHerraEquipos } from "../../../types/IProps";
@@ -23,8 +24,24 @@ interface UnifiedFormRouterProps {
   areas?: string[]; // ✅ NUEVO
 }
 
+/**
+ * La firma y el dibujo del vehículo aparecen varios pasos después. Se traen al
+ * abrir el formulario: si se pedían al llegar, una versión publicada entretanto
+ * o un corte de señal los dejaba sin aparecer.
+ */
+function useTraerLoDeLosUltimosPasos(readonly: boolean) {
+  useEffect(() => {
+    if (readonly) return;
+    // Si falla no pasa nada: se vuelve a pedir al llegar al paso.
+    void import("@/components/ui/signature/SignatureField").catch(() => {});
+    void import("@/components/ui/autocomplete/AutocompleteCustom").catch(() => {});
+    new Image().src = "/image.png";
+  }, [readonly]);
+}
+
 /** Elige el formulario de la plantilla, con lo que sus preguntas necesitan saber del equipo. */
 export function UnifiedFormRouter(props: UnifiedFormRouterProps) {
+  useTraerLoDeLosUltimosPasos(props.readonly ?? false);
   return (
     <InspeccionDeEquipoProvider template={props.template}>
       <FormularioDePlantilla {...props} />

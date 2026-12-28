@@ -39,7 +39,12 @@ export function ScaffoldConclusionSection({
         {config.label || "A LA CONCLUSIÓN DE LA INSPECCIÓN DE TODOS LOS ITEMS EL INSPECTOR DEBERÁ VERIFICAR QUE:"}
       </Typography>
 
-      <FormControl component="fieldset" fullWidth disabled={readonly}>
+      <FormControl
+        component="fieldset"
+        fullWidth
+        disabled={readonly}
+        data-question-error={errors.scaffold?.finalConclusion ? "true" : undefined}
+      >
         <RadioGroup
           value={value || ""}
           onChange={(e) => onChange?.(e.target.value as "liberado" | "no_liberado")}
