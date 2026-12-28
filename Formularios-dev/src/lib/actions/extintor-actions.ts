@@ -37,13 +37,14 @@ interface FiltrosExtintor {
 // URL base de tu API
 
 /**
- * Obtener todos los extintores
+ * Todos los extintores, también los desactivados: Configuración los muestra para
+ * poder volver a activarlos.
  */
 export async function obtenerExtintores(): Promise<ExtintorBackend[]> {
   try {
     const headers = await getAuthHeaders();
     
-    const response = await fetch(`${API_BASE_URL}/extintor`, {
+    const response = await fetch(`${API_BASE_URL}/extintor?incluirDadosDeBaja=true`, {
       method: 'GET',
       headers,
       cache: 'no-store',

@@ -17,14 +17,12 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
-  Snackbar,
-  Alert,
   Grid,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
-import { type Control, Controller, useFieldArray, type FieldErrors } from "react-hook-form";
+import { type Control, Controller, useFieldArray, useWatch, type FieldErrors } from "react-hook-form";
 import type {
   ExtintorBackend,
   FormularioInspeccion,
@@ -32,7 +30,6 @@ import type {
   InspeccionExtintor,
 } from "@/types/formTypes";
 import EstadoInspeccionSelect from "./EstadoInspeccionSelect";
-import { emergencyAdapter } from "@/components/features/sistemas-emergencia/infrastructure/adapters/emergencyAdapter";
 
 interface InspeccionExtintoresProps {
   control: Control<FormularioInspeccion>;
@@ -58,16 +55,10 @@ export const InspeccionExtintores = ({
     name: `meses.${currentMes}.inspeccionesExtintor`,
   });
 
-  const [confirmarEliminar, setConfirmarEliminar] = useState(false);
-  const [extintorAEliminar, setExtintorAEliminar] = useState<{
-    index: number;
-    codigo: string;
-  }>({ index: -1, codigo: "" });
-  const [notificacion, setNotificacion] = useState({
-    open: false,
-    mensaje: "",
-    type: "success" as "success" | "error",
-  });
+  /** El que se va a quitar de esta inspección; no cambia la lista del área. */
+  const [porQuitar, setPorQuitar] = useState<number | null>(null);
+  /** La lista que quien inspecciona vació a propósito: no se vuelve a llenar sola. */
+  const [listaVaciada, setListaVaciada] = useState<unknown>(null);
 
   const extintoresArray = useMemo(() => {
     if (!extintores) {
@@ -89,43 +80,10 @@ export const InspeccionExtintores = ({
     return [];
   }, [extintores]);
 
-  const iniciarEliminacion = (index: number, codigo: string) => {
-    setExtintorAEliminar({ index, codigo });
-    setConfirmarEliminar(true);
-  };
-
-  const confirmarEliminacionExtintor = async () => {
-    try {
-      if (extintorAEliminar.codigo) {
-        const resultado = await emergencyAdapter.deactivateExtintor(extintorAEliminar.codigo);
-
-        if (resultado.exito) {
-          remove(extintorAEliminar.index);
-          setNotificacion({
-            open: true,
-            mensaje: "Extintor desactivado correctamente",
-            type: "success",
-          });
-        } else {
-          setNotificacion({
-            open: true,
-            mensaje: resultado.mensaje || "Error al desactivar el extintor",
-            type: "error",
-          });
-        }
-      } else {
-        remove(extintorAEliminar.index);
-      }
-    } catch (error) {
-      setNotificacion({
-        open: true,
-        mensaje: "Error al desactivar el extintor",
-        type: "error",
-      });
-      console.error("Error al desactivar extintor:", error);
-    } finally {
-      setConfirmarEliminar(false);
-    }
+  const quitarDeLaInspeccion = (index: number) => {
+    if (fields.length === 1) setListaVaciada(extintoresArray);
+    remove(index);
+    setPorQuitar(null);
   };
 
   const agregarExtintor = () => {
@@ -168,10 +126,10 @@ export const InspeccionExtintores = ({
 
 
   useEffect(() => {
-    if (nuevosExtintores.length > 0 && fields.length === 0) {
+    if (nuevosExtintores.length > 0 && fields.length === 0 && listaVaciada !== extintoresArray) {
       replace(nuevosExtintores);
     }
-  }, [nuevosExtintores, fields.length, replace]);
+  }, [nuevosExtintores, extintoresArray, listaVaciada, fields.length, replace]);
 
   return (
     <>
@@ -192,9 +150,10 @@ export const InspeccionExtintores = ({
                 {!disabled && (
                   <Grid size={{ xs: 2 }} sx={{ textAlign: "right" }}>
                     <IconButton
-                      onClick={() => iniciarEliminacion(index, field.codigo)}
+                      onClick={() => setPorQuitar(index)}
                       color="error"
-                      title="Desactivar extintor"
+                      title="Quitar de esta inspección"
+                      aria-label={`Quitar de esta inspección el extintor ${index + 1}`}
                     >
                       <DeleteIcon />
                     </IconButton>
@@ -420,38 +379,49 @@ export const InspeccionExtintores = ({
         </AccordionDetails>
       </Accordion>
 
-      <Dialog open={confirmarEliminar} onClose={() => setConfirmarEliminar(false)}>
-        <DialogTitle>Confirmar desactivación</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            ¿Está seguro de que desea desactivar este extintor? El extintor se marcará como inactivo en el sistema.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmarEliminar(false)} color="primary">
-            Cancelar
-          </Button>
-          <Button onClick={confirmarEliminacionExtintor} color="error" autoFocus>
-            Desactivar
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      <Snackbar
-        open={notificacion.open}
-        autoHideDuration={6000}
-        onClose={() => setNotificacion({ ...notificacion, open: false })}
-      >
-        <Alert
-          onClose={() => setNotificacion({ ...notificacion, open: false })}
-          severity={notificacion.type}
-          sx={{ width: "100%" }}
-        >
-          {notificacion.mensaje}
-        </Alert>
-      </Snackbar>
+      {porQuitar !== null && (
+        <ConfirmarQuitar
+          control={control}
+          currentMes={currentMes}
+          index={porQuitar}
+          onQuitar={() => quitarDeLaInspeccion(porQuitar)}
+          onCancelar={() => setPorQuitar(null)}
+        />
+      )}
     </>
   );
 };
+
+interface ConfirmarQuitarProps {
+  control: Control<FormularioInspeccion>;
+  currentMes: Mes;
+  index: number;
+  onQuitar: () => void;
+  onCancelar: () => void;
+}
+
+/** Quitar un extintor de la inspección no lo da de baja: eso es de administración. */
+function ConfirmarQuitar({ control, currentMes, index, onQuitar, onCancelar }: ConfirmarQuitarProps) {
+  const codigo = useWatch({ control, name: `meses.${currentMes}.inspeccionesExtintor.${index}.codigo` });
+  return (
+    <Dialog open onClose={onCancelar}>
+      <DialogTitle>¿Quitar {codigo?.trim() || "este extintor"} de esta inspección?</DialogTitle>
+      <DialogContent>
+        <DialogContentText>
+          Solo se quita de esta inspección: sigue en la lista del área y queda pendiente este mes. Si ya no está en el
+          área, pida al administrador que lo dé de baja.
+        </DialogContentText>
+      </DialogContent>
+      <DialogActions>
+        <Button type="button" onClick={onCancelar}>
+          Cancelar
+        </Button>
+        <Button type="button" onClick={onQuitar} color="error">
+          Quitar
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
 
 export default InspeccionExtintores;

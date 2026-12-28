@@ -8,7 +8,6 @@ import {
   actualizarMesPorTag,
   crearFormSistemasEmergencia,
   verificarInspecciones,
-  desactivarExtintor,
   obtenerExtintoresPorArea,
   buscarTrabajadores,
 } from "@/app/actions/inspeccion";
@@ -77,13 +76,6 @@ export const emergencyAdapter = {
     superintendencia?: string;
   }> {
     return verificarTag(datos);
-  },
-
-  /**
-   * Desactiva temporal o permanentemente un extintor mediante su código único.
-   */
-  async deactivateExtintor(codigo: string): Promise<{ exito: boolean; mensaje?: string }> {
-    return desactivarExtintor(codigo);
   },
 
   /**
