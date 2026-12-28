@@ -106,8 +106,9 @@ Si aparece otro roster, la separación se comprueba contra los periodos cargados
 
 - La lista muestra a **quiénes deben firmar** (el grupo de la charla o, sin grupo, el personal del área), cada
   uno con su botón. Buscarse queda para quien no está en la lista.
-- En la lista ya no hay QR ni columna «¿Cuenta?». El material se abre con el botón «Ver la charla». El QR sigue
-  en Configurar y en el Excel y PDF. El alcance se calcula igual que antes.
+- En la lista ya no hay QR ni columna «¿Cuenta?». El material se abre con el botón «Ver la charla». El QR queda
+  solo en Configurar. El Excel y el PDF de la lista tampoco lo llevan, y en observaciones va únicamente lo que
+  escribió la persona. El PDF se saca convirtiendo ese mismo Excel (`ExcelToPdfService`). El alcance se calcula igual que antes.
 - «¿Dónde?» viene con el área. «¿Quién da la charla?» ofrece al personal del área al tocar el campo, y si la
   búsqueda falla lo dice.
 - **Áreas que van juntas en charlas** (`charlas/domain/areas-juntas.ts` del backend): Lubricación con Maq.

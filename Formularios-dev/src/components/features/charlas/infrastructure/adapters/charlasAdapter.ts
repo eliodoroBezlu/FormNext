@@ -15,8 +15,7 @@ export const charlasAdapter = {
 
   grupos: () => obtenerGruposResponsables(),
 
-  descargarLista: (id: string, formato: "excel" | "pdf") =>
-    descargarDeCharlas(conDatos(`/listas/${id}/${formato}`, { origen: origen() })),
+  descargarLista: (id: string, formato: "excel" | "pdf") => descargarDeCharlas(`/listas/${id}/${formato}`),
   descargarMes: (area: string, { anio, mes }: Mes) => descargarDeCharlas(conDatos("/mes/excel", { area, anio, mes })),
   descargarGestion: (area: string, anio: number) => descargarDeCharlas(conDatos("/gestion/excel", { area, anio })),
 
