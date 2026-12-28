@@ -2,16 +2,28 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { charlasAdapter } from "../../infrastructure/adapters/charlasAdapter";
-import type { CharlaElegida, Mes } from "../../domain/models/charla";
+import type { CharlaElegida, Mes, Programada } from "../../domain/models/charla";
 import { useCatalogo, useMetas } from "./useVistasDeCharlas";
+
+export interface MetaPorCantidad {
+  programadas: Programada[];
+  /** Cuántas más, a elección del facilitador. */
+  aEleccion: number;
+}
 
 export interface Metas {
   pgr: CharlaElegida[];
-  hsdms: number;
-  ambiente: number;
+  hsdms: MetaPorCantidad;
+  ambiente: MetaPorCantidad;
 }
 
-const SIN_METAS: Metas = { pgr: [], hsdms: 0, ambiente: 0 };
+const porCantidad = (total: number, programadas: Programada[] = []): MetaPorCantidad => ({
+  programadas,
+  aEleccion: Math.max(0, total - programadas.length),
+});
+const totalDe = (m: MetaPorCantidad): number => m.programadas.length + m.aEleccion;
+
+const SIN_METAS: Metas = { pgr: [], hsdms: porCantidad(0), ambiente: porCantidad(0) };
 
 interface Grupo {
   _id: string;
@@ -37,7 +49,13 @@ export function useMetasDelArea(area: string, { anio, mes }: Mes) {
 
   const guardadas = useMemo<Metas>(() => {
     const m = metas.datos?.find((x) => x.mes === mes);
-    return m ? { pgr: m.pgr, hsdms: m.hsdms, ambiente: m.ambiente } : SIN_METAS;
+    return m
+      ? {
+          pgr: m.pgr,
+          hsdms: porCantidad(m.hsdms, m.hsdmsProgramadas),
+          ambiente: porCantidad(m.ambiente, m.ambienteProgramadas),
+        }
+      : SIN_METAS;
   }, [metas.datos, mes]);
 
   // Lo editado es de un área y un mes: al cambiar de mes no se arrastra.
@@ -54,8 +72,10 @@ export function useMetasDelArea(area: string, { anio, mes }: Mes) {
       anio,
       mes,
       pgr: actuales.pgr.filter((c) => vigentes.has(c.charlaId)),
-      hsdms: actuales.hsdms,
-      ambiente: actuales.ambiente,
+      hsdms: totalDe(actuales.hsdms),
+      ambiente: totalDe(actuales.ambiente),
+      hsdmsProgramadas: actuales.hsdms.programadas.flatMap((p) => p.charlaId ?? []),
+      ambienteProgramadas: actuales.ambiente.programadas.map((p) => p.tema),
       restoDelAnio,
     });
     setGuardando(false);
@@ -67,7 +87,7 @@ export function useMetasDelArea(area: string, { anio, mes }: Mes) {
 
   return {
     charlas: catalogo.datos ?? [],
-    hojasCargadas: hojas.datos?.length ?? 0,
+    hojas: hojas.datos ?? [],
     grupos,
     metas: actuales,
     hayCambios: editadas !== null,

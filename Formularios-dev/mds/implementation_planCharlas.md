@@ -118,3 +118,13 @@ Si aparece otro roster, la separación se comprueba contra los periodos cargados
   Herramientas, y Recursos Hídricos con Vías Férreas. En el maestro siguen separadas. Lo guardado con los
   nombres de antes se sigue viendo.
 - El backend se publica **antes** que el frontend: la pantalla usa `GET /charlas/areas` y `GET /charlas/personal`.
+
+## Cambios del 28/12/2026: HSDMS y medio ambiente programados
+
+- La meta de un mes tiene **programadas** (qué hojas HSDMS y qué temas ambientales) y **a elección** (cuántas más
+  elige el facilitador). `hsdms` y `ambiente` siguen siendo el total, así lo ya configurado vale como «a elección».
+- Una programada se cumple solo con la suya. Las repetidas y las demás van a las que son a elección, y las que pasan
+  del total también se ven. La regla está en `charlas/domain/avance.ts` (`porNumero`).
+- Los temas ambientales se reconocen por el texto, sin que importen tildes ni mayúsculas.
+- Cualquiera se puede repetir. El título de la hoja se copia en la meta: si se retira, el mes se sigue entendiendo.
+- «Copiar al resto del año» copia también las programadas.

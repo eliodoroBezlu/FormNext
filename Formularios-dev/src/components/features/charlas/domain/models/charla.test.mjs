@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   areaElegible,
   cumplimiento,
+  cuandoSeDio,
   cuantasFaltan,
   dadasDe,
   diaCorto,
@@ -13,6 +14,7 @@ import {
   recomendaciones,
   resumenDelMes,
   yaEstaEnElPgr,
+  yaEstaProgramada,
 } from "./charla.ts";
 
 const charla = (extra) => ({
@@ -131,4 +133,15 @@ test("un área que va junto con otra lleva al nombre de las dos", () => {
   assert.equal(areaElegible(areas, "Lubricacion"), "Lubricación y Maq. Herramientas");
   assert.equal(areaElegible(areas, "Chancado"), "");
   assert.equal(areaElegible(areas, undefined), "");
+});
+
+test("de una charla repetida se dice cuántas veces y la última", () => {
+  assert.equal(cuandoSeDio(["2027-01-05"]), "Dada el 05/01");
+  assert.equal(cuandoSeDio(["2027-01-05", "2027-01-12"]), "Dada 2 veces, la última el 12/01");
+});
+
+test("un tema programado se reconoce aunque se escriba distinto", () => {
+  const programadas = [{ tema: "Segregación de residuos" }];
+  assert.ok(yaEstaProgramada(" segregacion de residuos ", programadas));
+  assert.ok(!yaEstaProgramada("Residuos", programadas));
 });
