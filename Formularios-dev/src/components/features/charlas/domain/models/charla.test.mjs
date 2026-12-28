@@ -1,11 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  areaElegible,
   cuantasFaltan,
   dadasDe,
   diaCorto,
+  filasDeLaLista,
   hoyEnBolivia,
   moverMes,
+  personasQueCoinciden,
   recomendaciones,
   resumenDelMes,
   yaEstaEnElPgr,
@@ -77,4 +80,38 @@ test("el resumen de un mes", () => {
   assert.deepEqual(resumenDelMes({ situacion: "incompleto", faltan: 1 }), { texto: "Faltó 1", tono: "mal" });
   assert.equal(resumenDelMes({ situacion: "incompleto", faltan: 3 }).texto, "Faltaron 3");
   assert.equal(resumenDelMes({ situacion: "completo", faltan: 0 }).tono, "bien");
+});
+
+const ana = { persona: "t:1", nombre: "Huayllani Pérez Ana", ci: "123" };
+const beto = { persona: "t:2", nombre: "Choque Beto", ci: "456" };
+
+test("quien firma no se mueve de lugar, y los de afuera van al final", () => {
+  const firmaDeBeto = { ...beto, _id: "f1" };
+  const deAfuera = { persona: "c:9", nombre: "Aguilar Zoe", ci: "9", _id: "f2" };
+  const filas = filasDeLaLista([ana, beto], [deAfuera, firmaDeBeto]);
+  assert.deepEqual(
+    filas.map((f) => [f.persona.nombre, f.firma?._id]),
+    [
+      ["Huayllani Pérez Ana", undefined],
+      ["Choque Beto", "f1"],
+      ["Aguilar Zoe", "f2"],
+    ],
+  );
+});
+
+test("una lista cerrada muestra solo a quienes firmaron", () => {
+  assert.equal(filasDeLaLista([], [{ ...beto, _id: "f1" }]).length, 1);
+});
+
+test("se busca por partes del nombre, en cualquier orden y sin tildes", () => {
+  assert.deepEqual(personasQueCoinciden([ana, beto], "perez huaylla"), [ana]);
+  assert.deepEqual(personasQueCoinciden([ana, beto], "456"), [beto]);
+  assert.equal(personasQueCoinciden([ana, beto], "").length, 2);
+});
+
+test("un área que va junto con otra lleva al nombre de las dos", () => {
+  const areas = [{ nombre: "Lubricación y Maq. Herramientas", incluye: ["Lubricacion", "Maq Herramientas"] }];
+  assert.equal(areaElegible(areas, "Lubricacion"), "Lubricación y Maq. Herramientas");
+  assert.equal(areaElegible(areas, "Chancado"), "");
+  assert.equal(areaElegible(areas, undefined), "");
 });

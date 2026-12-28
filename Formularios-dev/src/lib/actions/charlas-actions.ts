@@ -5,6 +5,7 @@ import { API_BASE_URL } from "../constants";
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
 import type {
   ActividadPgr,
+  AreaDeCharlas,
   Charla,
   CierreDeLista,
   DatosContratista,
@@ -62,6 +63,14 @@ export async function obtenerGestion(area: string, anio: number): Promise<Result
 
 export async function buscarPersonas(q: string): Promise<Resultado<Persona[]>> {
   return pedir(`/personas${consulta({ q })}`, "No se pudo buscar.");
+}
+
+export async function obtenerPersonal(area: string): Promise<Resultado<Persona[]>> {
+  return pedir(`/personal${consulta({ area })}`, "No se pudo cargar el personal del área.");
+}
+
+export async function obtenerAreasDeCharlas(): Promise<Resultado<AreaDeCharlas[]>> {
+  return pedir("/areas", "No se pudieron cargar las áreas. Recargue la página.");
 }
 
 export async function obtenerUltimaFirma(

@@ -101,3 +101,16 @@ Si aparece otro roster, la separación se comprueba contra los periodos cargados
 4. ¿Qué propuesta queda para ver la gestión? Hay cinco en el diseño y se pueden combinar.
 5. ¿HSDMS o HDSM?
 6. Roster: archivo pendiente.
+
+## Cambios del 28/12/2026: firmar sin buscarse
+
+- La lista muestra a **quiénes deben firmar** (el grupo de la charla o, sin grupo, el personal del área), cada
+  uno con su botón. Buscarse queda para quien no está en la lista.
+- En la lista ya no hay QR ni columna «¿Cuenta?». El material se abre con el botón «Ver la charla». El QR sigue
+  en Configurar y en el Excel y PDF. El alcance se calcula igual que antes.
+- «¿Dónde?» viene con el área. «¿Quién da la charla?» ofrece al personal del área al tocar el campo, y si la
+  búsqueda falla lo dice.
+- **Áreas que van juntas en charlas** (`charlas/domain/areas-juntas.ts` del backend): Lubricación con Maq.
+  Herramientas, y Recursos Hídricos con Vías Férreas. En el maestro siguen separadas. Lo guardado con los
+  nombres de antes se sigue viendo.
+- El backend se publica **antes** que el frontend: la pantalla usa `GET /charlas/areas` y `GET /charlas/personal`.

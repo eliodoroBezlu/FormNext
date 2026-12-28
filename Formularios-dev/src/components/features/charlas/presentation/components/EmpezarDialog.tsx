@@ -12,9 +12,10 @@ import {
   Typography,
 } from "@mui/material";
 import { Button } from "@/components/ui/buttons/Button";
-import { ultimoLugarYOrganizador, useEmpezarLista } from "../../application/hooks/useEmpezarLista";
+import { ultimoOrganizador, useEmpezarLista } from "../../application/hooks/useEmpezarLista";
 import { useBuscarPersonas } from "../../application/hooks/useBuscarPersonas";
-import { mesYAnio, NOMBRE_TIPO, type Mes, type TipoCharla } from "../../domain/models/charla";
+import { usePersonal } from "../../application/hooks/useVistasDeCharlas";
+import { mesYAnio, NOMBRE_TIPO, personasQueCoinciden, type Mes, type TipoCharla } from "../../domain/models/charla";
 
 export interface CharlaPorEmpezar extends Mes {
   tipo: TipoCharla;
@@ -35,10 +36,21 @@ export function EmpezarDialog({
   charla: CharlaPorEmpezar;
   onCerrar: () => void;
 }) {
-  const [{ lugar, organizador, organizadorPersona }, setDatos] = useState(ultimoLugarYOrganizador);
-  const { personas } = useBuscarPersonas(organizador);
+  const [{ lugar, organizador, organizadorPersona }, setDatos] = useState(() => ({
+    lugar: area,
+    ...ultimoOrganizador(),
+  }));
+  const personal = usePersonal(area);
+  const busqueda = useBuscarPersonas(organizador);
   const { empezar, empezando, error } = useEmpezarLista();
-  const delPadron = personas.filter((p) => p.persona.startsWith("t:"));
+  // Primero los del área, que ya están cargados; después el resto del padrón.
+  const delArea = personasQueCoinciden(personal.datos ?? [], organizadorPersona ? "" : organizador);
+  const enElArea = new Set(delArea.map((p) => p.persona));
+  const delPadron = [
+    ...delArea,
+    ...busqueda.personas.filter((p) => p.persona.startsWith("t:") && !enElArea.has(p.persona)),
+  ];
+  const fallo = busqueda.error ?? personal.error;
   // Escribió el nombre completo sin tocar la sugerencia: es la misma persona.
   const mismoNombre = delPadron.filter((p) => p.nombre.toLowerCase() === organizador.trim().toLowerCase());
   const persona = organizadorPersona ?? (mismoNombre.length === 1 ? mismoNombre[0].persona : undefined);
@@ -58,10 +70,14 @@ export function EmpezarDialog({
         )}
         <Autocomplete
           freeSolo
+          openOnFocus
+          loading={busqueda.buscando || personal.cargando}
+          loadingText="Buscando…"
           options={delPadron}
           filterOptions={(o) => o}
           getOptionLabel={(o) => (typeof o === "string" ? o : o.nombre)}
           getOptionKey={(o) => (typeof o === "string" ? o : o.persona)}
+          groupBy={(o) => (enElArea.has(o.persona) ? area : "Otras áreas")}
           inputValue={organizador}
           onInputChange={(_, v, motivo) => {
             // Al escribir deja de ser la persona elegida; al elegirla, la pone `onChange`.
@@ -77,17 +93,19 @@ export function EmpezarDialog({
               {...props}
               label="¿Quién da la charla?"
               required
+              error={!!fallo}
               helperText={
-                persona
-                  ? "Firma una sola vez: vale como organizador y como asistente."
-                  : "Elíjalo de la lista. Si es de afuera, escriba su nombre."
+                fallo
+                  ? `${fallo} Puede escribir el nombre a mano.`
+                  : persona
+                    ? "Firma una sola vez: vale como organizador y como asistente."
+                    : "Elíjalo de la lista. Si es de afuera, escriba su nombre."
               }
             />
           )}
         />
         <TextField
           label="¿Dónde?"
-          placeholder="Sala de charlas"
           value={lugar}
           onChange={(e) => setDatos((d) => ({ ...d, lugar: e.target.value }))}
           required

@@ -8,18 +8,17 @@ import type { DatosParaEmpezar } from "../../domain/models/charla";
 const CLAVE = "charlas.empezar";
 
 interface Recordado {
-  lugar: string;
   organizador: string;
   organizadorPersona?: string;
 }
 
-/** Lo que se escribió la última vez en esta tablet: casi siempre es lo mismo. */
-export function ultimoLugarYOrganizador(): Recordado {
+/** Quién dio la última charla en esta tablet: casi siempre es la misma persona. */
+export function ultimoOrganizador(): Recordado {
   try {
     const r = JSON.parse(localStorage.getItem(CLAVE) ?? "{}") as Partial<Recordado>;
-    return { lugar: r.lugar ?? "", organizador: r.organizador ?? "", organizadorPersona: r.organizadorPersona };
+    return { organizador: r.organizador ?? "", organizadorPersona: r.organizadorPersona };
   } catch {
-    return { lugar: "", organizador: "" };
+    return { organizador: "" };
   }
 }
 
@@ -38,8 +37,8 @@ export function useEmpezarLista() {
       setEmpezando(false);
       return;
     }
-    const { lugar, organizador, organizadorPersona } = datos;
-    localStorage.setItem(CLAVE, JSON.stringify({ lugar, organizador, organizadorPersona }));
+    const { organizador, organizadorPersona } = datos;
+    localStorage.setItem(CLAVE, JSON.stringify({ organizador, organizadorPersona }));
     router.push(`/dashboard/charlas/${r.datos._id}`);
   };
 

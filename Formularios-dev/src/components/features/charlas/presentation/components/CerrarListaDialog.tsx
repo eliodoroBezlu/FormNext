@@ -19,7 +19,7 @@ import { PadFirma, type PadFirmaRef } from "./PadFirma";
 
 /** El facilitador revisa el resumen, firma como organizador y cierra. */
 export function CerrarListaDialog({
-  lista: { difusion, asistencias },
+  lista: { difusion, asistencias, personal },
   ocupado,
   onCerrarLista,
   onCancelar,
@@ -38,7 +38,9 @@ export function CerrarListaDialog({
   const suFirma = difusion.organizadorPersona
     ? asistencias.find((a) => a.persona === difusion.organizadorPersona)?.firma
     : undefined;
-  const cuentan = asistencias.filter((a) => a.cuenta).length;
+
+  const firmaron = new Set(asistencias.map((a) => a.persona));
+  const faltan = personal.filter((p) => !firmaron.has(p.persona)).length;
 
   const cerrar = async () => {
     const firma = suFirma ? undefined : (pad.current?.leer() ?? undefined);
@@ -53,8 +55,8 @@ export function CerrarListaDialog({
       <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
         <Typography>
           {asistencias.length === 1 ? "Firmó 1 persona" : `Firmaron ${asistencias.length} personas`}
-          {difusion.tipo === "pgr" && `: ${cuentan} del grupo y ${asistencias.length - cuentan} que no cuentan`}. Después de
-          cerrar ya no se puede firmar ni cambiar.
+          {faltan > 0 && (faltan === 1 ? " y falta 1 de la lista" : ` y faltan ${faltan} de la lista`)}. Después de cerrar ya no
+          se puede firmar ni cambiar.
         </Typography>
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} id="tipo-reunion">

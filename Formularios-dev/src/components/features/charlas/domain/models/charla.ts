@@ -135,9 +135,55 @@ export interface Difusion extends Mes {
   motivoAnulacion?: string;
 }
 
+/** Un área para elegir. Las que dan sus charlas juntas vienen como una sola. */
+export interface AreaDeCharlas {
+  nombre: string;
+  /** Las áreas del maestro que reúne. */
+  incluye: string[];
+}
+
+/** Una fila de la lista: alguien que debe firmar, que ya firmó, o las dos cosas. */
+export interface FilaDeLista {
+  persona: Persona;
+  firma?: FirmaEnLista;
+}
+
+/**
+ * Las filas para firmar: primero los que deben estar, en su orden y sin moverse
+ * de lugar al firmar, y después los que firmaron sin ser de ese grupo.
+ */
+export function filasDeLaLista(personal: readonly Persona[], asistencias: readonly FirmaEnLista[]): FilaDeLista[] {
+  const firmas = new Map(asistencias.map((a) => [a.persona, a]));
+  const esperados = new Set(personal.map((p) => p.persona));
+  return [
+    ...personal.map((persona) => ({ persona, firma: firmas.get(persona.persona) })),
+    ...asistencias.filter((a) => !esperados.has(a.persona)).map((a) => ({ persona: a, firma: a })),
+  ];
+}
+
+/** El área de charlas de un nombre del maestro (o de charlas); vacío si no está. */
+export const areaElegible = (areas: readonly AreaDeCharlas[], nombre: string | null | undefined): string =>
+  areas.find((a) => a.nombre === nombre || a.incluye.includes(nombre ?? ""))?.nombre ?? "";
+
+const paraComparar = (t: string) =>
+  t
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+/** Quienes tienen todas las palabras escritas, en cualquier orden y sin tildes. */
+export function personasQueCoinciden(personas: readonly Persona[], texto: string): Persona[] {
+  const palabras = paraComparar(texto).split(/\s+/).filter(Boolean);
+  return personas.filter((p) => palabras.every((w) => paraComparar(`${p.nombre} ${p.ci}`).includes(w)));
+}
+
 export interface Lista {
   difusion: Difusion;
   asistencias: FirmaEnLista[];
+  /** Quiénes deben firmar; vacío si la lista ya no está abierta. */
+  personal: Persona[];
+  /** Para abrir el material de la charla; sin esto, no tiene. */
+  codigoMaterial?: string;
 }
 
 export interface DatosContratista {

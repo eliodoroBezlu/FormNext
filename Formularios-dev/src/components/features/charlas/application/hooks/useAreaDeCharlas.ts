@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useUserRole } from "@/hooks/useUserRole";
 import { charlasAdapter } from "../../infrastructure/adapters/charlasAdapter";
+import { areaElegible, type AreaDeCharlas } from "../../domain/models/charla";
 
 const CLAVE = "charlas.area";
 const oyentes = new Set<() => void>();
@@ -27,15 +28,16 @@ export function useAreaDeCharlas() {
     () => "",
   );
   const { user, isLoading } = useUserRole();
-  const [areas, setAreas] = useState<string[] | null>(null);
+  const [areas, setAreas] = useState<AreaDeCharlas[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let vigente = true;
-    charlasAdapter
-      .areas()
-      .then((a) => vigente && setAreas(a))
-      .catch(() => vigente && setError("No se pudieron cargar las áreas. Recargue la página."));
+    void charlasAdapter.obtenerAreasDeCharlas().then((r) => {
+      if (!vigente) return;
+      if (r.ok) setAreas(r.datos);
+      else setError(r.error);
+    });
     return () => {
       vigente = false;
     };
@@ -43,7 +45,7 @@ export function useAreaDeCharlas() {
 
   const area = useMemo(() => {
     if (!areas) return "";
-    return [guardada, user?.area ?? ""].find((a) => areas.includes(a)) ?? "";
+    return areaElegible(areas, guardada) || areaElegible(areas, user?.area);
   }, [areas, guardada, user?.area]);
 
   const elegir = useCallback((nueva: string) => {
@@ -51,5 +53,5 @@ export function useAreaDeCharlas() {
     oyentes.forEach((avisar) => avisar());
   }, []);
 
-  return { area, areas: areas ?? [], elegir, error, cargando: !error && (!areas || isLoading) };
+  return { area, areas: (areas ?? []).map((a) => a.nombre), elegir, error, cargando: !error && (!areas || isLoading) };
 }
