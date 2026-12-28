@@ -59,6 +59,7 @@ function getSegmentLabel(segment: string): string {
     "configuracion": "Configuración",
     "seguimiento": "Seguimiento",
     "charlas": "Charlas",
+    "matriz-inspecciones": "Matriz de inspecciones",
     "equipos-fuera-de-uso": "Equipos fuera de uso",
     "hsdms": "HSDMS",
     "ambiente": "Medio ambiente",

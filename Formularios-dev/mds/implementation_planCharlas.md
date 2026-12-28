@@ -114,7 +114,7 @@ Si aparece otro roster, la separación se comprueba contra los periodos cargados
   muestran aparte. Vale también para lo ya firmado. Toda lista guarda a su personal al empezar.
 - «¿Dónde?» viene con el área. «¿Quién da la charla?» ofrece al personal del área al tocar el campo, y si la
   búsqueda falla lo dice.
-- **Áreas que van juntas en charlas** (`charlas/domain/areas-juntas.ts` del backend): Lubricación con Maq.
+- **Áreas que van juntas en charlas** (`area/domain/areas-juntas.ts` del backend): Lubricación con Maq.
   Herramientas, y Recursos Hídricos con Vías Férreas. En el maestro siguen separadas. Lo guardado con los
   nombres de antes se sigue viendo.
 - El backend se publica **antes** que el frontend: la pantalla usa `GET /charlas/areas` y `GET /charlas/personal`.
