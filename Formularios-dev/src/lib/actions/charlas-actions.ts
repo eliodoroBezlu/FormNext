@@ -15,6 +15,7 @@ import type {
   Lista,
   Material,
   MetaDelMes,
+  MetaParaGuardar,
   Persona,
   TipoConCatalogo,
   VistaGestion,
@@ -115,7 +116,7 @@ export async function listarMetas(area: string, anio: number): Promise<Resultado
 }
 
 export async function guardarMeta(
-  meta: MetaDelMes & { restoDelAnio?: boolean },
+  meta: MetaParaGuardar,
 ): Promise<Resultado<{ ok: boolean; meses: number }>> {
   return pedir("/metas", "No se pudieron guardar las metas.", enviar("PUT", meta));
 }

@@ -35,11 +35,34 @@ export interface CharlaElegida {
   grupoId?: string;
 }
 
+/** Una HSDMS o un tema ambiental fijado para un mes. */
+export interface Programada {
+  /** La hoja de seguridad; en medio ambiente no hay. */
+  charlaId?: string;
+  tema: string;
+}
+
+export interface ProgramadaDelMes extends Programada {
+  tipo: "hsdms" | "ambiente";
+  /** Los días en que se dio, en orden. Vacío si todavía no. */
+  dias: string[];
+}
+
 export interface MetaDelMes extends Mes {
   area: string;
   pgr: CharlaElegida[];
+  /** Cuántas en total: las programadas y las que elige el facilitador. */
   hsdms: number;
   ambiente: number;
+  hsdmsProgramadas?: Programada[];
+  ambienteProgramadas?: Programada[];
+}
+
+/** Lo que se manda a guardar: de las hojas, el id; de los temas, el texto. */
+export interface MetaParaGuardar extends Omit<MetaDelMes, "hsdmsProgramadas" | "ambienteProgramadas"> {
+  hsdmsProgramadas: string[];
+  ambienteProgramadas: string[];
+  restoDelAnio?: boolean;
 }
 
 export type EstadoCharla = "dada" | "atrasada" | "falta" | "pendiente" | "por-venir";
@@ -71,6 +94,7 @@ export interface VistaMes {
   area: string;
   avance: AvanceMes;
   pgr: CharlaDelPgr[];
+  programadas: ProgramadaDelMes[];
   otras: { id: string; dia: string; tipo: TipoCharla; tema: string; organizador: string; firmas: number }[];
   abiertas: { id: string; tipo: TipoCharla; tema: string; dia: string; vez?: number }[];
 }
@@ -259,6 +283,18 @@ export interface CierreDeLista {
   observaciones?: string;
   firma?: string;
 }
+
+export const claveDeProgramada = (p: Programada): string => p.charlaId ?? paraComparar(p.tema).trim();
+
+/** Si un tema ya está entre los programados, escrito como sea. */
+export const yaEstaProgramada = (tema: string, programadas: readonly Programada[]): boolean =>
+  programadas.some((p) => paraComparar(p.tema).trim() === paraComparar(tema).trim());
+
+/** «Dada el 05/01» o «Dada 2 veces, la última el 12/01». */
+export const cuandoSeDio = (dias: readonly string[]): string =>
+  dias.length === 1
+    ? `Dada el ${diaYMes(dias[0])}`
+    : `Dada ${dias.length} veces, la última el ${diaYMes(dias[dias.length - 1])}`;
 
 const seDio = (e: EstadoCharla) => e === "dada" || e === "atrasada";
 

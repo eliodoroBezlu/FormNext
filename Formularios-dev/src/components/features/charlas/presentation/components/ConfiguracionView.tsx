@@ -15,7 +15,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Add, ChevronLeft, ChevronRight, Remove } from "@mui/icons-material";
+import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/buttons/Button";
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
@@ -24,6 +24,8 @@ import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion
 import { usePuedeGestionarCharlas } from "../../application/hooks/usePuedeGestionarCharlas";
 import { mesYAnio, moverMes, type Mes } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { MetaPorCantidad } from "./MetaPorCantidad";
+import { ProgramarHoja, ProgramarTemaAmbiental } from "./ProgramarTema";
 
 const TODO_EL_AREA = "todo";
 
@@ -69,7 +71,7 @@ function Contenido({ area, mes }: { area: string; mes: Mes }) {
       restoDelAnio &&
       !(await confirmar({
         titulo: "Copiar al resto del año",
-        mensaje: `Estas metas reemplazarán las de todos los meses desde ${mesYAnio(mes).toLowerCase()} hasta diciembre, también las que ya estén puestas.`,
+        mensaje: `Estas metas reemplazarán las de todos los meses desde ${mesYAnio(mes).toLowerCase()} hasta diciembre, también las que ya estén puestas. Las charlas programadas se repetirán cada mes.`,
         textoConfirmar: "Copiar",
       }))
     )
@@ -173,24 +175,40 @@ function Contenido({ area, mes }: { area: string; mes: Mes }) {
         </Paper>
 
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-          <Cantidad
-            titulo="HSDMS: se elige cuántas"
+          <MetaPorCantidad
+            titulo="HSDMS"
             nombre="HSDMS"
-            valor={m.metas.hsdms}
-            onCambio={(hsdms) => m.cambiar({ hsdms })}
-            nota={`El facilitador elige entre las hojas de seguridad cargadas: ${m.hojasCargadas}.`}
+            {...m.metas.hsdms}
+            onProgramadas={(programadas) => m.cambiar({ hsdms: { ...m.metas.hsdms, programadas } })}
+            onAEleccion={(aEleccion) => m.cambiar({ hsdms: { ...m.metas.hsdms, aEleccion } })}
+            notaAEleccion={`Cualquiera de las ${m.hojas.length} hojas cargadas, o repetir una.`}
           >
-            <Button component={Link} href="/dashboard/charlas/material?tipo=hsdms" variant="outlined" size="small">
+            <ProgramarHoja
+              hojas={m.hojas}
+              programadas={m.metas.hsdms.programadas}
+              onAgregar={(p) =>
+                m.cambiar({ hsdms: { ...m.metas.hsdms, programadas: [...m.metas.hsdms.programadas, p] } })
+              }
+            />
+            <Button component={Link} href="/dashboard/charlas/material?tipo=hsdms" size="small" sx={{ mt: 1 }}>
               Cargar hojas
             </Button>
-          </Cantidad>
-          <Cantidad
-            titulo="Medio ambiente: se elige cuántas"
+          </MetaPorCantidad>
+          <MetaPorCantidad
+            titulo="Medio ambiente"
             nombre="medio ambiente"
-            valor={m.metas.ambiente}
-            onCambio={(ambiente) => m.cambiar({ ambiente })}
-            nota="El tema lo escribe el facilitador."
-          />
+            {...m.metas.ambiente}
+            onProgramadas={(programadas) => m.cambiar({ ambiente: { ...m.metas.ambiente, programadas } })}
+            onAEleccion={(aEleccion) => m.cambiar({ ambiente: { ...m.metas.ambiente, aEleccion } })}
+            notaAEleccion="El tema lo escribe el facilitador."
+          >
+            <ProgramarTemaAmbiental
+              programadas={m.metas.ambiente.programadas}
+              onAgregar={(p) =>
+                m.cambiar({ ambiente: { ...m.metas.ambiente, programadas: [...m.metas.ambiente.programadas, p] } })
+              }
+            />
+          </MetaPorCantidad>
           <Paper sx={{ p: 2.5 }}>
             <Typography variant="h6" component="h3">
               Libre: no se configura
@@ -230,57 +248,5 @@ function Contenido({ area, mes }: { area: string; mes: Mes }) {
         ) : undefined}
       </Snackbar>
     </Box>
-  );
-}
-
-function Cantidad({
-  titulo,
-  nombre,
-  valor,
-  onCambio,
-  nota,
-  children,
-}: {
-  titulo: string;
-  nombre: string;
-  valor: number;
-  onCambio: (n: number) => void;
-  nota: string;
-  children?: React.ReactNode;
-}) {
-  const boton = { width: 48, height: 48, border: "1px solid", borderColor: "secondary.main", borderRadius: "12px" };
-  return (
-    <Paper sx={{ p: 2.5 }}>
-      <Typography variant="h6" component="h3" sx={{ mb: 1.5 }}>
-        {titulo}
-      </Typography>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-        <IconButton
-          onClick={() => onCambio(Math.max(0, valor - 1))}
-          disabled={valor === 0}
-          aria-label={`Quitar una charla de ${nombre}`}
-          sx={boton}
-        >
-          <Remove />
-        </IconButton>
-        <Typography variant="h3" component="p" fontWeight={800} sx={{ minWidth: 44, textAlign: "center" }} aria-live="polite">
-          {valor}
-        </Typography>
-        <IconButton
-          onClick={() => onCambio(Math.min(31, valor + 1))}
-          aria-label={`Agregar una charla de ${nombre}`}
-          sx={boton}
-        >
-          <Add />
-        </IconButton>
-        <Typography color="text.secondary">charlas por mes</Typography>
-      </Box>
-      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: 1.5 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-          {nota}
-        </Typography>
-        {children}
-      </Box>
-    </Paper>
   );
 }

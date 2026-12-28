@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/buttons/Button";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import { useCatalogo, useMes } from "../../application/hooks/useVistasDeCharlas";
 import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion";
-import { diaYMes, mesYAnio, type Charla } from "../../domain/models/charla";
+import { cuandoSeDio, mesYAnio, nombreDelMes } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
 import { Contador } from "./Contador";
 import { EmpezarDialog } from "./EmpezarDialog";
+import { ProgramadasDelMes } from "./ProgramadasDelMes";
 
 export function ElegirHojaView() {
   const { mes } = useMesDeLaDireccion();
@@ -24,7 +25,7 @@ function Contenido({ area }: { area: string }) {
   const { mes, esElActual } = useMesDeLaDireccion();
   const vista = useMes(area, mes);
   const hojas = useCatalogo("hsdms");
-  const [elegida, setElegida] = useState<Charla | null>(null);
+  const [elegida, setElegida] = useState<{ charlaId: string; tema: string } | null>(null);
 
   const error = vista.error ?? hojas.error;
   if (error)
@@ -47,27 +48,46 @@ function Contenido({ area }: { area: string }) {
     );
   if (!vista.datos || !hojas.datos) return <Skeleton variant="rounded" height={360} />;
 
-  const dadas = new Map(vista.datos.otras.filter((o) => o.tipo === "hsdms").map((o) => [o.tema, o.dia]));
+  const programadas = vista.datos.programadas.filter((p) => p.tipo === "hsdms");
+  const cargadas = new Set(hojas.datos.map((h) => h._id));
+  const demas = hojas.datos.filter((h) => !programadas.some((p) => p.charlaId === h._id));
+  const diasDe = (titulo: string) =>
+    vista.datos?.otras
+      .filter((o) => o.tipo === "hsdms" && o.tema === titulo)
+      .map((o) => o.dia)
+      .sort() ?? [];
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
       <Contador
         estados={vista.datos.avance.hsdms}
         mes={mes.mes}
-        nota="Cuenta la charla dada, sin importar cuántas personas firmen."
+        nota="Cuenta la charla dada, sin importar cuántas personas firmen. La misma se puede repetir."
       />
+      {programadas.length > 0 && (
+        <ProgramadasDelMes
+          titulo={`Programadas para ${nombreDelMes(mes.mes).toLowerCase()}`}
+          programadas={programadas}
+          impedimento={(p) =>
+            p.charlaId && cargadas.has(p.charlaId) ? undefined : "Su hoja ya no está cargada. Avise a gestión."
+          }
+          onDar={(p) => p.charlaId && setElegida({ charlaId: p.charlaId, tema: p.tema })}
+        />
+      )}
       <Typography variant="h5" component="h2">
-        ¿De qué sustancia va a hablar?
+        {programadas.length > 0 ? "O elija otra sustancia" : "¿De qué sustancia va a hablar?"}
       </Typography>
-      {hojas.datos.length === 0 ? (
+      {programadas.length > 0 && hojas.datos.length > 0 && demas.length === 0 ? (
+        <Typography color="text.secondary">Todas las hojas cargadas están programadas.</Typography>
+      ) : hojas.datos.length === 0 ? (
         <Alert severity="info">Todavía no hay hojas de seguridad cargadas. Las carga gestión en Configurar.</Alert>
       ) : (
         <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" } }}>
-          {hojas.datos.map((h) => {
-            const dia = dadas.get(h.titulo);
+          {demas.map((h) => {
+            const dias = diasDe(h.titulo);
             return (
               <Card key={h._id}>
                 <CardActionArea
-                  onClick={() => setElegida(h)}
+                  onClick={() => setElegida({ charlaId: h._id, tema: h.titulo })}
                   sx={{ p: 2.5, minHeight: 88, display: "flex", justifyContent: "flex-start", gap: 2 }}
                 >
                   <Box sx={{ flex: 1 }}>
@@ -80,7 +100,7 @@ function Contenido({ area }: { area: string }) {
                       </Typography>
                     )}
                   </Box>
-                  {dia && <EstadoChip etiqueta={`Dada el ${diaYMes(dia)}`} color="success" />}
+                  {dias.length > 0 && <EstadoChip etiqueta={cuandoSeDio(dias)} color="success" />}
                 </CardActionArea>
               </Card>
             );
@@ -90,7 +110,7 @@ function Contenido({ area }: { area: string }) {
       {elegida && (
         <EmpezarDialog
           area={area}
-          charla={{ tipo: "hsdms", charlaId: elegida._id, tema: elegida.titulo, ...mes, deOtroMes: !esElActual }}
+          charla={{ tipo: "hsdms", ...elegida, ...mes, deOtroMes: !esElActual }}
           onCerrar={() => setElegida(null)}
         />
       )}

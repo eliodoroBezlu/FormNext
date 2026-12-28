@@ -39,6 +39,7 @@ import {
 } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
 import { CambiarVista } from "./CambiarVista";
+import { TablaProgramadas } from "./TablaProgramadas";
 import { BotonDescargar } from "@/components/ui/buttons/BotonDescargar";
 
 /** Todas las charlas de un mes, por tipo. */
@@ -132,6 +133,7 @@ function Contenido({ area, mes }: { area: string; mes: Mes }) {
       )}
 
       {datos.pgr.length > 0 && <TablaPgr charlas={datos.pgr} />}
+      {datos.programadas.length > 0 && <TablaProgramadas programadas={datos.programadas} />}
       <TablaOtras otras={datos.otras} />
     </Box>
   );

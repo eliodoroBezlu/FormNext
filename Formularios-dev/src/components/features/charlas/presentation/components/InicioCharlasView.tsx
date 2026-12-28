@@ -19,12 +19,13 @@ import {
   type VistaInicio,
 } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { ProgramadasDelMes } from "./ProgramadasDelMes";
 import { EmpezarDialog, type CharlaPorEmpezar } from "./EmpezarDialog";
 
 const TEXTO_TIPO: Record<TipoCharla, string> = {
   pgr: "Las charlas del programa. Cada una se da dos veces para llegar a la mayoría.",
-  hsdms: "Hojas de seguridad de sustancias peligrosas.",
-  ambiente: "Un tema ambiental que usted decide. Lo escribe y firman.",
+  hsdms: "Hojas de seguridad: las programadas del mes o la que usted elija.",
+  ambiente: "Un tema ambiental: el programado del mes o el que usted decida.",
   libre: "Cualquier otro tema que hayan conversado. Escribe el tema y firman.",
 };
 
@@ -65,6 +66,7 @@ function Contenido({ area }: { area: string }) {
 
   const mes = mesDeDia(datos.dia);
   const sugeridas = recomendaciones(datos).slice(0, 4);
+  const programadas = datos.programadas.filter((p) => p.dias.length === 0);
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
@@ -137,6 +139,16 @@ function Contenido({ area }: { area: string }) {
         </Box>
       )}
 
+      {programadas.length > 0 && (
+        <ProgramadasDelMes
+          titulo={`Programadas para ${nombreDelMes(mes.mes).toLowerCase()}`}
+          nota="HSDMS y medio ambiente que todavía no se dieron."
+          conTipo
+          programadas={programadas}
+          onDar={({ tipo, charlaId, tema }) => setPorEmpezar({ tipo, charlaId, tema, ...mes })}
+        />
+      )}
+
       {datos.pendientes.length > 0 && (
         <Box>
           <Typography variant="h5" component="h2">
@@ -147,7 +159,7 @@ function Contenido({ area }: { area: string }) {
           </Typography>
           <Paper sx={{ px: { xs: 2, sm: 3 } }}>
             {datos.pendientes.map((p, i) => (
-              <Fila key={`${p.anio}-${p.mes}-${p.tipo}-${p.charlaId ?? ""}`} primera={i === 0}>
+              <Fila key={`${p.anio}-${p.mes}-${p.tipo}-${p.charlaId ?? p.tema ?? ""}`} primera={i === 0}>
                 <Typography fontWeight={700} sx={{ width: 130 }}>
                   {nombreDelMes(p.mes)}
                 </Typography>
@@ -182,6 +194,8 @@ const textoPendiente = (p: Pendiente): string =>
     ? p.cantidad === 1
       ? "Falta la 2ª difusión."
       : "Faltan las dos difusiones."
+    : p.tema
+      ? `${NOMBRE_TIPO[p.tipo]}. Estaba programada y no se dio.`
     : p.cantidad === 1
       ? "Faltó 1 charla."
       : `Faltaron ${p.cantidad} charlas.`;
