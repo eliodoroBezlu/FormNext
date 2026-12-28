@@ -8,13 +8,13 @@ import { useMes } from "../../application/hooks/useVistasDeCharlas";
 import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion";
 import { diaYMes, hoyEnBolivia, mesYAnio, type CharlaDelPgr } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { EmpezarDialog } from "./EmpezarDialog";
 
 export function ElegirCharlaPgrView() {
-  const { mes } = useMesDeLaDireccion();
   return (
     <MarcoCharlas
-      titulo={`Charlas del PGR · ${mesYAnio(mes)}`}
+      titulo={<TituloDelMes texto="Charlas del PGR" />}
       subtitulo="Cada una se da dos veces, con una semana entre una y otra: así también llega a los que estaban de descanso."
       volverA="/dashboard/charlas"
     >
@@ -24,7 +24,7 @@ export function ElegirCharlaPgrView() {
 }
 
 function Contenido({ area }: { area: string }) {
-  const { mes, esElActual } = useMesDeLaDireccion();
+  const { mes, esElActual, esFuturo } = useMesDeLaDireccion();
   const { datos, error, cargando, recargar } = useMes(area, mes);
   const [elegida, setElegida] = useState<CharlaDelPgr | null>(null);
 
@@ -43,10 +43,11 @@ function Contenido({ area }: { area: string }) {
     );
 
   return (
-    <>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      {esFuturo && <AvisoMesFuturo mes={mes} />}
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "1fr", md: "repeat(2, 1fr)" } }}>
         {datos.pgr.map((c) => (
-          <TarjetaCharla key={c.charlaId} charla={c} onDar={() => setElegida(c)} />
+          <TarjetaCharla key={c.charlaId} charla={c} onDar={esFuturo ? undefined : () => setElegida(c)} />
         ))}
       </Box>
       {elegida && (
@@ -56,11 +57,12 @@ function Contenido({ area }: { area: string }) {
           onCerrar={() => setElegida(null)}
         />
       )}
-    </>
+    </Box>
   );
 }
 
-function TarjetaCharla({ charla, onDar }: { charla: CharlaDelPgr; onDar: () => void }) {
+/** Sin `onDar` solo se mira: el mes todavía no empieza. */
+function TarjetaCharla({ charla, onDar }: { charla: CharlaDelPgr; onDar?: () => void }) {
   const { difusiones, total, alcanzados, segundaDesde } = charla;
   const completa = difusiones.length >= 2;
   const esperar = segundaDesde !== null && segundaDesde > hoyEnBolivia();
@@ -104,14 +106,16 @@ function TarjetaCharla({ charla, onDar }: { charla: CharlaDelPgr; onDar: () => v
               ? "Se puede repetir para quienes faltaron."
               : ""}
         </Typography>
-        <Button
-          type="button"
-          variant={completa || esperar ? "outlined" : "contained"}
-          onClick={onDar}
-          sx={{ minHeight: 44 }}
-        >
-          {completa ? "Repetir" : "Dar esta charla"}
-        </Button>
+        {onDar && (
+          <Button
+            type="button"
+            variant={completa || esperar ? "outlined" : "contained"}
+            onClick={onDar}
+            sx={{ minHeight: 44 }}
+          >
+            {completa ? "Repetir" : "Dar esta charla"}
+          </Button>
+        )}
       </Box>
     </Card>
   );

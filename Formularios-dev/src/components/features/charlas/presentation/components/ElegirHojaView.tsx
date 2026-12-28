@@ -6,23 +6,23 @@ import { Button } from "@/components/ui/buttons/Button";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import { useCatalogo, useMes } from "../../application/hooks/useVistasDeCharlas";
 import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion";
-import { cuandoSeDio, mesYAnio, nombreDelMes } from "../../domain/models/charla";
+import { cuandoSeDio, nombreDelMes } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { Contador } from "./Contador";
 import { EmpezarDialog } from "./EmpezarDialog";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
 
 export function ElegirHojaView() {
-  const { mes } = useMesDeLaDireccion();
   return (
-    <MarcoCharlas titulo={`HSDMS · ${mesYAnio(mes)}`} volverA="/dashboard/charlas">
+    <MarcoCharlas titulo={<TituloDelMes texto="HSDMS" />} volverA="/dashboard/charlas">
       {(area) => <Contenido key={area} area={area} />}
     </MarcoCharlas>
   );
 }
 
 function Contenido({ area }: { area: string }) {
-  const { mes, esElActual } = useMesDeLaDireccion();
+  const { mes, esElActual, esFuturo } = useMesDeLaDireccion();
   const vista = useMes(area, mes);
   const hojas = useCatalogo("hsdms");
   const [elegida, setElegida] = useState<{ charlaId: string; tema: string } | null>(null);
@@ -58,6 +58,7 @@ function Contenido({ area }: { area: string }) {
       .sort() ?? [];
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+      {esFuturo && <AvisoMesFuturo mes={mes} />}
       <Contador
         estados={vista.datos.avance.hsdms}
         mes={mes.mes}
@@ -70,11 +71,15 @@ function Contenido({ area }: { area: string }) {
           impedimento={(p) =>
             p.charlaId && cargadas.has(p.charlaId) ? undefined : "Su hoja ya no está cargada. Avise a gestión."
           }
-          onDar={(p) => p.charlaId && setElegida({ charlaId: p.charlaId, tema: p.tema })}
+          onDar={esFuturo ? undefined : (p) => p.charlaId && setElegida({ charlaId: p.charlaId, tema: p.tema })}
         />
       )}
       <Typography variant="h5" component="h2">
-        {programadas.length > 0 ? "O elija otra sustancia" : "¿De qué sustancia va a hablar?"}
+        {esFuturo
+          ? "Hojas para elegir"
+          : programadas.length > 0
+            ? "O elija otra sustancia"
+            : "¿De qué sustancia va a hablar?"}
       </Typography>
       {programadas.length > 0 && hojas.datos.length > 0 && demas.length === 0 ? (
         <Typography color="text.secondary">Todas las hojas cargadas están programadas.</Typography>
@@ -87,6 +92,7 @@ function Contenido({ area }: { area: string }) {
             return (
               <Card key={h._id}>
                 <CardActionArea
+                  disabled={esFuturo}
                   onClick={() => setElegida({ charlaId: h._id, tema: h.titulo })}
                   sx={{ p: 2.5, minHeight: 88, display: "flex", justifyContent: "flex-start", gap: 2 }}
                 >

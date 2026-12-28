@@ -2,11 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Alert,
   Box,
-  IconButton,
   LinearProgress,
   Link as Enlace,
   Paper,
@@ -19,7 +17,6 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { ChevronLeft, ChevronRight } from "@mui/icons-material";
 import { Button } from "@/components/ui/buttons/Button";
 import { useMes } from "../../application/hooks/useVistasDeCharlas";
 import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion";
@@ -29,8 +26,6 @@ import {
   cuantasFaltan,
   dadasDe,
   diaYMes,
-  mesYAnio,
-  moverMes,
   NOMBRE_TIPO,
   type CharlaDelPgr,
   type EstadoCharla,
@@ -38,31 +33,20 @@ import {
   type VistaMes,
 } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { TituloDelMes } from "./TituloDelMes";
 import { CambiarVista } from "./CambiarVista";
 import { TablaProgramadas } from "./TablaProgramadas";
 import { BotonDescargar } from "@/components/ui/buttons/BotonDescargar";
 
 /** Todas las charlas de un mes, por tipo. */
 export function MesView() {
-  const router = useRouter();
   const { mes } = useMesDeLaDireccion();
   const gestiona = usePuedeGestionarCharlas();
-  const ir = (m: Mes) => router.push(`/dashboard/charlas/mes?anio=${m.anio}&mes=${m.mes}`);
 
   return (
     <MarcoCharlas
       volverA="/dashboard/charlas"
-      titulo={
-        <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
-          <IconButton onClick={() => ir(moverMes(mes, -1))} aria-label="Mes anterior">
-            <ChevronLeft />
-          </IconButton>
-          {mesYAnio(mes)}
-          <IconButton onClick={() => ir(moverMes(mes, 1))} aria-label="Mes siguiente">
-            <ChevronRight />
-          </IconButton>
-        </Box>
-      }
+      titulo={<TituloDelMes />}
       acciones={(area) => (
         <>
           <CambiarVista activa="mes" mes={mes} />

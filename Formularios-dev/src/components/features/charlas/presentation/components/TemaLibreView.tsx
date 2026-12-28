@@ -6,8 +6,9 @@ import { Alert, Box, Paper, Skeleton, TextField, Typography } from "@mui/materia
 import { Button } from "@/components/ui/buttons/Button";
 import { useMes } from "../../application/hooks/useVistasDeCharlas";
 import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion";
-import { diaYMes, mesYAnio, nombreDelMes, yaEstaEnElPgr } from "../../domain/models/charla";
+import { diaYMes, nombreDelMes, yaEstaEnElPgr } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { Contador } from "./Contador";
 import { EmpezarDialog } from "./EmpezarDialog";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
@@ -19,10 +20,9 @@ type TipoLibre = "ambiente" | "libre";
  * por mes; la libre no.
  */
 export function TemaLibreView({ tipo }: { tipo: TipoLibre }) {
-  const { mes } = useMesDeLaDireccion();
   return (
     <MarcoCharlas
-      titulo={tipo === "ambiente" ? `Medio ambiente · ${mesYAnio(mes)}` : "Charla libre"}
+      titulo={tipo === "ambiente" ? <TituloDelMes texto="Medio ambiente" /> : "Charla libre"}
       subtitulo={
         tipo === "libre" ? "Sin meta ni recomendaciones: deja constancia del tema y de quiénes estuvieron." : undefined
       }
@@ -34,7 +34,7 @@ export function TemaLibreView({ tipo }: { tipo: TipoLibre }) {
 }
 
 function Contenido({ area, tipo }: { area: string; tipo: TipoLibre }) {
-  const { mes, esElActual } = useMesDeLaDireccion();
+  const { mes, esElActual, esFuturo } = useMesDeLaDireccion();
   const { datos, error, cargando, recargar } = useMes(area, mes);
   const [tema, setTema] = useState("");
   const [notas, setNotas] = useState("");
@@ -67,95 +67,99 @@ function Contenido({ area, tipo }: { area: string; tipo: TipoLibre }) {
         <ProgramadasDelMes
           titulo={`Programadas para ${nombreDelMes(mes.mes).toLowerCase()}`}
           programadas={programadas}
-          onDar={(p) => setPorEmpezar(p.tema)}
+          onDar={esFuturo ? undefined : (p) => setPorEmpezar(p.tema)}
         />
       )}
-      <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", md: "1fr 340px" }, alignItems: "start" }}>
-        <Paper sx={{ p: { xs: 2, sm: 3 }, display: "flex", flexDirection: "column", gap: 2.5 }}>
-          <Typography variant="h5" component="h2" id="tema-libre">
-            {tipo === "libre"
-              ? "¿De qué conversaron?"
-              : programadas.length > 0
-                ? "¿O de otro tema ambiental?"
-                : "¿De qué tema ambiental hablaron?"}
-          </Typography>
-          <TextField
-            value={tema}
-            onChange={(e) => {
-              setTema(e.target.value);
-              setEsOtro(false);
-            }}
-            autoFocus={programadas.length === 0}
-            fullWidth
-            inputProps={{ maxLength: 300, "aria-labelledby": "tema-libre" }}
-          />
-          {repetida && (
-            <Alert severity="warning">
-              <strong>«{repetida.titulo}» ya está en las charlas del PGR.</strong> Si es la misma, regístrela ahí para que
-              cuente y no quede dos veces.
-              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
-                <Button component={Link} href="/dashboard/charlas/pgr" variant="contained">
-                  Ir a la del PGR
-                </Button>
-                <Button type="button" onClick={() => setEsOtro(true)}>
-                  Es otro tema, seguir
-                </Button>
-              </Box>
-            </Alert>
-          )}
-          <TextField
-            label="Notas (opcional)"
-            placeholder="Acuerdos, dudas o lo que haya que recordar"
-            value={notas}
-            onChange={(e) => setNotas(e.target.value)}
-            multiline
-            minRows={3}
-            inputProps={{ maxLength: 1000 }}
-          />
-          <Button
-            type="button"
-            variant="contained"
-            size="large"
-            disabled={tema.trim() === ""}
-            onClick={() => setPorEmpezar(tema.trim())}
-          >
-            Pasar a las firmas
-          </Button>
-        </Paper>
-
-        <Paper sx={{ p: 2.5 }}>
-          <Typography variant="h6" component="h2">
-            Ya hablados este mes
-          </Typography>
-          {anteriores.length === 0 ? (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              Todavía ninguno.
+      {esFuturo ? (
+        <AvisoMesFuturo mes={mes} />
+      ) : (
+        <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", md: "1fr 340px" }, alignItems: "start" }}>
+          <Paper sx={{ p: { xs: 2, sm: 3 }, display: "flex", flexDirection: "column", gap: 2.5 }}>
+            <Typography variant="h5" component="h2" id="tema-libre">
+              {tipo === "libre"
+                ? "¿De qué conversaron?"
+                : programadas.length > 0
+                  ? "¿O de otro tema ambiental?"
+                  : "¿De qué tema ambiental hablaron?"}
             </Typography>
-          ) : (
-            anteriores.map((o) => (
-              <Box
-                key={o.id}
-                sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 1.25, borderTop: "1px solid", borderColor: "divider", mt: 1 }}
-              >
-                <Typography variant="body2" color="text.secondary">
-                  {diaYMes(o.dia)}
-                </Typography>
-                <Typography variant="body2" sx={{ flex: 1 }}>
-                  {o.tema}
-                </Typography>
-                <Button
-                  type="button"
-                  size="small"
-                  onClick={() => setPorEmpezar(o.tema)}
-                  aria-label={`Repetir: ${o.tema}`}
+            <TextField
+              value={tema}
+              onChange={(e) => {
+                setTema(e.target.value);
+                setEsOtro(false);
+              }}
+              autoFocus={programadas.length === 0}
+              fullWidth
+              inputProps={{ maxLength: 300, "aria-labelledby": "tema-libre" }}
+            />
+            {repetida && (
+              <Alert severity="warning">
+                <strong>«{repetida.titulo}» ya está en las charlas del PGR.</strong> Si es la misma, regístrela ahí para que
+                cuente y no quede dos veces.
+                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mt: 1.5 }}>
+                  <Button component={Link} href="/dashboard/charlas/pgr" variant="contained">
+                    Ir a la del PGR
+                  </Button>
+                  <Button type="button" onClick={() => setEsOtro(true)}>
+                    Es otro tema, seguir
+                  </Button>
+                </Box>
+              </Alert>
+            )}
+            <TextField
+              label="Notas (opcional)"
+              placeholder="Acuerdos, dudas o lo que haya que recordar"
+              value={notas}
+              onChange={(e) => setNotas(e.target.value)}
+              multiline
+              minRows={3}
+              inputProps={{ maxLength: 1000 }}
+            />
+            <Button
+              type="button"
+              variant="contained"
+              size="large"
+              disabled={tema.trim() === ""}
+              onClick={() => setPorEmpezar(tema.trim())}
+            >
+              Pasar a las firmas
+            </Button>
+          </Paper>
+
+          <Paper sx={{ p: 2.5 }}>
+            <Typography variant="h6" component="h2">
+              Ya hablados este mes
+            </Typography>
+            {anteriores.length === 0 ? (
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                Todavía ninguno.
+              </Typography>
+            ) : (
+              anteriores.map((o) => (
+                <Box
+                  key={o.id}
+                  sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 1.25, borderTop: "1px solid", borderColor: "divider", mt: 1 }}
                 >
-                  Repetir
-                </Button>
-              </Box>
-            ))
-          )}
-        </Paper>
-      </Box>
+                  <Typography variant="body2" color="text.secondary">
+                    {diaYMes(o.dia)}
+                  </Typography>
+                  <Typography variant="body2" sx={{ flex: 1 }}>
+                    {o.tema}
+                  </Typography>
+                  <Button
+                    type="button"
+                    size="small"
+                    onClick={() => setPorEmpezar(o.tema)}
+                    aria-label={`Repetir: ${o.tema}`}
+                  >
+                    Repetir
+                  </Button>
+                </Box>
+              ))
+            )}
+          </Paper>
+        </Box>
+      )}
       {porEmpezar && (
         <EmpezarDialog
           area={area}

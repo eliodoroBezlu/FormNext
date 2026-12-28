@@ -13,7 +13,8 @@ interface Props {
   conTipo?: boolean;
   /** Por qué no se puede dar una, si no se puede. */
   impedimento?: (p: ProgramadaDelMes) => string | undefined;
-  onDar: (p: ProgramadaDelMes) => void;
+  /** Sin esto solo se miran: el mes todavía no empieza. */
+  onDar?: (p: ProgramadaDelMes) => void;
 }
 
 /** Las HSDMS o los temas ambientales fijados para el mes. Se pueden repetir. */
@@ -54,7 +55,7 @@ export function ProgramadasDelMes({ titulo, nota, programadas, conTipo, impedime
                 )}
               </Box>
               {dada && <EstadoChip etiqueta={cuandoSeDio(p.dias)} color="success" />}
-              {!motivo && (
+              {!motivo && onDar && (
                 <Button
                   type="button"
                   variant={dada ? "outlined" : "contained"}
