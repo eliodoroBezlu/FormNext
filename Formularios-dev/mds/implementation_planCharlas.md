@@ -108,7 +108,10 @@ Si aparece otro roster, la separación se comprueba contra los periodos cargados
   uno con su botón. Buscarse queda para quien no está en la lista.
 - En la lista ya no hay QR ni columna «¿Cuenta?». El material se abre con el botón «Ver la charla». El QR queda
   solo en Configurar. El Excel y el PDF de la lista tampoco lo llevan, y en observaciones va únicamente lo que
-  escribió la persona. El PDF se saca convirtiendo ese mismo Excel (`ExcelToPdfService`). El alcance se calcula igual que antes.
+  escribió la persona. El PDF se saca convirtiendo ese mismo Excel (`ExcelToPdfService`).
+- **Alcance:** el total es fijo (el personal del área ese día, o el grupo elegido) y lo cubre cualquiera de MSC,
+  aunque sea de otra área: 7 del área más 2 de otra son 9 de 10, sin pasar de 10. Los de otras empresas se
+  muestran aparte. Vale también para lo ya firmado. Toda lista guarda a su personal al empezar.
 - «¿Dónde?» viene con el área. «¿Quién da la charla?» ofrece al personal del área al tocar el campo, y si la
   búsqueda falla lo dice.
 - **Áreas que van juntas en charlas** (`charlas/domain/areas-juntas.ts` del backend): Lubricación con Maq.

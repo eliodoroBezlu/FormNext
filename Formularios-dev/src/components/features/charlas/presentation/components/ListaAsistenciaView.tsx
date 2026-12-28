@@ -20,6 +20,7 @@ import { useListaDeAsistencia } from "../../application/hooks/useListaDeAsistenc
 import { usePuedeAnularListas } from "../../application/hooks/usePuedeGestionarCharlas";
 import {
   diaYMes,
+  cumplimiento,
   filasDeLaLista,
   horaEnBolivia,
   NOMBRE_TIPO,
@@ -60,8 +61,7 @@ export function ListaAsistenciaView({ id }: { id: string }) {
   const { difusion, asistencias, personal } = lista.lista;
   const estaAbierta = difusion.estado === "abierta";
   const filas = filasDeLaLista(personal, asistencias);
-  const firmaron = personal.filter((p) => asistencias.some((a) => a.persona === p.persona)).length;
-  const deAfuera = asistencias.length - firmaron;
+  const { firmaron, total, otrasEmpresas } = cumplimiento(lista.lista);
   // Vacía, la descarta quien la abrió por error; con firmas, un supervisor.
   const puedeAnular = difusion.estado !== "anulada" && (tieneAutoridad || (estaAbierta && asistencias.length === 0));
 
@@ -129,11 +129,8 @@ export function ListaAsistenciaView({ id }: { id: string }) {
         />
         <Dato nombre="Lugar" valor={difusion.lugar} />
         <Dato nombre="Organizador" valor={difusion.organizador} />
-        {personal.length > 0 ? (
-          <Dato nombre="Firmaron" valor={`${firmaron} de ${personal.length}${deAfuera > 0 ? ` y ${deAfuera} de afuera` : ""}`} />
-        ) : (
-          <Dato nombre="Firmaron" valor={String(asistencias.length)} />
-        )}
+        <Dato nombre="Firmaron" valor={total > 0 ? `${firmaron} de ${total}` : String(firmaron)} />
+        {otrasEmpresas > 0 && <Dato nombre="De otras empresas" valor={String(otrasEmpresas)} />}
         {lista.urlDelMaterial && (
           <MuiButton
             href={lista.urlDelMaterial}

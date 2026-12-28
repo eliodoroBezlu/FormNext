@@ -60,7 +60,8 @@ export interface CharlaDelPgr {
   grupo: string;
   total: number;
   alcanzados: number;
-  sinContar: number;
+  /** Firmaron, pero son de otra empresa y no suman. */
+  otrasEmpresas: number;
   difusiones: { id: string; dia: string }[];
   /** Desde cuándo conviene dar la 2ª, si ya se dio la 1ª. */
   segundaDesde: string | null;
@@ -159,6 +160,30 @@ export function filasDeLaLista(personal: readonly Persona[], asistencias: readon
     ...personal.map((persona) => ({ persona, firma: firmas.get(persona.persona) })),
     ...asistencias.filter((a) => !esperados.has(a.persona)).map((a) => ({ persona: a, firma: a })),
   ];
+}
+
+export interface Cumplimiento {
+  firmaron: number;
+  /** El personal del área (o el grupo de la charla); 0 si la lista no lo guardó. */
+  total: number;
+  otrasEmpresas: number;
+}
+
+/**
+ * Cuántos firmaron sobre el personal del área. El total es fijo, pero lo cubre
+ * cualquiera de MSC aunque sea de otra área: 7 del área y 2 de otra son 9 de 10.
+ * Los de otras empresas van aparte.
+ */
+export function cumplimiento({ difusion, personal, asistencias }: Pick<Lista, "difusion" | "personal" | "asistencias">): Cumplimiento {
+  const esperados = new Set(
+    personal.length > 0 ? personal.map((p) => p.persona) : difusion.grupo.map((m) => `t:${m.trabajadorId}`),
+  );
+  const suman = asistencias.filter((a) => esperados.has(a.persona) || a.empresa.trim().toUpperCase() === "MSC").length;
+  return {
+    firmaron: esperados.size > 0 ? Math.min(suman, esperados.size) : suman,
+    total: esperados.size,
+    otrasEmpresas: asistencias.length - suman,
+  };
 }
 
 /** El área de charlas de un nombre del maestro (o de charlas); vacío si no está. */

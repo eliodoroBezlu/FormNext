@@ -14,7 +14,7 @@ import {
   Typography,
 } from "@mui/material";
 import { Button } from "@/components/ui/buttons/Button";
-import { TIPOS_REUNION, type CierreDeLista, type Lista, type TipoReunion } from "../../domain/models/charla";
+import { cumplimiento, TIPOS_REUNION, type CierreDeLista, type Lista, type TipoReunion } from "../../domain/models/charla";
 import { PadFirma, type PadFirmaRef } from "./PadFirma";
 
 /** El facilitador revisa el resumen, firma como organizador y cierra. */
@@ -39,8 +39,7 @@ export function CerrarListaDialog({
     ? asistencias.find((a) => a.persona === difusion.organizadorPersona)?.firma
     : undefined;
 
-  const firmaron = new Set(asistencias.map((a) => a.persona));
-  const faltan = personal.filter((p) => !firmaron.has(p.persona)).length;
+  const { firmaron, total, otrasEmpresas } = cumplimiento({ difusion, personal, asistencias });
 
   const cerrar = async () => {
     const firma = suFirma ? undefined : (pad.current?.leer() ?? undefined);
@@ -54,9 +53,8 @@ export function CerrarListaDialog({
       <DialogTitle>Cerrar la lista</DialogTitle>
       <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
         <Typography>
-          {asistencias.length === 1 ? "Firmó 1 persona" : `Firmaron ${asistencias.length} personas`}
-          {faltan > 0 && (faltan === 1 ? " y falta 1 de la lista" : ` y faltan ${faltan} de la lista`)}. Después de cerrar ya no
-          se puede firmar ni cambiar.
+          {total > 0 ? `Firmaron ${firmaron} de ${total}` : `Firmaron ${firmaron}`}
+          {otrasEmpresas > 0 && ` y ${otrasEmpresas} de otras empresas`}. Después de cerrar ya no se puede firmar ni cambiar.
         </Typography>
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} id="tipo-reunion">

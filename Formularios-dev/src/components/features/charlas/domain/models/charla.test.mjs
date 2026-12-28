@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   areaElegible,
+  cumplimiento,
   cuantasFaltan,
   dadasDe,
   diaCorto,
@@ -20,7 +21,7 @@ const charla = (extra) => ({
   grupo: "",
   total: 10,
   alcanzados: 0,
-  sinContar: 0,
+  otrasEmpresas: 0,
   difusiones: [],
   segundaDesde: null,
   ...extra,
@@ -97,6 +98,22 @@ test("quien firma no se mueve de lugar, y los de afuera van al final", () => {
       ["Aguilar Zoe", "f2"],
     ],
   );
+});
+
+test("el total es fijo y lo cubre cualquiera de MSC, no los de otras empresas", () => {
+  const del = (n, empresa, desde = 0) => Array.from({ length: n }, (_, i) => ({ persona: `t:${desde + i}`, empresa }));
+  const grupo = Array.from({ length: 10 }, (_, i) => ({ trabajadorId: String(i) }));
+  const contar = (asistencias, personal = []) => cumplimiento({ difusion: { grupo }, personal, asistencias });
+
+  const nueve = [...del(7, "MSC"), ...del(2, "MSC", 50), { persona: "c:1", empresa: "TESA" }];
+  assert.deepEqual(contar(nueve), { firmaron: 9, total: 10, otrasEmpresas: 1 });
+  assert.deepEqual(contar(nueve, del(10, "MSC")), { firmaron: 9, total: 10, otrasEmpresas: 1 });
+  assert.equal(contar([...del(10, "MSC"), ...del(3, "MSC", 50)]).firmaron, 10);
+  assert.deepEqual(cumplimiento({ difusion: { grupo: [] }, personal: [], asistencias: del(4, "MSC") }), {
+    firmaron: 4,
+    total: 0,
+    otrasEmpresas: 0,
+  });
 });
 
 test("una lista cerrada muestra solo a quienes firmaron", () => {

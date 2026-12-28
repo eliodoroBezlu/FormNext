@@ -182,7 +182,7 @@ function TablaPgr({ charlas }: { charlas: CharlaDelPgr[] }) {
       </Typography>
       <TableContainer component={Paper}>
         <Table>
-          <Encabezado columnas={["Charla", "Grupo", "Alcance", "1ª difusión", "2ª difusión", "Firmaron sin contar"]} />
+          <Encabezado columnas={["Charla", "Grupo", "Alcance", "1ª difusión", "2ª difusión", "De otras empresas"]} />
           <TableBody>
             {charlas.map((c) => (
               <TableRow key={c.charlaId}>
@@ -217,15 +217,15 @@ function TablaPgr({ charlas }: { charlas: CharlaDelPgr[] }) {
                     )}
                   </TableCell>
                 ))}
-                <TableCell>{c.sinContar}</TableCell>
+                <TableCell>{c.otrasEmpresas}</TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </TableContainer>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-        Una charla queda completa con sus dos difusiones. En el alcance cada persona cuenta una vez, aunque haya firmado
-        las dos.
+        Una charla queda completa con sus dos difusiones. En el alcance suma cualquiera de MSC, aunque sea de otra área, y
+        cada persona una sola vez aunque haya firmado las dos.
       </Typography>
     </Box>
   );
