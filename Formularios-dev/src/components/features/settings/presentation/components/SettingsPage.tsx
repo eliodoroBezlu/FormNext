@@ -12,6 +12,7 @@ import {
   History as HistoryIcon,
   EventBusy as EventBusyIcon,
   GridOn as GridOnIcon,
+  TextFields as TextFieldsIcon,
 } from "@mui/icons-material";
 
 
@@ -121,6 +122,14 @@ const SettingsPage: React.FC = () => {
       icon: HistoryIcon,
       color: "#5c6bc0",
       items: ["Por usuario", "Por módulo", "Por fecha", "Solo fallos"],
+    },
+    {
+      id: "textos",
+      title: "Textos",
+      description: "Cambia lo que dicen las burbujas del inicio y las tarjetas de Charlas, viendo cómo quedan",
+      icon: TextFieldsIcon,
+      color: "#52758A",
+      items: ["Burbujas del inicio", "Charlas", "Cambios anteriores"],
     },
     {
       id: "bienvenida",

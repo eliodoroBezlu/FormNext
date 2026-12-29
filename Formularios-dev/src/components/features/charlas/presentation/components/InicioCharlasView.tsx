@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Alert, Box, Card, CardActionArea, Paper, Skeleton, Typography } from "@mui/material";
+import { Alert, Box, Paper, Skeleton, Typography } from "@mui/material";
 import { Button } from "@/components/ui/buttons/Button";
 import { useInicio } from "../../application/hooks/useVistasDeCharlas";
 import { usePuedeGestionarCharlas } from "../../application/hooks/usePuedeGestionarCharlas";
@@ -18,16 +18,11 @@ import {
   type TipoCharla,
   type VistaInicio,
 } from "../../domain/models/charla";
+import { useTextos } from "@/components/features/textos/application/hooks/useTextos";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { TarjetaDeTipo } from "./TarjetaDeTipo";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
 import { EmpezarDialog, type CharlaPorEmpezar } from "./EmpezarDialog";
-
-const TEXTO_TIPO: Record<TipoCharla, string> = {
-  pgr: "Las charlas del programa. Cada una se da dos veces para llegar a la mayoría.",
-  hsdms: "Hojas de seguridad: las programadas del mes o la que usted elija.",
-  ambiente: "Un tema ambiental: el programado del mes o el que usted decida.",
-  libre: "Cualquier otro tema que hayan conversado. Escribe el tema y firman.",
-};
 
 export function InicioCharlasView() {
   const gestiona = usePuedeGestionarCharlas();
@@ -219,6 +214,7 @@ function Fila({ primera, children }: { primera: boolean; children: React.ReactNo
 }
 
 function TarjetaTipo({ tipo, datos, mes }: { tipo: TipoCharla; datos: VistaInicio; mes: number }) {
+  const t = useTextos();
   const { avance } = datos;
   const nombreMes = nombreDelMes(mes).toLowerCase();
   const [cifra, detalle] =
@@ -227,29 +223,14 @@ function TarjetaTipo({ tipo, datos, mes }: { tipo: TipoCharla; datos: VistaInici
       : avance[tipo].length === 0
         ? ["–", "sin metas este mes"]
         : [dadasDe(avance[tipo]), tipo === "pgr" ? `completas en ${nombreMes}` : `charlas dadas en ${nombreMes}`];
-  const principal = tipo === "pgr";
   return (
-    <Card sx={principal ? { bgcolor: "primary.main", color: "primary.contrastText" } : undefined}>
-      <CardActionArea
-        component={Link}
-        href={`/dashboard/charlas/${tipo}`}
-        sx={{ p: 2.5, height: "100%", minHeight: 200, display: "flex", flexDirection: "column", alignItems: "stretch" }}
-      >
-        <Typography variant="h5" component="h3" fontWeight={800}>
-          {NOMBRE_TIPO[tipo]}
-        </Typography>
-        <Typography variant="body2" sx={{ mt: 0.5, color: principal ? "inherit" : "text.secondary" }}>
-          {TEXTO_TIPO[tipo]}
-        </Typography>
-        <Box sx={{ mt: "auto", pt: 2 }}>
-          <Typography variant="h3" component="p" fontWeight={800}>
-            {cifra}
-          </Typography>
-          <Typography variant="body2" sx={{ color: principal ? "inherit" : "text.secondary" }}>
-            {detalle}
-          </Typography>
-        </Box>
-      </CardActionArea>
-    </Card>
+    <TarjetaDeTipo
+      titulo={t(`charlas.${tipo}.titulo`)}
+      texto={t(`charlas.${tipo}.detalle`)}
+      cifra={cifra}
+      detalle={detalle}
+      principal={tipo === "pgr"}
+      href={`/dashboard/charlas/${tipo}`}
+    />
   );
 }
