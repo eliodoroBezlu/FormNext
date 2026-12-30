@@ -116,10 +116,10 @@ function Contenido({ area, mes }: { area: string; mes: Mes }) {
       <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: { xs: "1fr", lg: "1fr 420px" }, alignItems: "start" }}>
         <Paper sx={{ p: { xs: 2, sm: 3 } }}>
           <Typography variant="h5" component="h3">
-            PGR: se elige cuáles
+            <TextoEditable clave="pagina.charlas-meta-pgr.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Cada charla marcada se da dos veces en el mes, con una semana entre una y otra.
+            <TextoEditable clave="pagina.charlas-meta-pgr.detalle" />
           </Typography>
           {m.charlas.length === 0 ? (
             <Alert severity="info">Todavía no hay charlas del PGR cargadas.</Alert>
@@ -212,10 +212,10 @@ function Contenido({ area, mes }: { area: string; mes: Mes }) {
           </MetaPorCantidad>
           <Paper sx={{ p: 2.5 }}>
             <Typography variant="h6" component="h3">
-              Libre: no se configura
+              <TextoEditable clave="pagina.charlas-meta-libre.titulo" />
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Sin meta. El área registra las que haga.
+              <TextoEditable clave="pagina.charlas-meta-libre.detalle" />
             </Typography>
           </Paper>
           <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>

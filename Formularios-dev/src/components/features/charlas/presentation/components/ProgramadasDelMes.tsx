@@ -1,13 +1,16 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Box, Paper, Typography } from "@mui/material";
 import { Button } from "@/components/ui/buttons/Button";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
-import { claveDeProgramada, cuandoSeDio, NOMBRE_TIPO, type ProgramadaDelMes } from "../../domain/models/charla";
+import { claveDeProgramada, cuandoSeDio, NOMBRE_TIPO, nombreDelMes, type ProgramadaDelMes } from "../../domain/models/charla";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface Props {
-  titulo: string;
-  nota?: string;
+  /** 1 a 12. */
+  mes: number;
+  nota?: ReactNode;
   programadas: readonly ProgramadaDelMes[];
   /** Si están las de los dos tipos, se dice de cuál es cada una. */
   conTipo?: boolean;
@@ -18,11 +21,11 @@ interface Props {
 }
 
 /** Las HSDMS o los temas ambientales fijados para el mes. Se pueden repetir. */
-export function ProgramadasDelMes({ titulo, nota, programadas, conTipo, impedimento, onDar }: Props) {
+export function ProgramadasDelMes({ mes, nota, programadas, conTipo, impedimento, onDar }: Props) {
   return (
     <Box>
       <Typography variant="h5" component="h2">
-        {titulo}
+        <TextoEditable clave="pagina.charlas-programadas.titulo" /> {nombreDelMes(mes).toLowerCase()}
       </Typography>
       {nota && (
         <Typography variant="body2" color="text.secondary">

@@ -99,14 +99,16 @@ function Contenido({ area }: { area: string }) {
       {datos.pgr.length > 0 && (
         <Box>
           <Typography variant="h5" component="h2">
-            Charlas del PGR que conviene dar
+            <TextoEditable clave="pagina.charlas-recomendadas.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            La 2ª va una semana después de la 1ª: así alcanza a los que estaban de descanso.
+            <TextoEditable clave="pagina.charlas-recomendadas.detalle" />
           </Typography>
           <Paper sx={{ px: { xs: 2, sm: 3 } }}>
             {sugeridas.length === 0 ? (
-              <Typography sx={{ py: 3 }}>Todas las charlas del PGR de este mes ya se dieron.</Typography>
+              <Typography sx={{ py: 3 }}>
+                <TextoEditable clave="pagina.charlas-recomendadas-listo.titulo" />
+              </Typography>
             ) : (
               sugeridas.map((r, i) => (
                 <Fila key={r.charlaId} primera={i === 0}>
@@ -136,8 +138,8 @@ function Contenido({ area }: { area: string }) {
 
       {programadas.length > 0 && (
         <ProgramadasDelMes
-          titulo={`Programadas para ${nombreDelMes(mes.mes).toLowerCase()}`}
-          nota="HSDMS y medio ambiente que todavía no se dieron."
+          mes={mes.mes}
+          nota={<TextoEditable clave="pagina.charlas-programadas.detalle" />}
           conTipo
           programadas={programadas}
           onDar={({ tipo, charlaId, tema }) => setPorEmpezar({ tipo, charlaId, tema, ...mes })}
@@ -147,10 +149,10 @@ function Contenido({ area }: { area: string }) {
       {datos.pendientes.length > 0 && (
         <Box>
           <Typography variant="h5" component="h2">
-            Faltaron en meses anteriores
+            <TextoEditable clave="pagina.charlas-atrasadas.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            Si se dan ahora, cuentan para su mes y quedan marcadas con atraso.
+            <TextoEditable clave="pagina.charlas-atrasadas.detalle" />
           </Typography>
           <Paper sx={{ px: { xs: 2, sm: 3 } }}>
             {datos.pendientes.map((p, i) => (

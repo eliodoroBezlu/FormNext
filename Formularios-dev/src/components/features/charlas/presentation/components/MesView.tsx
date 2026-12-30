@@ -37,6 +37,7 @@ import { TituloDelMes } from "./TituloDelMes";
 import { CambiarVista } from "./CambiarVista";
 import { TablaProgramadas } from "./TablaProgramadas";
 import { BotonDescargar } from "@/components/ui/buttons/BotonDescargar";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /** Todas las charlas de un mes, por tipo. */
 export function MesView() {
@@ -164,7 +165,7 @@ function TablaPgr({ charlas }: { charlas: CharlaDelPgr[] }) {
   return (
     <Box>
       <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
-        Charlas del PGR: a cuántos llegó cada una
+        <TextoEditable clave="pagina.charlas-mes-pgr.titulo" />
       </Typography>
       <TableContainer component={Paper}>
         <Table>
@@ -210,8 +211,7 @@ function TablaPgr({ charlas }: { charlas: CharlaDelPgr[] }) {
         </Table>
       </TableContainer>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-        Una charla queda completa con sus dos difusiones. En el alcance suma cualquiera de MSC, aunque sea de otra área, y
-        cada persona una sola vez aunque haya firmado las dos.
+        <TextoEditable clave="pagina.charlas-mes-pgr.detalle" />
       </Typography>
     </Box>
   );
@@ -221,7 +221,7 @@ function TablaOtras({ otras }: { otras: VistaMes["otras"] }) {
   return (
     <Box>
       <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
-        Las demás charlas del mes
+        <TextoEditable clave="pagina.charlas-mes-otras.titulo" />
       </Typography>
       {otras.length === 0 ? (
         <Typography color="text.secondary">Todavía no hay charlas de HSDMS, medio ambiente ni libres.</Typography>

@@ -185,6 +185,32 @@ export const ORIGINALES = {
   "pagina.charlas-ambiente.titulo": "Medio ambiente",
   "pagina.charlas-libre.titulo": "Charla libre",
   "pagina.charlas-libre.detalle": "Sin meta ni recomendaciones: deja constancia del tema y de quiénes estuvieron.",
+
+  // Secciones de Charlas
+  "pagina.charlas-programadas.titulo": "Programadas para",
+  "pagina.charlas-programadas.detalle": "HSDMS y medio ambiente que todavía no se dieron.",
+  "pagina.charlas-recomendadas-listo.titulo": "Todas las charlas del PGR de este mes ya se dieron.",
+  "pagina.charlas-recomendadas.titulo": "Charlas del PGR que conviene dar",
+  "pagina.charlas-recomendadas.detalle": "La 2ª va una semana después de la 1ª: así alcanza a los que estaban de descanso.",
+  "pagina.charlas-atrasadas.titulo": "Faltaron en meses anteriores",
+  "pagina.charlas-atrasadas.detalle": "Si se dan ahora, cuentan para su mes y quedan marcadas con atraso.",
+  "pagina.charlas-hojas.titulo": "Hojas para elegir",
+  "pagina.charlas-hojas-otra.titulo": "O elija otra sustancia",
+  "pagina.charlas-hojas-cual.titulo": "¿De qué sustancia va a hablar?",
+  "pagina.charlas-hablados.titulo": "Ya hablados este mes",
+  "pagina.charlas-meta-pgr.titulo": "PGR: se elige cuáles",
+  "pagina.charlas-meta-pgr.detalle": "Cada charla marcada se da dos veces en el mes, con una semana entre una y otra.",
+  "pagina.charlas-meta-libre.titulo": "Libre: no se configura",
+  "pagina.charlas-meta-libre.detalle": "Sin meta. El área registra las que haga.",
+  "pagina.charlas-mes-pgr.titulo": "Charlas del PGR: a cuántos llegó cada una",
+  "pagina.charlas-mes-pgr.detalle": "Una charla queda completa con sus dos difusiones. En el alcance suma cualquiera de MSC, aunque sea de otra área, y cada persona una sola vez aunque haya firmado las dos.",
+  "pagina.charlas-mes-otras.titulo": "Las demás charlas del mes",
+  "pagina.charlas-mes-programadas.titulo": "Programadas de HSDMS y medio ambiente",
+  "pagina.charlas-elegir-area.titulo": "¿De qué área es?",
+  "pagina.charlas-elegir-area.detalle": "Se elige una sola vez. Después se puede cambiar arriba.",
+  "pagina.charlas-libre-tema.titulo": "¿De qué conversaron?",
+  "pagina.charlas-ambiente-otro.titulo": "¿O de otro tema ambiental?",
+  "pagina.charlas-ambiente-tema.titulo": "¿De qué tema ambiental hablaron?",
 } as const;
 
 export type ClaveDeTexto = keyof typeof ORIGINALES;

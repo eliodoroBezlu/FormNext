@@ -1,7 +1,7 @@
 # Textos editables (30/12/2026)
 
-Administración cambia textos de la pantalla sin publicar una versión nueva. Son 170: **burbujas del inicio**, **tarjetas
-de Charlas**, **menú**, **tarjetas de Configuración** y **título y explicación de cada pantalla**.
+Administración cambia textos de la pantalla sin publicar una versión nueva. Son 194: **burbujas del inicio**, **tarjetas
+de Charlas**, **menú**, **tarjetas de Configuración** y **título y explicación de cada pantalla**. En Charlas también los títulos de sección.
 
 Dos formas de hacerlo:
 
