@@ -6,12 +6,13 @@ import { Alert, Box, Paper, Skeleton, TextField, Typography } from "@mui/materia
 import { Button } from "@/components/ui/buttons/Button";
 import { useMes } from "../../application/hooks/useVistasDeCharlas";
 import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion";
-import { diaYMes, nombreDelMes, yaEstaEnElPgr } from "../../domain/models/charla";
+import { diaYMes, yaEstaEnElPgr } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
 import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { Contador } from "./Contador";
 import { EmpezarDialog } from "./EmpezarDialog";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 type TipoLibre = "ambiente" | "libre";
 
@@ -22,9 +23,11 @@ type TipoLibre = "ambiente" | "libre";
 export function TemaLibreView({ tipo }: { tipo: TipoLibre }) {
   return (
     <MarcoCharlas
-      titulo={tipo === "ambiente" ? <TituloDelMes texto="Medio ambiente" /> : "Charla libre"}
+      titulo={tipo === "ambiente" ? <TituloDelMes texto={<TextoEditable clave="pagina.charlas-ambiente.titulo" />} /> : <TextoEditable clave="pagina.charlas-libre.titulo" />}
       subtitulo={
-        tipo === "libre" ? "Sin meta ni recomendaciones: deja constancia del tema y de quiénes estuvieron." : undefined
+        tipo === "libre" ? (
+          <TextoEditable clave="pagina.charlas-libre.detalle" />
+        ) : undefined
       }
       volverA="/dashboard/charlas"
     >
@@ -65,7 +68,7 @@ function Contenido({ area, tipo }: { area: string; tipo: TipoLibre }) {
       )}
       {programadas.length > 0 && (
         <ProgramadasDelMes
-          titulo={`Programadas para ${nombreDelMes(mes.mes).toLowerCase()}`}
+          mes={mes.mes}
           programadas={programadas}
           onDar={esFuturo ? undefined : (p) => setPorEmpezar(p.tema)}
         />
@@ -77,10 +80,10 @@ function Contenido({ area, tipo }: { area: string; tipo: TipoLibre }) {
           <Paper sx={{ p: { xs: 2, sm: 3 }, display: "flex", flexDirection: "column", gap: 2.5 }}>
             <Typography variant="h5" component="h2" id="tema-libre">
               {tipo === "libre"
-                ? "¿De qué conversaron?"
+                ? <TextoEditable clave="pagina.charlas-libre-tema.titulo" />
                 : programadas.length > 0
-                  ? "¿O de otro tema ambiental?"
-                  : "¿De qué tema ambiental hablaron?"}
+                  ? <TextoEditable clave="pagina.charlas-ambiente-otro.titulo" />
+                  : <TextoEditable clave="pagina.charlas-ambiente-tema.titulo" />}
             </Typography>
             <TextField
               value={tema}
@@ -128,7 +131,7 @@ function Contenido({ area, tipo }: { area: string; tipo: TipoLibre }) {
 
           <Paper sx={{ p: 2.5 }}>
             <Typography variant="h6" component="h2">
-              Ya hablados este mes
+              <TextoEditable clave="pagina.charlas-hablados.titulo" />
             </Typography>
             {anteriores.length === 0 ? (
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

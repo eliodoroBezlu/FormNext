@@ -26,6 +26,7 @@ import {
   Visibility,
   ArrowBack
 } from '@mui/icons-material';
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 // ========== TIPOS ==========
 type ResponseType = 'si_no_na' | 'text' | 'number' | 'boolean' | 'select' | 'multiselect' | 'date' | 'textarea';
@@ -431,10 +432,10 @@ const TemplateManagementApp: React.FC = () => {
     <Box sx={{ p: 3 }}>
       <Box mb={4}>
         <Typography variant="h3" gutterBottom>
-          Gestión de Templates
+          <TextoEditable clave="pagina.plantillas-herramientas.titulo" />
         </Typography>
         <Typography variant="subtitle1" color="text.secondary">
-          Crea, edita y gestiona tus plantillas de formularios
+          <TextoEditable clave="pagina.plantillas-herramientas.detalle" />
         </Typography>
       </Box>
 

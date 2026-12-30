@@ -3,13 +3,14 @@
 import { Box, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import { claveDeProgramada, cuandoSeDio, NOMBRE_TIPO, type ProgramadaDelMes } from "../../domain/models/charla";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /** Lo programado en un mes y si ya se dio. */
 export function TablaProgramadas({ programadas }: { programadas: ProgramadaDelMes[] }) {
   return (
     <Box>
       <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
-        Programadas de HSDMS y medio ambiente
+        <TextoEditable clave="pagina.charlas-mes-programadas.titulo" />
       </Typography>
       <TableContainer component={Paper}>
         <Table>

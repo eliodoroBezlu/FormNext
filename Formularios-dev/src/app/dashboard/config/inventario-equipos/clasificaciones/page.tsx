@@ -44,6 +44,7 @@ import {
 } from "@/lib/actions/clasificacion-actions"
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const initialFormData: ClasificacionForm = {
   nombre: "",
@@ -212,7 +213,7 @@ export default function GestionClasificaciones() {
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
         <Typography variant="h5" component="h1" fontWeight="bold">
-          Gestión de Clasificaciones de Herramientas
+          <TextoEditable clave="pagina.clasificaciones.titulo" />
         </Typography>
         <Button
           variant="contained"

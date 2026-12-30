@@ -25,6 +25,7 @@ import NewInspectionTemplates from "@/components/features/herra-equipos/presenta
 
 import PageHeader from "@/components/layout/page-header/PageHeader";
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 // Interfaz para formularios personalizados (Hardcoded por ahora)
 interface CustomForm {
@@ -297,8 +298,8 @@ function HomePage() {
   return (
     <Box p={3}>
       <PageHeader
-        title="Formularios de Inspección"
-        description="Selecciona un formulario para completar"
+        title={<TextoEditable clave="pagina.formularios.titulo" />}
+        description={<TextoEditable clave="pagina.formularios.detalle" />}
       />
 
       {error && (

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Alert, Box, Card, CardActionArea, Paper, Skeleton, Typography } from "@mui/material";
+import { Alert, Box, Paper, Skeleton, Typography } from "@mui/material";
 import { Button } from "@/components/ui/buttons/Button";
 import { useInicio } from "../../application/hooks/useVistasDeCharlas";
 import { usePuedeGestionarCharlas } from "../../application/hooks/usePuedeGestionarCharlas";
@@ -19,21 +19,16 @@ import {
   type VistaInicio,
 } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
+import { TarjetaDeTipo } from "./TarjetaDeTipo";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
 import { EmpezarDialog, type CharlaPorEmpezar } from "./EmpezarDialog";
-
-const TEXTO_TIPO: Record<TipoCharla, string> = {
-  pgr: "Las charlas del programa. Cada una se da dos veces para llegar a la mayoría.",
-  hsdms: "Hojas de seguridad: las programadas del mes o la que usted elija.",
-  ambiente: "Un tema ambiental: el programado del mes o el que usted decida.",
-  libre: "Cualquier otro tema que hayan conversado. Escribe el tema y firman.",
-};
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export function InicioCharlasView() {
   const gestiona = usePuedeGestionarCharlas();
   return (
     <MarcoCharlas
-      titulo="Charlas"
+      titulo={<TextoEditable clave="pagina.charlas.titulo" />}
       acciones={() => (
         <Box sx={{ display: "flex", gap: 1 }}>
           <Button component={Link} href="/dashboard/charlas/gestion" variant="outlined">
@@ -86,7 +81,7 @@ function Contenido({ area }: { area: string }) {
 
       <Box>
         <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
-          ¿Qué tipo de charla va a dar?
+          <TextoEditable clave="pagina.charlas-tipos.titulo" />
         </Typography>
         <Box
           sx={{
@@ -104,14 +99,16 @@ function Contenido({ area }: { area: string }) {
       {datos.pgr.length > 0 && (
         <Box>
           <Typography variant="h5" component="h2">
-            Charlas del PGR que conviene dar
+            <TextoEditable clave="pagina.charlas-recomendadas.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            La 2ª va una semana después de la 1ª: así alcanza a los que estaban de descanso.
+            <TextoEditable clave="pagina.charlas-recomendadas.detalle" />
           </Typography>
           <Paper sx={{ px: { xs: 2, sm: 3 } }}>
             {sugeridas.length === 0 ? (
-              <Typography sx={{ py: 3 }}>Todas las charlas del PGR de este mes ya se dieron.</Typography>
+              <Typography sx={{ py: 3 }}>
+                <TextoEditable clave="pagina.charlas-recomendadas-listo.titulo" />
+              </Typography>
             ) : (
               sugeridas.map((r, i) => (
                 <Fila key={r.charlaId} primera={i === 0}>
@@ -141,8 +138,8 @@ function Contenido({ area }: { area: string }) {
 
       {programadas.length > 0 && (
         <ProgramadasDelMes
-          titulo={`Programadas para ${nombreDelMes(mes.mes).toLowerCase()}`}
-          nota="HSDMS y medio ambiente que todavía no se dieron."
+          mes={mes.mes}
+          nota={<TextoEditable clave="pagina.charlas-programadas.detalle" />}
           conTipo
           programadas={programadas}
           onDar={({ tipo, charlaId, tema }) => setPorEmpezar({ tipo, charlaId, tema, ...mes })}
@@ -152,10 +149,10 @@ function Contenido({ area }: { area: string }) {
       {datos.pendientes.length > 0 && (
         <Box>
           <Typography variant="h5" component="h2">
-            Faltaron en meses anteriores
+            <TextoEditable clave="pagina.charlas-atrasadas.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-            Si se dan ahora, cuentan para su mes y quedan marcadas con atraso.
+            <TextoEditable clave="pagina.charlas-atrasadas.detalle" />
           </Typography>
           <Paper sx={{ px: { xs: 2, sm: 3 } }}>
             {datos.pendientes.map((p, i) => (
@@ -227,29 +224,14 @@ function TarjetaTipo({ tipo, datos, mes }: { tipo: TipoCharla; datos: VistaInici
       : avance[tipo].length === 0
         ? ["–", "sin metas este mes"]
         : [dadasDe(avance[tipo]), tipo === "pgr" ? `completas en ${nombreMes}` : `charlas dadas en ${nombreMes}`];
-  const principal = tipo === "pgr";
   return (
-    <Card sx={principal ? { bgcolor: "primary.main", color: "primary.contrastText" } : undefined}>
-      <CardActionArea
-        component={Link}
-        href={`/dashboard/charlas/${tipo}`}
-        sx={{ p: 2.5, height: "100%", minHeight: 200, display: "flex", flexDirection: "column", alignItems: "stretch" }}
-      >
-        <Typography variant="h5" component="h3" fontWeight={800}>
-          {NOMBRE_TIPO[tipo]}
-        </Typography>
-        <Typography variant="body2" sx={{ mt: 0.5, color: principal ? "inherit" : "text.secondary" }}>
-          {TEXTO_TIPO[tipo]}
-        </Typography>
-        <Box sx={{ mt: "auto", pt: 2 }}>
-          <Typography variant="h3" component="p" fontWeight={800}>
-            {cifra}
-          </Typography>
-          <Typography variant="body2" sx={{ color: principal ? "inherit" : "text.secondary" }}>
-            {detalle}
-          </Typography>
-        </Box>
-      </CardActionArea>
-    </Card>
+    <TarjetaDeTipo
+      titulo={<TextoEditable clave={`charlas.${tipo}.titulo`} />}
+      texto={<TextoEditable clave={`charlas.${tipo}.detalle`} />}
+      cifra={cifra}
+      detalle={detalle}
+      principal={tipo === "pgr"}
+      href={`/dashboard/charlas/${tipo}`}
+    />
   );
 }

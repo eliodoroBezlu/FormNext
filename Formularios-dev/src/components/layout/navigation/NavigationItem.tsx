@@ -17,7 +17,7 @@ const iconMap: Record<IconName, React.ElementType> = {
 };
 
 export interface NavigationItemProps {
-  title: string;
+  title: React.ReactNode;
   icon: IconName;
   selected: boolean;
   onClick: () => void;

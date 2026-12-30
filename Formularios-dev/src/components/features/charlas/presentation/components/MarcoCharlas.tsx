@@ -15,10 +15,11 @@ import {
 } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
 import { useAreaDeCharlas } from "../../application/hooks/useAreaDeCharlas";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface MarcoCharlasProps {
   titulo: React.ReactNode;
-  subtitulo?: string;
+  subtitulo?: React.ReactNode;
   volverA?: string;
   acciones?: (area: string) => React.ReactNode;
   children: (area: string) => React.ReactNode;
@@ -95,10 +96,10 @@ export function MarcoCharlas({
       ) : (
         <Paper sx={{ p: 4, textAlign: "center" }}>
           <Typography variant="h5" component="h2" gutterBottom>
-            ¿De qué área es?
+            <TextoEditable clave="pagina.charlas-elegir-area.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Se elige una sola vez. Después se puede cambiar arriba.
+            <TextoEditable clave="pagina.charlas-elegir-area.detalle" />
           </Typography>
           {selector}
         </Paper>

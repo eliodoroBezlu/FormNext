@@ -21,6 +21,7 @@ import { useLinternas } from "@/components/features/linternas/application/hooks/
 import { useUserRole } from "@/hooks/useUserRole";
 import { Role } from "@/lib/routePermissions";
 import type { RegistrarEntregaPayload } from "@/components/features/linternas/domain/models/Linterna";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function LinternasPage() {
   const {
@@ -97,10 +98,10 @@ export default function LinternasPage() {
       >
         <Box>
           <Typography variant="h5" fontWeight={700}>
-            Entrega de linternas
+            <TextoEditable clave="pagina.linternas.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Dotación, cambio y reposición por pérdida.
+            <TextoEditable clave="pagina.linternas.detalle" />
           </Typography>
         </Box>
 

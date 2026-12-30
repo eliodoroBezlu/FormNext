@@ -14,6 +14,7 @@ import { CumplimientoPorArea } from "./CumplimientoPorArea";
 import { DetalleDelArea } from "./DetalleDelArea";
 import { FiltrosGraficos } from "./FiltrosGraficos";
 import { TendenciaAnual } from "./TendenciaAnual";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /** Gráficos › Herramientas y equipos: cumplimiento, fallas y estado del mes elegido. */
 export function GraficosHerramientasView() {
@@ -33,7 +34,7 @@ export function GraficosHerramientasView() {
     <Box>
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2, flexWrap: "wrap", mb: 2 }}>
         <Typography variant="h4" component="h1">
-          Herramientas y equipos
+          <TextoEditable clave="pagina.graficos-herramientas.titulo" />
         </Typography>
         <Box sx={{ display: "flex", gap: 1.5, flexWrap: "wrap" }}>
           <BotonDescargar texto="Historial en Excel" variant="outlined" descargar={vm.descargarExcel} />

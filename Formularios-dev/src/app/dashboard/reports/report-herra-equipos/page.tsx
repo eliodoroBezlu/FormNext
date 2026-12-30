@@ -83,6 +83,7 @@ import {
 } from "@/components/features/reports/presentation/components/ReportSnackbar";
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 
 
@@ -693,7 +694,7 @@ function ListarInspeccionHerraEquiposComponent() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h5" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Gestión de Inspecciones - Herramientas y Equipos
+        <TextoEditable clave="pagina.reporte-herramientas.titulo" />
       </Typography>
 
       {/* ── Filtros ── */}

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Alert, Box, IconButton } from "@mui/material";
 import { ChevronLeft, ChevronRight } from "@mui/icons-material";
@@ -8,7 +9,7 @@ import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion
 import { mesYAnio, moverMes, type Mes } from "../../domain/models/charla";
 
 /** El mes que se ve, con flechas para ir al anterior y al siguiente. */
-export function TituloDelMes({ texto }: { texto?: string }) {
+export function TituloDelMes({ texto }: { texto?: ReactNode }) {
   const router = useRouter();
   const ruta = usePathname();
   const { mes, esElActual } = useMesDeLaDireccion();

@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useActivityFeed } from "../../application/hooks/useActivityFeed";
 import { InspectionEventCard } from "./InspectionEventCard";
 import { alpha } from "@mui/material/styles";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export function ActivityFeed() {
   const { userRole, authLoading, loading, error, inspections, isSupervisorLike } = useActivityFeed();
@@ -108,7 +109,7 @@ function SectionHeader({ userRole }: { userRole: string | null }) {
           whiteSpace: "nowrap",
         }}
       >
-        Actividad Reciente
+        <TextoEditable clave="pagina.inicio-actividad.titulo" />
       </Typography>
       {userRole && (
         <Typography

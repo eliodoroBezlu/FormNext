@@ -45,6 +45,7 @@ import {
 } from "@/components/features/planes-de-accion/domain/models/IProps";
 import { QuestionResponse, SectionResponse } from "@/types/formTypes";
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function PlanesDeAccionPage() {
   const [localError, setLocalError] = useState<string | null>(null);
@@ -450,7 +451,7 @@ export default function PlanesDeAccionPage() {
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Typography variant="h4" sx={{ mb: 3, fontWeight: 600 }}>
-        Gestión de Planes de Acción
+        <TextoEditable clave="pagina.planes-accion.titulo" />
       </Typography>
 
       <PlanSummary summary={summary} />

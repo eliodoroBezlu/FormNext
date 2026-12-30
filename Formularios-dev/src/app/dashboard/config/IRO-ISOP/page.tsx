@@ -19,6 +19,7 @@ import {
 import { estadoDeRevision } from "@/types/versionado"
 import { mensajeParaUsuario } from "@/lib/errores/mensajeParaUsuario";
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface CustomForm {
   id: string
@@ -502,10 +503,10 @@ export default function HomePage() {
     <Box p={3}>
       <Box mb={4}>
         <Typography variant="h3" gutterBottom>
-          Sistema de Formularios de Inspección
+          <TextoEditable clave="pagina.plantillas-iro-isop.titulo" />
         </Typography>
         <Typography variant="subtitle1" color="text.secondary">
-          Gestiona plantillas y formularios personalizados
+          <TextoEditable clave="pagina.plantillas-iro-isop.detalle" />
         </Typography>
       </Box>
 

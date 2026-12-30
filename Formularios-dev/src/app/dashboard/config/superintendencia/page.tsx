@@ -42,6 +42,7 @@ import {
 } from "@mui/icons-material"
 import { activarSuperintendencia, actualizarSuperintendencia, crearSuperintendencia, CreateSuperintendenciaDto, desactivarSuperintendencia, eliminarSuperintendencia, obtenerSuperintendenciaPorId, obtenerSuperintendencias, SuperintendenciaBackend } from "@/lib/actions/superintendecia-actions"
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface SuperintendenciaForm {
   nombre: string
@@ -303,7 +304,7 @@ export default function GestionSuperintendencias() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h4" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Gestión de Superintendencias
+        <TextoEditable clave="pagina.superintendencias.titulo" />
       </Typography>
 
       {/* PANEL DE FILTROS Y CONTROLES */}

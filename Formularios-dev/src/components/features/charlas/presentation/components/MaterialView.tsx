@@ -26,6 +26,7 @@ import { useMaterial } from "../../application/hooks/useMaterial";
 import { usePuedeGestionarCharlas } from "../../application/hooks/usePuedeGestionarCharlas";
 import { pesoLegible, type Charla, type TipoConCatalogo } from "../../domain/models/charla";
 import { AgregarCharlaDialog } from "./AgregarCharlaDialog";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /** Las charlas del PGR y las hojas HSDMS, con su PDF o el enlace a donde está. */
 export function MaterialView() {
@@ -40,7 +41,7 @@ export function MaterialView() {
           <ArrowBack />
         </IconButton>
         <Typography variant="h4" component="h1" sx={{ flex: 1 }}>
-          Material de las charlas
+          <TextoEditable clave="pagina.charlas-material.titulo" />
         </Typography>
         <ToggleButtonGroup
           exclusive

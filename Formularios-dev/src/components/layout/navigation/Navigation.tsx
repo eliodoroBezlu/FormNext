@@ -10,10 +10,12 @@ import {
   tieneRolExacto,
 } from "@/lib/routePermissions";
 import { useUserRole } from "@/hooks/useUserRole";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
+import type { ClaveDeTexto } from "@/components/features/textos/domain/models/textos";
 
 type NavigationItemBase = {
   kind?: "header" | "divider";
-  title?: string;
+  texto?: ClaveDeTexto;
   segment?: string;
   icon?: IconName;
   children?: NavigationItem[];
@@ -24,11 +26,11 @@ type NavigationItemBase = {
 };
 
 export type NavigationItem =
-  | { kind: "header"; title: string }
+  | { kind: "header"; texto: ClaveDeTexto }
   | { kind: "divider" }
   | (NavigationItemBase & {
       segment: string;
-      title: string;
+      texto: ClaveDeTexto;
       icon: IconName;
       children?: NavigationItem[];
       requiredRoles?: UserRole[];
@@ -39,27 +41,27 @@ export type NavigationItem =
 export const NAVIGATION: NavigationItem[] = [
   {
     kind: "header",
-    title: "Mantenimiento Planta",
+    texto: "menu.seccion-principal.titulo",
   },
   {
     segment: "",
-    title: "Dashboard",
+    texto: "menu.inicio.titulo",
     icon: "dashboard",
   },
   {
     segment: "config",
-    title: "Configuración",
+    texto: "menu.config.titulo",
     icon: "settings",
     requiredRoles: [Role.ADMIN],
   },
   {
     segment: "formularios-de-inspeccion",
-    title: "Formularios de Inspección de Seguridad",
+    texto: "menu.formularios-de-inspeccion.titulo",
     icon: "description",
   },
   {
     segment: "form-herra-equipos",
-    title: "Formulario de Inspección de herramientas y equipos",
+    texto: "menu.form-herra-equipos.titulo",
     icon: "description",
     requiredRoles: [
       Role.ADMIN,
@@ -73,7 +75,7 @@ export const NAVIGATION: NavigationItem[] = [
   },
   {
     segment: "mis-inspecciones",
-    title: "Mis Inspecciones",
+    texto: "menu.mis-inspecciones.titulo",
     icon: "description",
     requiredRoles: [
       Role.ADMIN,
@@ -87,30 +89,30 @@ export const NAVIGATION: NavigationItem[] = [
   },
   {
     segment: "plan-accion",
-    title: "Planes de accion",
+    texto: "menu.plan-accion.titulo",
     icon: "settings",
     requiredRoles: [Role.ADMIN, Role.SUPERVISOR, Role.SUPERINTENDENTE],
   },
   {
     segment: "matriz-riesgos",
-    title: "Matriz de Riesgos",
+    texto: "menu.matriz-riesgos.titulo",
     icon: "description",
     requiredRoles: [Role.ADMIN, Role.SUPERVISOR, Role.SUPERINTENDENTE],
   },
   {
     segment: "pgr",
-    title: "PGR",
+    texto: "menu.pgr.titulo",
     icon: "settings",
     requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
   },
   {
     segment: "charlas",
-    title: "Charlas",
+    texto: "menu.charlas.titulo",
     icon: "description",
   },
   {
     segment: "linternas",
-    title: "Linternas",
+    texto: "menu.linternas.titulo",
     icon: "layers",
     // Supervisor y superintendente entran por las aprobaciones de pérdida,
     // aunque no puedan registrar entregas: la ruta hija tiene su propia regla.
@@ -118,7 +120,7 @@ export const NAVIGATION: NavigationItem[] = [
   },
   {
     segment: "monitoreo-equipos",
-    title: "Monitoreo de equipos",
+    texto: "menu.monitoreo-equipos.titulo",
     icon: "barChart",
     // Solo Confiabilidad y quien se nombre: ni admin lo ve sin el rol.
     requiredRoles: [Role.MONITOREO_CONFIABILIDAD],
@@ -126,7 +128,7 @@ export const NAVIGATION: NavigationItem[] = [
   },
   {
     segment: "servicio-formularios",
-    title: "Servicio de formularios (pruebas)",
+    texto: "menu.servicio-formularios.titulo",
     icon: "description",
     // Mientras se prueba la integración: solo admin.
     requiredRoles: [Role.ADMIN],
@@ -136,34 +138,34 @@ export const NAVIGATION: NavigationItem[] = [
   },
   {
     kind: "header",
-    title: "Analytics",
+    texto: "menu.seccion-analisis.titulo",
   },
   {
     segment: "graphics",
-    title: "graficas",
+    texto: "menu.graphics.titulo",
     icon: "barChart",
     requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
     children: [
       {
         segment: "emergencyinspections",
-        title: "inspecciones de sistemas de emergencia",
+        texto: "menu.graphics-emergencyinspections.titulo",
         icon: "description",
         requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
       },
       {
         segment: "inspectionschedule",
-        title: "IRO's ISOP",
+        texto: "menu.graphics-inspectionschedule.titulo",
         icon: "description",
         requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
       },
       {
         segment: "herramientas",
-        title: "Herramientas y equipos",
+        texto: "menu.graphics-herramientas.titulo",
         icon: "description",
       },
       {
         segment: "pgr",
-        title: "PGR's",
+        texto: "menu.graphics-pgr.titulo",
         icon: "description",
         requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE],
       },
@@ -171,7 +173,7 @@ export const NAVIGATION: NavigationItem[] = [
   },
   {
     segment: "reports",
-    title: "Reports",
+    texto: "menu.reports.titulo",
     icon: "barChart",
     requiredRoles: [
       Role.ADMIN,
@@ -182,19 +184,19 @@ export const NAVIGATION: NavigationItem[] = [
     children: [
       {
         segment: "sistemas-de-emergencia",
-        title: "Sistemas de emergencia",
+        texto: "menu.reports-sistemas-de-emergencia.titulo",
         icon: "description",
         requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE, Role.SUPERVISOR],
       },
       {
         segment: "report-iro-isop",
-        title: "IRO's-ISOP",
+        texto: "menu.reports-report-iro-isop.titulo",
         icon: "description",
         requiredRoles: [Role.ADMIN, Role.SUPERINTENDENTE, Role.SUPERVISOR],
       },
       {
         segment: "report-herra-equipos",
-        title: "Herramientas Equipos",
+        texto: "menu.reports-report-herra-equipos.titulo",
         icon: "description",
         requiredRoles: [
           Role.ADMIN,
@@ -258,7 +260,9 @@ export function Navigation({ onNavigate }: { onNavigate: () => void }) {
   ) => {
     return items.filter(canViewItem).map((item, index) => {
       if (item.kind === "header") {
-        return <ListSubheader key={index}>{item.title}</ListSubheader>;
+        return <ListSubheader key={index}>
+            <TextoEditable clave={item.texto} />
+          </ListSubheader>;
       }
       if (item.kind === "divider") {
         return <Divider key={index} />;
@@ -275,7 +279,7 @@ export function Navigation({ onNavigate }: { onNavigate: () => void }) {
       return (
         <React.Fragment key={index}>
           <NavigationItem
-            title={item.title}
+            title={<TextoEditable clave={item.texto} />}
             icon={item.icon}
             selected={pathname === fullPath}
             onClick={() => {

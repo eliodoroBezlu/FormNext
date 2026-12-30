@@ -23,6 +23,7 @@ import Brightness4Icon from "@mui/icons-material/Brightness4";
 import Brightness7Icon from "@mui/icons-material/Brightness7";
 import CloseIcon from "@mui/icons-material/Close";
 import LockResetIcon from "@mui/icons-material/LockReset";
+import EditIcon from "@mui/icons-material/Edit";
 import { Navigation } from "@/components/layout/navigation/Navigation";
 import { lightTheme, darkTheme } from "../../styles/theme";
 import { ConfirmacionProvider } from "@/components/ui/feedback/Confirmacion";
@@ -32,6 +33,9 @@ import { LogoutButton } from "@/components/features/auth/presentation/components
 import { CambiarClaveDialog } from "@/components/features/auth/presentation/components/CambiarClaveDialog";
 import { useUserRole } from "@/hooks/useUserRole";
 import { DynamicBreadcrumbs } from "@/components/layout/navigation/DynamicBreadcrumbs";
+import { EdicionDeTextos } from "@/components/features/textos/presentation/components/EdicionDeTextos";
+import { activarEdicion, useModoEdicion } from "@/components/features/textos/application/hooks/useModoEdicion";
+import { Role } from "@/lib/routePermissions";
 import { NotificationBell } from "@/components/features/dashboard/presentation/components/NotificationBell";
 
 const drawerWidth = 300;
@@ -46,7 +50,9 @@ export default function DashboardLayout({
   const [darkMode, setDarkMode] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [cambiandoClave, setCambiandoClave] = useState(false);
-  const { user } = useUserRole();
+  const { user, hasRole } = useUserRole();
+  const editaTextos = hasRole(Role.ADMIN);
+  const { activo: editandoTextos } = useModoEdicion();
 
   /**
    * Este efecto **sí** debe quedarse, aunque el linter avise.
@@ -226,6 +232,19 @@ export default function DashboardLayout({
                     <ListItemText>Cambiar contraseña</ListItemText>
                   </MenuItem>
                 )}
+                {editaTextos && (
+                  <MenuItem
+                    onClick={() => {
+                      handleUserMenuClose();
+                      activarEdicion(!editandoTextos);
+                    }}
+                  >
+                    <ListItemIcon>
+                      <EditIcon fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText>{editandoTextos ? "Terminar de editar textos" : "Editar textos"}</ListItemText>
+                  </MenuItem>
+                )}
                 <LogoutButton onClose={handleUserMenuClose} />
               </Menu>
               {/* Fuera del Menu: al cerrarse, el Menu desmonta su contenido. */}
@@ -301,6 +320,7 @@ export default function DashboardLayout({
             <ConfirmacionProvider>{children}</ConfirmacionProvider>
           </Box>
         </Box>
+        <EdicionDeTextos puedeEditar={editaTextos} />
       </Box>
     </ThemeProvider>
   );

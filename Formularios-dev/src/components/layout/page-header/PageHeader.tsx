@@ -2,8 +2,8 @@ import React from 'react';
 import { Box, Typography } from '@mui/material';
 
 interface PageHeaderProps {
-  title: string;
-  description: string;
+  title: React.ReactNode;
+  description: React.ReactNode;
 }
 
 const PageHeader: React.FC<PageHeaderProps> = ({ title, description }) => (

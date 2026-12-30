@@ -39,6 +39,7 @@ import {
 import { Trabajador } from "@/types/trabajador";
 import { obtenerTrabajadores } from "@/lib/actions/trabajador-actions";
 import { SincronizarTrabajadoresIam } from "@/components/features/settings/presentation/components/SincronizarTrabajadoresIam";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const IAM_PORTAL_URL =
   process.env.NEXT_PUBLIC_IAM_PORTAL_URL ?? "http://localhost:3005";
@@ -178,7 +179,7 @@ export default function GestionTrabajadores() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h4" gutterBottom sx={{ mt: 3 }}>
-        Trabajadores
+        <TextoEditable clave="pagina.trabajadores.titulo" />
       </Typography>
 
       <Alert

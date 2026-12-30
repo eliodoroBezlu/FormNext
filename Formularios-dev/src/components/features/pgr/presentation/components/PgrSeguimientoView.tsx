@@ -15,6 +15,7 @@ import {
 } from "../../domain/models/IProps";
 import { ActividadSeguimientoRow } from "./ActividadSeguimientoRow";
 import { PgrHeaderInfo } from "./PgrHeaderInfo";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface SnackbarState {
   open: boolean;
@@ -66,10 +67,10 @@ export function PgrSeguimientoView({
     <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Box sx={{ p: 4, maxWidth: "1200px", margin: "0 auto" }}>
         <Typography variant="h4" gutterBottom>
-          Seguimiento y Ejecución
+          <TextoEditable clave="pagina.pgr-seguimiento.titulo" />
         </Typography>
         <Typography variant="subtitle1" color="text.secondary" gutterBottom sx={{ mb: 4 }}>
-          Tablero de Control de Actividades
+          <TextoEditable clave="pagina.pgr-seguimiento.detalle" />
         </Typography>
 
         <PgrHeaderInfo

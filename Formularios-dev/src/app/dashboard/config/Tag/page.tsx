@@ -45,6 +45,7 @@ import {
 } from "@mui/icons-material"
 import { activarTag, actualizarTag, crearTag, desactivarTag, eliminarTag, obtenerTagPorId, obtenerTags, TagBackend, TagForm } from "@/lib/actions/tag-actions"
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 // Simulación de las acciones del servidor (reemplazar con las reales)
 // const obtenerTags = async () => {
@@ -326,7 +327,7 @@ export default function GestionTags() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h4" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Gestión de Tags
+        <TextoEditable clave="pagina.tags.titulo" />
       </Typography>
 
       {/* PANEL DE FILTROS Y CONTROLES */}

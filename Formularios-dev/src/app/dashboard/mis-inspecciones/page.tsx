@@ -6,6 +6,7 @@ import { superficieDeMarca } from "@/styles/marca";
 import { Assignment } from "@mui/icons-material";
 import { useUserRole } from "@/hooks/useUserRole";
 import { MisInspeccionesView } from "@/components/features/dashboard/presentation/components/MisInspeccionesView";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function MisInspeccionesPage() {
   const { user, isLoading } = useUserRole();
@@ -47,7 +48,7 @@ export default function MisInspeccionesPage() {
                 color: "text.primary",
               }}
             >
-              Carpeta virtual de inspecciones
+              <TextoEditable clave="pagina.carpeta-virtual.titulo" />
             </Typography>
             <Typography variant="body2" sx={{ color: "text.secondary", fontSize: "13px" }}>
               {user.fullName || user.username}

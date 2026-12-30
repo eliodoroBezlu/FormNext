@@ -52,6 +52,7 @@ import { ReportStateHandler } from "@/components/features/reports/presentation/c
 import { FiltroAreaSuperintendencia } from "@/components/features/reports/presentation/components/FiltroAreaSuperintendencia";
 import { SuperintendenciaCelda } from "@/components/features/reports/presentation/components/SuperintendenciaCelda";
 import { useMaestroOrganizativo } from "@/components/features/reports/application/hooks/useMaestroOrganizativo";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const MESES = [
   "ENERO",
@@ -516,7 +517,7 @@ function ListaInspeccionesComponent() {
   return (
     <Container maxWidth="lg">
       <Typography variant="h5" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Lista de Inspecciones
+        <TextoEditable clave="pagina.reporte-emergencia.titulo" />
       </Typography>
 
       {/* ── Panel de Filtros ── */}

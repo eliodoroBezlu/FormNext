@@ -4,6 +4,7 @@ import { Box, Button, Typography } from "@mui/material";
 import { ArrowBack } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 import { ImportarMatrizView } from "@/components/features/matriz-riesgos/presentation/components/ImportarMatrizView";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function ImportarMatrizPage() {
   const router = useRouter();
@@ -19,11 +20,10 @@ export default function ImportarMatrizPage() {
       </Button>
 
       <Typography variant="h5" fontWeight={600} gutterBottom>
-        Importar matriz de riesgos
+        <TextoEditable clave="pagina.matriz-riesgos-importar.titulo" />
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Formulario 1.02.P06.F01. El sistema recalcula la metodología y compara
-        sus resultados con los del archivo antes de guardar nada.
+        <TextoEditable clave="pagina.matriz-riesgos-importar.detalle" />
       </Typography>
 
       <ImportarMatrizView />

@@ -6,16 +6,17 @@ import { Button } from "@/components/ui/buttons/Button";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
 import { useCatalogo, useMes } from "../../application/hooks/useVistasDeCharlas";
 import { useMesDeLaDireccion } from "../../application/hooks/useMesDeLaDireccion";
-import { cuandoSeDio, nombreDelMes } from "../../domain/models/charla";
+import { cuandoSeDio } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
 import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { Contador } from "./Contador";
 import { EmpezarDialog } from "./EmpezarDialog";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export function ElegirHojaView() {
   return (
-    <MarcoCharlas titulo={<TituloDelMes texto="HSDMS" />} volverA="/dashboard/charlas">
+    <MarcoCharlas titulo={<TituloDelMes texto={<TextoEditable clave="pagina.charlas-hsdms.titulo" />} />} volverA="/dashboard/charlas">
       {(area) => <Contenido key={area} area={area} />}
     </MarcoCharlas>
   );
@@ -66,7 +67,7 @@ function Contenido({ area }: { area: string }) {
       />
       {programadas.length > 0 && (
         <ProgramadasDelMes
-          titulo={`Programadas para ${nombreDelMes(mes.mes).toLowerCase()}`}
+          mes={mes.mes}
           programadas={programadas}
           impedimento={(p) =>
             p.charlaId && cargadas.has(p.charlaId) ? undefined : "Su hoja ya no está cargada. Avise a gestión."
@@ -76,10 +77,10 @@ function Contenido({ area }: { area: string }) {
       )}
       <Typography variant="h5" component="h2">
         {esFuturo
-          ? "Hojas para elegir"
+          ? <TextoEditable clave="pagina.charlas-hojas.titulo" />
           : programadas.length > 0
-            ? "O elija otra sustancia"
-            : "¿De qué sustancia va a hablar?"}
+            ? <TextoEditable clave="pagina.charlas-hojas-otra.titulo" />
+            : <TextoEditable clave="pagina.charlas-hojas-cual.titulo" />}
       </Typography>
       {programadas.length > 0 && hojas.datos.length > 0 && demas.length === 0 ? (
         <Typography color="text.secondary">Todas las hojas cargadas están programadas.</Typography>
