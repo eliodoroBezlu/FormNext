@@ -26,6 +26,7 @@ import { mesYAnio, moverMes, type Mes } from "../../domain/models/charla";
 import { MarcoCharlas } from "./MarcoCharlas";
 import { MetaPorCantidad } from "./MetaPorCantidad";
 import { ProgramarHoja, ProgramarTemaAmbiental } from "./ProgramarTema";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const TODO_EL_AREA = "todo";
 
@@ -34,7 +35,7 @@ export function ConfiguracionView() {
   const gestiona = usePuedeGestionarCharlas();
   const { mes } = useMesDeLaDireccion();
   return (
-    <MarcoCharlas titulo="¿Qué charlas debe dar el área?" volverA="/dashboard/charlas">
+    <MarcoCharlas titulo={<TextoEditable clave="pagina.charlas-configuracion.titulo" />} volverA="/dashboard/charlas">
       {(area) =>
         gestiona ? (
           <Contenido area={area} mes={mes} />

@@ -12,10 +12,11 @@ import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { Contador } from "./Contador";
 import { EmpezarDialog } from "./EmpezarDialog";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export function ElegirHojaView() {
   return (
-    <MarcoCharlas titulo={<TituloDelMes texto="HSDMS" />} volverA="/dashboard/charlas">
+    <MarcoCharlas titulo={<TituloDelMes texto={<TextoEditable clave="pagina.charlas-hsdms.titulo" />} />} volverA="/dashboard/charlas">
       {(area) => <Contenido key={area} area={area} />}
     </MarcoCharlas>
   );

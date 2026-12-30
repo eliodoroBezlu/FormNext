@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { textosAdapter } from "../../infrastructure/adapters/textosAdapter";
 import { textoDe, type ClaveDeTexto, type TextosCambiados } from "../../domain/models/textos";
 
@@ -43,18 +43,25 @@ export const recordarTextos = (textos: TextosCambiados): void => {
   }
 };
 
+/** Con cuánta separación se vuelven a pedir al cambiar de pantalla. */
+const CADA_CUANTO = 60_000;
+let ultimaVez = 0;
+
+/** Trae los textos cambiados. La llama la plantilla del panel, no cada texto. */
+export const actualizarTextos = (): void => {
+  if (Date.now() - ultimaVez < CADA_CUANTO) return;
+  ultimaVez = Date.now();
+  void textosAdapter.obtener().then((r) => {
+    if (r.ok) recordarTextos(r.datos);
+    else ultimaVez = 0;
+  });
+};
+
 /**
  * El texto de una clave: el que puso administración o el original. Se pinta con
- * los de la última vez, para que no cambien a la vista, y se actualizan detrás.
+ * los de la última vez, para que no cambien a la vista (`actualizarTextos`).
  */
 export function useTextos(): (clave: ClaveDeTexto) => string {
   const cambiados = useSyncExternalStore(suscribir, leer, () => NINGUNO);
-
-  useEffect(() => {
-    void textosAdapter.obtener().then((r) => {
-      if (r.ok) recordarTextos(r.datos);
-    });
-  }, []);
-
   return useCallback((clave: ClaveDeTexto) => textoDe(cambiados, clave), [cambiados]);
 }

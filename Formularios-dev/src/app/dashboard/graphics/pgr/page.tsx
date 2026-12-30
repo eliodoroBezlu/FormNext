@@ -40,6 +40,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function PgrDashboard() {
   const theme = useTheme();
@@ -104,10 +105,10 @@ export default function PgrDashboard() {
   return (
     <Box sx={{ p: 4 }}>
       <Typography variant="h4" gutterBottom>
-        Dashboard Gerencial
+        <TextoEditable clave="pagina.graficos-pgr.titulo" />
       </Typography>
       <Typography variant="subtitle1" color="text.secondary" gutterBottom>
-        Reportes y Análisis de Gestión de Actividades
+        <TextoEditable clave="pagina.graficos-pgr.detalle" />
       </Typography>
 
       {/* Filters */}

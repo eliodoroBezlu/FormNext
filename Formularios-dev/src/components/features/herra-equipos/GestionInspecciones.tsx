@@ -22,6 +22,7 @@ import {
 } from './presentation/components/management/InspectionFilters';
 import { InspectionTable } from './presentation/components/management/InspectionTable';
 import { InspectionDetailModal } from './presentation/components/management/InspectionDetailModal';
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function GestionInspecciones() {
   const {
@@ -97,7 +98,7 @@ export default function GestionInspecciones() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h4" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Gestión de Inspecciones
+        <TextoEditable clave="pagina.gestion-inspecciones.titulo" />
       </Typography>
 
       <InspectionFilters

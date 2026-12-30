@@ -6,8 +6,8 @@ import { Box, Typography } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 
 interface Props {
-  titulo: string;
-  detalle: string;
+  titulo: ReactNode;
+  detalle: ReactNode;
   icono: ReactNode;
   color: string;
   /** Sin dirección es solo una muestra (Configuración › Textos). */

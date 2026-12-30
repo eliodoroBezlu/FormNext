@@ -60,6 +60,7 @@ function getSegmentLabel(segment: string): string {
     "seguimiento": "Seguimiento",
     "charlas": "Charlas",
     "textos": "Textos",
+    "access-denied": "Sin permiso",
     "matriz-inspecciones": "Matriz de inspecciones",
     "equipos-fuera-de-uso": "Equipos fuera de uso",
     "hsdms": "HSDMS",

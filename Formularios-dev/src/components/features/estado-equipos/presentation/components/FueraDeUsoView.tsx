@@ -23,6 +23,7 @@ import { claseDeEstado, COLOR_DE_ESTADO } from "@/lib/inventario/estadoEquipo";
 import { useFueraDeUso, usePuedeCambiarEstado } from "../../application/hooks/useEstadoEquipos";
 import type { EquipoFueraDeUso } from "../../domain/models/cambioEstado";
 import { CambiarEstadoDialog } from "./CambiarEstadoDialog";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /** En una pantalla angosta van debajo del código: así el botón siempre se ve. */
 const SOLO_ANCHA = { display: { xs: "none", md: "table-cell" } };
@@ -43,10 +44,10 @@ export function FueraDeUsoView() {
   return (
     <Box>
       <Typography variant="h4" component="h1">
-        Equipos fuera de uso
+        <TextoEditable clave="pagina.fuera-de-uso.titulo" />
       </Typography>
       <Typography color="text.secondary" sx={{ mb: 2 }}>
-        Los que están Inoperativos o en Mantenimiento. Un supervisor ve los de su área.
+        <TextoEditable clave="pagina.fuera-de-uso.detalle" />
       </Typography>
       <TextField
         size="small"

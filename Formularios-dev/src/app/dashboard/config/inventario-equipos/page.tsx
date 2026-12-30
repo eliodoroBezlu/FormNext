@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation"
 import PageHeader from "@/components/layout/page-header/PageHeader"
 import SettingsGrid from "@/components/features/settings/presentation/components/SettingsGrid"
 import { SettingCardData } from "@/components/features/settings/presentation/components/SettingCard"
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function InventarioEquiposConfigMenu() {
   const router = useRouter()
@@ -20,32 +21,28 @@ export default function InventarioEquiposConfigMenu() {
   const settingsData: SettingCardData[] = [
     {
       id: "equipos",
-      title: "Gestión de Equipos",
-      description: "Administra el listado de herramientas, cantidades, marcas y estado",
+      texto: "inventario-lista",
       icon: BuildIcon,
       color: "#2196f3",
       items: ["Listar", "Crear", "Editar", "Migrar Excel"],
     },
     {
       id: "ubicaciones",
-      title: "Ubicaciones",
-      description: "Gestiona los lugares físicos de almacenamiento y uso de los equipos",
+      texto: "inventario-ubicaciones",
       icon: PlaceIcon,
       color: "#4caf50",
       items: ["Listar", "Crear", "Editar", "Eliminar"],
     },
     {
       id: "clasificaciones",
-      title: "Clasificaciones",
-      description: "Configura las familias y agrupaciones de las herramientas",
+      texto: "inventario-clasificaciones",
       icon: CategoryIcon,
       color: "#ff9800",
       items: ["Listar", "Crear", "Editar", "Eliminar"],
     },
     {
       id: "config-formulario",
-      title: "Tipos de equipo",
-      description: "Las herramientas y equipos que se cargan en el inventario y las características que pide cada uno",
+      texto: "inventario-config-formulario",
       icon: ListAltIcon,
       color: "#9c27b0",
       items: ["Crear tipos", "Características", "Obsoletas"],
@@ -59,8 +56,8 @@ export default function InventarioEquiposConfigMenu() {
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <PageHeader
-        title="Configuración de Inventario de Equipos"
-        description="Personaliza y gestiona las herramientas, catalogos y especificaciones del sistema de inventario"
+        title={<TextoEditable clave="pagina.inventario-inicio.titulo" />}
+        description={<TextoEditable clave="pagina.inventario-inicio.detalle" />}
       />
 
       <SettingsGrid

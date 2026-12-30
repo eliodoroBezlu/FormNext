@@ -10,12 +10,13 @@ import { diaYMes, hoyEnBolivia, mesYAnio, type CharlaDelPgr } from "../../domain
 import { MarcoCharlas } from "./MarcoCharlas";
 import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { EmpezarDialog } from "./EmpezarDialog";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export function ElegirCharlaPgrView() {
   return (
     <MarcoCharlas
-      titulo={<TituloDelMes texto="Charlas del PGR" />}
-      subtitulo="Cada una se da dos veces, con una semana entre una y otra: así también llega a los que estaban de descanso."
+      titulo={<TituloDelMes texto={<TextoEditable clave="pagina.charlas-pgr.titulo" />} />}
+      subtitulo={<TextoEditable clave="pagina.charlas-pgr.detalle" />}
       volverA="/dashboard/charlas"
     >
       {(area) => <Contenido key={area} area={area} />}

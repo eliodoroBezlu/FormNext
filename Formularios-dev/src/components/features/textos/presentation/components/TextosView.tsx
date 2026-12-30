@@ -1,25 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { Alert, Box, Skeleton, Snackbar, Tab, Tabs, Typography } from "@mui/material";
+import { Alert, Box, Skeleton, Snackbar, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Edit } from "@mui/icons-material";
 import { Button } from "@/components/ui/buttons/Button";
 import { StickyBar } from "@/components/ui/buttons/StickyBar";
 import { TarjetaDeTipo } from "@/components/features/charlas/presentation/components/TarjetaDeTipo";
 import { BurbujaServicio } from "@/components/features/dashboard/presentation/components/BurbujaServicio";
 import { SERVICIOS } from "@/components/features/dashboard/presentation/components/servicios";
 import { useEditarTextos } from "../../application/hooks/useEditarTextos";
-import { elementosDe, LUGARES, type Elemento, type Lugar } from "../../domain/models/textos";
+import { activarEdicion, useModoEdicion } from "../../application/hooks/useModoEdicion";
+import { buscarElementos, LUGARES, type Elemento, type Lugar } from "../../domain/models/textos";
 import { ElementoEditable } from "./ElementoEditable";
 
 type Aviso = { tipo: "success" | "error"; texto: string } | null;
 
-const ANCHO_MUESTRA: Record<Lugar, number> = { inicio: 170, charlas: 260 };
+const ANCHO_MUESTRA: Partial<Record<Lugar, number>> = { inicio: 170, charlas: 260 };
 
 /** Configuración › Textos. */
 export function TextosView() {
   const t = useEditarTextos();
   const [lugar, setLugar] = useState<Lugar>("inicio");
+  const [buscado, setBuscado] = useState("");
   const [aviso, setAviso] = useState<Aviso>(null);
+  const { activo } = useModoEdicion();
 
   if (t.error)
     return (
@@ -39,7 +43,8 @@ export function TextosView() {
   };
 
   const muestra = (e: Elemento) => {
-    const textos = { titulo: t.vista(e.titulo), detalle: t.vista(e.detalle) };
+    if (lugar !== "inicio" && lugar !== "charlas") return undefined;
+    const textos = { titulo: t.vista(e.titulo), detalle: e.detalle && t.vista(e.detalle) };
     if (lugar === "charlas")
       return (
         <TarjetaDeTipo
@@ -54,18 +59,43 @@ export function TextosView() {
     return servicio && <BurbujaServicio {...textos} icono={servicio.icon} color={servicio.color} />;
   };
 
+  const elementos = buscarElementos(lugar, buscado, t.vista);
+
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
-      <Tabs value={lugar} onChange={(_, v: Lugar) => setLugar(v)} variant="scrollable">
+      {!activo && (
+        <Alert
+          severity="info"
+          action={
+            <Button type="button" size="small" startIcon={<Edit />} onClick={() => activarEdicion(true)}>
+              Editar con el lápiz
+            </Button>
+          }
+        >
+          También puede cambiarlos en su propia pantalla: aparece un lápiz junto a cada uno. Está en su menú de usuario,
+          «Editar textos».
+        </Alert>
+      )}
+      <Tabs value={lugar} onChange={(_, v: Lugar) => setLugar(v)} variant="scrollable" allowScrollButtonsMobile>
         {LUGARES.map((l) => (
           <Tab key={l.id} value={l.id} label={l.nombre} sx={{ textTransform: "none" }} />
         ))}
       </Tabs>
+      <TextField
+        label="Buscar un texto"
+        size="small"
+        value={buscado}
+        onChange={(e) => setBuscado(e.target.value)}
+        sx={{ maxWidth: 420 }}
+      />
+      {elementos.length === 0 && (
+        <Typography color="text.secondary">No hay ninguno con esas palabras aquí. Pruebe en otra pestaña.</Typography>
+      )}
 
       <Box
         sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(2, minmax(0, 1fr))" } }}
       >
-        {elementosDe(lugar).map((e) => (
+        {elementos.map((e) => (
           <ElementoEditable
             key={e.titulo}
             elemento={e}

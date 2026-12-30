@@ -29,6 +29,7 @@ import {
 import { styled } from '@mui/material/styles';
 
 import { useQrGenerator } from '@/components/features/qr-generator/application/hooks/useQrGenerator';
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 // Styled components
 const StyledCard = styled(Card)(({ theme }) => ({
@@ -101,10 +102,10 @@ export default function QRGeneratorClient({ className = '' }: QRGeneratorClientP
             <Box sx={{ textAlign: 'center', mb: 4 }}>
               <QrCode sx={{ fontSize: 48, color: 'primary.main', mb: 2 }} />
               <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 700, color: 'text.primary' }}>
-                Generador de Códigos QR
+                <TextoEditable clave="pagina.qr.titulo" />
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Convierte cualquier URL en un código QR de alta calidad
+                <TextoEditable clave="pagina.qr.detalle" />
               </Typography>
             </Box>
 

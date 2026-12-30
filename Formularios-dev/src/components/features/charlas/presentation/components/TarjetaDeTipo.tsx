@@ -1,11 +1,12 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Box, Card, CardActionArea, Typography } from "@mui/material";
 
 interface Props {
-  titulo: string;
-  texto: string;
+  titulo: ReactNode;
+  texto: ReactNode;
   cifra: string;
   detalle: string;
   /** La del PGR va en el color de la marca. */

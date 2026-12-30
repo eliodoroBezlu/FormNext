@@ -18,17 +18,17 @@ import {
   type TipoCharla,
   type VistaInicio,
 } from "../../domain/models/charla";
-import { useTextos } from "@/components/features/textos/application/hooks/useTextos";
 import { MarcoCharlas } from "./MarcoCharlas";
 import { TarjetaDeTipo } from "./TarjetaDeTipo";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
 import { EmpezarDialog, type CharlaPorEmpezar } from "./EmpezarDialog";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export function InicioCharlasView() {
   const gestiona = usePuedeGestionarCharlas();
   return (
     <MarcoCharlas
-      titulo="Charlas"
+      titulo={<TextoEditable clave="pagina.charlas.titulo" />}
       acciones={() => (
         <Box sx={{ display: "flex", gap: 1 }}>
           <Button component={Link} href="/dashboard/charlas/gestion" variant="outlined">
@@ -81,7 +81,7 @@ function Contenido({ area }: { area: string }) {
 
       <Box>
         <Typography variant="h5" component="h2" sx={{ mb: 1.5 }}>
-          ¿Qué tipo de charla va a dar?
+          <TextoEditable clave="pagina.charlas-tipos.titulo" />
         </Typography>
         <Box
           sx={{
@@ -214,7 +214,6 @@ function Fila({ primera, children }: { primera: boolean; children: React.ReactNo
 }
 
 function TarjetaTipo({ tipo, datos, mes }: { tipo: TipoCharla; datos: VistaInicio; mes: number }) {
-  const t = useTextos();
   const { avance } = datos;
   const nombreMes = nombreDelMes(mes).toLowerCase();
   const [cifra, detalle] =
@@ -225,8 +224,8 @@ function TarjetaTipo({ tipo, datos, mes }: { tipo: TipoCharla; datos: VistaInici
         : [dadasDe(avance[tipo]), tipo === "pgr" ? `completas en ${nombreMes}` : `charlas dadas en ${nombreMes}`];
   return (
     <TarjetaDeTipo
-      titulo={t(`charlas.${tipo}.titulo`)}
-      texto={t(`charlas.${tipo}.detalle`)}
+      titulo={<TextoEditable clave={`charlas.${tipo}.titulo`} />}
+      texto={<TextoEditable clave={`charlas.${tipo}.detalle`} />}
       cifra={cifra}
       detalle={detalle}
       principal={tipo === "pgr"}

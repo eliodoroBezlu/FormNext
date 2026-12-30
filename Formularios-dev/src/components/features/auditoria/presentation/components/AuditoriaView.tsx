@@ -33,6 +33,7 @@ import {
   describirAccion,
   type AsientoAuditoria,
 } from "../../domain/models/Auditoria";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const fecha = (iso: string) =>
   new Date(iso).toLocaleString("es-BO", {
@@ -147,11 +148,10 @@ export function AuditoriaView() {
   return (
     <Box>
       <Typography variant="h5" fontWeight={700} sx={{ mb: 0.5 }}>
-        Auditoría
+        <TextoEditable clave="pagina.auditoria.titulo" />
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-        Todo lo que modifica el sistema queda aquí. Las consultas de solo lectura
-        no se registran, y las contraseñas nunca se guardan.
+        <TextoEditable clave="pagina.auditoria.detalle" />
       </Typography>
 
       <Paper sx={{ p: 2, mb: 3 }}>

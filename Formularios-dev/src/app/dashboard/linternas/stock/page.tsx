@@ -19,6 +19,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useLinternas } from "@/components/features/linternas/application/hooks/useLinternas";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function StockLinternasPage() {
   const { stock, error, setError, ingresarStock } = useLinternas();
@@ -49,11 +50,10 @@ export default function StockLinternasPage() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 900, mx: "auto" }}>
       <Typography variant="h5" fontWeight={700}>
-        Stock de linternas
+        <TextoEditable clave="pagina.linternas-stock.titulo" />
       </Typography>
       <Typography variant="body2" color="text.secondary" mb={3}>
-        Las devueltas no vuelven al stock: están averiadas. Solo sube con un
-        ingreso.
+        <TextoEditable clave="pagina.linternas-stock.detalle" />
       </Typography>
 
       <Paper variant="outlined" sx={{ p: 2, mb: 3 }}>

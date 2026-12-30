@@ -29,6 +29,7 @@ import { usePgrCatalogos } from "../../application/hooks/usePgrCatalogos";
 import { CatalogoSimplePanel } from "./CatalogoSimplePanel";
 import { GrupoResponsableDialog } from "./GrupoResponsableDialog";
 import type { GrupoResponsable } from "../../infrastructure/adapters/pgrCatalogoAdapter";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /**
  * Panel de administración de los catálogos del PGR.
@@ -77,11 +78,10 @@ export function PgrCatalogosView() {
   return (
     <Container maxWidth="lg" sx={{ py: 3 }}>
       <Typography variant="h5" fontWeight={700} gutterBottom>
-        Catálogos del PGR
+        <TextoEditable clave="pagina.pgr-catalogos.titulo" />
       </Typography>
       <Typography variant="body2" color="text.secondary" mb={3}>
-        Lo que ofrecen los formularios de actividad. Nada se borra: se desactiva,
-        para no dejar sin explicación a las actividades ya cargadas que lo usan.
+        <TextoEditable clave="pagina.pgr-catalogos.detalle" />
       </Typography>
 
       <Tabs value={tab} onChange={(_, v: number) => setTab(v)} sx={{ mb: 2 }}>

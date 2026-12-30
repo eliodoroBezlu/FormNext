@@ -12,6 +12,7 @@ import { AvisoMesFuturo, TituloDelMes } from "./TituloDelMes";
 import { Contador } from "./Contador";
 import { EmpezarDialog } from "./EmpezarDialog";
 import { ProgramadasDelMes } from "./ProgramadasDelMes";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 type TipoLibre = "ambiente" | "libre";
 
@@ -22,9 +23,11 @@ type TipoLibre = "ambiente" | "libre";
 export function TemaLibreView({ tipo }: { tipo: TipoLibre }) {
   return (
     <MarcoCharlas
-      titulo={tipo === "ambiente" ? <TituloDelMes texto="Medio ambiente" /> : "Charla libre"}
+      titulo={tipo === "ambiente" ? <TituloDelMes texto={<TextoEditable clave="pagina.charlas-ambiente.titulo" />} /> : <TextoEditable clave="pagina.charlas-libre.titulo" />}
       subtitulo={
-        tipo === "libre" ? "Sin meta ni recomendaciones: deja constancia del tema y de quiénes estuvieron." : undefined
+        tipo === "libre" ? (
+          <TextoEditable clave="pagina.charlas-libre.detalle" />
+        ) : undefined
       }
       volverA="/dashboard/charlas"
     >

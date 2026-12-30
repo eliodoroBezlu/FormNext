@@ -25,6 +25,7 @@ import { TablaArbolUbicaciones } from "./TablaArbolUbicaciones";
 import { DialogoUbicacion } from "./DialogoUbicacion";
 import { DialogoFusion } from "./DialogoFusion";
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /** Diálogo de alta/edición: cerrado, creando (con padre sugerido) o editando. */
 type EstadoDialogo =
@@ -64,7 +65,7 @@ export function GestionUbicaciones() {
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={1} gap={2} flexWrap="wrap">
         <Typography variant="h5" component="h1" fontWeight="bold">
-          Gestión de Ubicaciones
+          <TextoEditable clave="pagina.ubicaciones.titulo" />
         </Typography>
         <Button
           type="button"

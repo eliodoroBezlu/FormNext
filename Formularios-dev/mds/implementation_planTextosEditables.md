@@ -1,15 +1,25 @@
-# Textos editables (29/12/2026)
+# Textos editables (30/12/2026)
 
-Configuración › Textos: administración cambia lo que dicen las **burbujas del inicio** y las **tarjetas de
-Charlas** sin publicar una versión nueva.
+Administración cambia textos de la pantalla sin publicar una versión nueva. Son 170: **burbujas del inicio**, **tarjetas
+de Charlas**, **menú**, **tarjetas de Configuración** y **título y explicación de cada pantalla**.
 
-- **El original está en el código** (`features/textos/domain/models/textos.ts`). Se muestra si nadie lo cambió, si se
-  borra el cambio o si el servidor no responde.
-- **El servidor decide qué se puede guardar** (`textos-editables/domain/textos.ts`): solo las claves de su lista, con su
-  largo máximo, sin etiquetas, enlaces ni caracteres invisibles. Para habilitar otro texto se agrega en los dos sitios.
+Dos formas de hacerlo:
+
+- **Con el lápiz:** menú de usuario › «Editar textos» (solo `admin`). Aparece un lápiz junto a cada texto, en su propia
+  pantalla. Se apaga con «Terminar» o al recargar.
+- **Configuración › Textos:** todos en una lista, con buscador y los cambios anteriores.
+
+Cómo funciona:
+
+- **El original está en el código** (`ORIGINALES`, en `features/textos/domain/models/textos.ts`). Se muestra si nadie lo
+  cambió, si se borra el cambio o si el servidor no responde.
+- **El servidor decide qué se puede guardar** (`textos-editables/domain/textos.ts`): el lugar de la clave
+  (`inicio`, `charlas`, `menu`, `configuracion`, `pagina`), su largo máximo, sin etiquetas, enlaces ni caracteres
+  invisibles. Los largos están en los dos sitios y deben ser iguales.
+- **Para habilitar otro texto** de esos lugares basta el frontend: se agrega a `ORIGINALES` y se muestra con
+  `<TextoEditable clave="…" />`.
 - Leer: cualquiera con sesión. Cambiar y ver el historial: `admin`. Se recuerdan los últimos 20 cambios de cada uno.
-- `useTextos()` devuelve `t(clave)`. Pinta con lo último guardado en el navegador y se actualiza detrás.
-- La vista previa usa los mismos componentes que la pantalla real: `BurbujaServicio` y `TarjetaDeTipo`.
-- No se habilitan: preguntas de formularios (constructor), códigos de formatos, botones ni avisos de error.
-
-De paso, el texto de las burbujas ya no cambia de tamaño en el celular: `body1` lo agrandaba y se salía del círculo.
+- `EdicionDeTextos` va una vez en la plantilla del panel: trae los textos al cambiar de pantalla (como mucho uno por
+  minuto) y muestra la barra y el cuadro de edición. `useTextos()` solo lee lo ya traído.
+- No se habilitan: etiquetas de campos, botones, avisos, errores, preguntas de formularios (constructor) ni códigos de
+  formatos. Las rutas y los roles del menú siguen en el código.

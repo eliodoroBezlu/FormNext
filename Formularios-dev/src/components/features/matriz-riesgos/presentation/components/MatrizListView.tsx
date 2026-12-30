@@ -27,6 +27,7 @@ import {
 import { colorDeEstado, ETIQUETA_ESTADO } from "../../domain/matrizHelpers";
 import { NuevaMatrizDialog } from "./NuevaMatrizDialog";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const ESTADOS: EstadoMatriz[] = [
   "BORRADOR",
@@ -84,10 +85,10 @@ export function MatrizListView() {
       >
         <Box>
           <Typography variant="h5" fontWeight={600}>
-            Matrices de Riesgo
+            <TextoEditable clave="pagina.matrices-riesgo.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Identificación y evaluación de riesgos por área (1.02.P06.F01)
+            <TextoEditable clave="pagina.matrices-riesgo.detalle" />
           </Typography>
         </Box>
         <Stack direction="row" gap={1.5}>

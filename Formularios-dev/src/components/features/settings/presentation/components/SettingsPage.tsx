@@ -21,121 +21,105 @@ import { SettingCardData } from "./SettingCard";
 import PageHeader from "@/components/layout/page-header/PageHeader";
 import SettingsGrid from "./SettingsGrid";
 import { useRouter } from "next/navigation";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const SettingsPage: React.FC = () => {
   const router = useRouter();
   const settingsData: SettingCardData[] = [
     {
       id: "IRO-ISOP",
-      title: "Inspecciones IRO's e ISOP",
-      description: "Configura tus inspecciones y personaliza los formularios",
+      texto: "iro-isop",
       icon: EditDocumentIcon,
       color: "#2196f3",
       items: ["Crear", "Editar", "Eliminar"],
     },
     {
       id: "Extintores",
-      title: "Configuración de Extintores",
-      description: "Gestiona tipos, ubicaciones y mantenimientos de extintores",
+      texto: "extintores",
       icon: FireExtinguisherIcon,
       color: "#4caf50",
       items: ["Crear", "editar", "eliminar"],
     },
     {
       id: "Tag",
-      title: "Tag",
-      description: "Configura y administra los tags ",
+      texto: "tag",
       icon: TagIcon,
       color: "#ff9800",
       items: ["Crear", "editar", "eliminar"],
     },
     {
       id: "area",
-      title: "Area",
-      description: "Configura y administra las areas ",
+      texto: "area",
       icon: DomanIcon,
       color: "#9c27b0",
       items: ["Crear", "editar", "eliminar"],
     },
     {
       id: "superintendencia",
-      title: "Superintendencia",
-      description: "Configura y administra las superintendencias ",
+      texto: "superintendencia",
       icon: DomanIcon,
       color: "#f44336",
       items: ["Crear", "editar", "eliminar"],
     },
     {
       id: "trabajador",
-      title: "Trabajador y Usuario",
-      description: "Configura al trabajador y el usuario",
+      texto: "trabajador",
       icon: AccessibilityIcon,
       color: "#9c27b0",
       items: ["Tema claro/oscuro", "Colores", "Fuentes", "Layout"],
     },
     {
       id: "herramientas",
-      title: "Configuracion herramientas y equipos",
-      description: "Configura el template de las herramientas y equipos",
+      texto: "herramientas",
       icon: TagIcon,
       color: "#f44336",
       items: ["Crear", "editar", "eliminar"],
     },
     {
       id: "inventario-equipos",
-      title: "Inventario de Equipos y Herramientas",
-      description: "Administra el listado de herramientas, ubicaciones, clasificaciones y especificaciones dinámicas",
+      texto: "inventario-equipos",
       icon: BuildIcon,
       color: "#009688",
       items: ["Equipos", "Ubicaciones", "Clasificaciones", "Campos dinámicos"],
     },
     {
       id: "matriz-inspecciones",
-      title: "Matriz de inspecciones",
-      description: "Qué inspecciona cada área: se marca lo que le toca y lo demás queda libre",
+      texto: "matriz-inspecciones",
       icon: GridOnIcon,
       color: "#18364A",
       items: ["Por área", "Columnas", "Comparar con el inventario"],
     },
     {
       id: "paradas-planta",
-      title: "Paradas de planta",
-      description:
-        "Los meses con parada de planta: en ellos se inspeccionan los equipos en estado «Parada de planta»",
+      texto: "paradas-planta",
       icon: EventBusyIcon,
       color: "#0369a1",
       items: ["Calendario", "Por mes", "Toda la planta"],
     },
     {
       id: "inspecciones/gestion",
-      title: "Gestion de inspecciones de herramientas y equipos",
-      description: "Configura y administra las inspecciones de herramientas y equipos",
+      texto: "inspecciones-gestion",
       icon: EditDocumentIcon,
       color: "#f44336",
       items: ["Crear", "editar", "eliminar"],
     },
     {
       id: "auditoria",
-      title: "Auditoría",
-      description:
-        "Quién hizo qué y cuándo. Se registra todo lo que modifica el sistema; las consultas de solo lectura no",
+      texto: "auditoria",
       icon: HistoryIcon,
       color: "#5c6bc0",
       items: ["Por usuario", "Por módulo", "Por fecha", "Solo fallos"],
     },
     {
       id: "textos",
-      title: "Textos",
-      description: "Cambia lo que dicen las burbujas del inicio y las tarjetas de Charlas, viendo cómo quedan",
+      texto: "textos",
       icon: TextFieldsIcon,
       color: "#52758A",
       items: ["Burbujas del inicio", "Charlas", "Cambios anteriores"],
     },
     {
       id: "bienvenida",
-      title: "Pantalla de bienvenida",
-      description:
-        "Qué se ve mientras el sistema abre: mensaje, animación, consejos de seguridad y avisos por área",
+      texto: "bienvenida",
       icon: HistoryIcon,
       color: "#26a69a",
       items: ["Mensaje", "Animación", "Consejos", "Por área", "Mantenimiento"],
@@ -196,8 +180,8 @@ const SettingsPage: React.FC = () => {
   return (
     <Container maxWidth="xl" sx={{ py: 3 }}>
       <PageHeader
-        title="Configuración"
-        description="Administra todas las configuraciones de tu cuenta y aplicación desde un solo lugar"
+        title={<TextoEditable clave="pagina.configuracion.titulo" />}
+        description={<TextoEditable clave="pagina.configuracion.detalle" />}
       />
 
       <SettingsGrid

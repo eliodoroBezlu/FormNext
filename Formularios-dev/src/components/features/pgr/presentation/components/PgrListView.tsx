@@ -15,6 +15,7 @@ import { Permission } from "@/lib/permissions";
 import { Pgr, PgrFilters } from "../../domain/models/IProps";
 import { PgrFiltersPanel } from "./PgrFiltersPanel";
 import { PgrTable } from "./PgrTable";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface SnackbarState {
   open: boolean;
@@ -66,7 +67,7 @@ export function PgrListView({
         sx={{ mt: 3, mb: 3 }}
         gap={2}
       >
-        <Typography variant="h4">Gestión de Planes PGR</Typography>
+        <Typography variant="h4"><TextoEditable clave="pagina.pgr.titulo" /></Typography>
         {/* Solo administración: el backend exige ADMIN para escribir los
             catálogos, así que mostrarlo a otros roles sería ofrecer una
             pantalla donde todo botón falla. */}

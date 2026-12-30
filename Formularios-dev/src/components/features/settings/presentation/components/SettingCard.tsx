@@ -3,11 +3,13 @@ import React from "react";
 import SettingCardHeader from "./SettingCardHeader";
 import SettingCardContent from "./SettingCardContent";
 import { Box } from "@mui/material";
+import type { IdDeTarjeta } from "@/components/features/textos/domain/models/textos";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export interface SettingCardData {
   id: string;
-  title: string;
-  description: string;
+  /** Su parte en las claves `configuracion.<texto>.titulo` y `.detalle`. */
+  texto: IdDeTarjeta;
   icon: React.ElementType;
   color: string;
   items: string[];
@@ -35,8 +37,8 @@ const SettingCard: React.FC<SettingCardProps> = ({ setting, onClick }) => (
   >
     <Box>
       <SettingCardHeader
-        title={setting.title}
-        description={setting.description}
+        title={<TextoEditable clave={`configuracion.${setting.texto}.titulo`} />}
+        description={<TextoEditable clave={`configuracion.${setting.texto}.detalle`} />}
         icon={setting.icon}
         color={setting.color}
       />

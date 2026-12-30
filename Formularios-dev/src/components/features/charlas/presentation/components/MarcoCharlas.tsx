@@ -18,7 +18,7 @@ import { useAreaDeCharlas } from "../../application/hooks/useAreaDeCharlas";
 
 interface MarcoCharlasProps {
   titulo: React.ReactNode;
-  subtitulo?: string;
+  subtitulo?: React.ReactNode;
   volverA?: string;
   acciones?: (area: string) => React.ReactNode;
   children: (area: string) => React.ReactNode;

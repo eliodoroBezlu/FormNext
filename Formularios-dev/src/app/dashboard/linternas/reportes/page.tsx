@@ -20,6 +20,7 @@ import {
 } from "@mui/material";
 import { useReportesLinternas } from "@/components/features/linternas/application/hooks/useReportesLinternas";
 import { ETIQUETA_ESTADO } from "@/components/features/linternas/domain/models/Linterna";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const fecha = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("es-BO") : "—";
@@ -79,10 +80,10 @@ export default function ReportesLinternasPage() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 1100, mx: "auto" }}>
       <Typography variant="h5" fontWeight={700}>
-        Reportes de linternas
+        <TextoEditable clave="pagina.linternas-reportes.titulo" />
       </Typography>
       <Typography variant="body2" color="text.secondary" mb={3}>
-        Cobertura de la dotación, dónde se pierden y si el consumo cuadra.
+        <TextoEditable clave="pagina.linternas-reportes.detalle" />
       </Typography>
 
       {cargando && <LinearProgress sx={{ mb: 2 }} />}

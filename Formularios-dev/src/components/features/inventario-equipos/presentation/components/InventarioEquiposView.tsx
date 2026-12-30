@@ -18,6 +18,7 @@ import { DialogoEquipo } from "./DialogoEquipo";
 import { DialogoEspecificaciones } from "./DialogoEspecificaciones";
 import { DialogoImportacion } from "./DialogoImportacion";
 import { CambiarEstadoDialog } from "@/components/features/estado-equipos/presentation/components/CambiarEstadoDialog";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /** Inventario de herramientas y equipos: lista, filtros, alta y Excel. */
 export function InventarioEquiposView() {
@@ -63,7 +64,7 @@ export function InventarioEquiposView() {
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3} flexWrap="wrap" gap={2}>
         <Typography variant="h5" component="h1" fontWeight="bold">
-          Inventario de Herramientas y Equipos
+          <TextoEditable clave="pagina.inventario.titulo" />
         </Typography>
         <Box display="flex" gap={1.5} flexWrap="wrap">
           <Button variant="outlined" color="secondary" startIcon={<UploadFileIcon />} onClick={importarLocal} disabled={ocupado}>

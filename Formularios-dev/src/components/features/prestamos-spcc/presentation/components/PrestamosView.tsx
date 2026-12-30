@@ -34,6 +34,7 @@ import {
 import { useUserRole } from "@/hooks/useUserRole";
 import { fetchDataBySource } from "@/lib/actions/dataSourceService";
 import { EstadoChip } from "@/components/ui/feedback/EstadoChip";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-BO");
 
@@ -100,10 +101,10 @@ export function PrestamosView() {
       >
         <Box>
           <Typography variant="h5" fontWeight={700}>
-            Préstamo de SPCC
+            <TextoEditable clave="pagina.prestamos-spcc.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Equipos de protección contra caídas de Oficina Mantenimiento
+            <TextoEditable clave="pagina.prestamos-spcc.detalle" />
           </Typography>
         </Box>
         <Button

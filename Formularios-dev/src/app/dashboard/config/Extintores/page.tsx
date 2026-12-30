@@ -57,6 +57,7 @@ import { activarExtintor, actualizarExtintor, crearExtintor, eliminarExtintor, o
 import { desactivarExtintor } from "@/app/actions/inspeccion"
 import { ExtintorBackend } from "@/types/formTypes"
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 
 
@@ -377,7 +378,7 @@ export default function GestionExtintores() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h4" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Gestión de Extintores
+        <TextoEditable clave="pagina.extintores.titulo" />
       </Typography>
 
       {/* PANEL DE FILTROS Y CONTROLES */}

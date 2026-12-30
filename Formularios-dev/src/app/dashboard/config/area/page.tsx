@@ -53,6 +53,7 @@ import {
 } from "@/lib/actions/area-actions"
 import { obtenerSuperintendencias, SuperintendenciaBackend } from "@/lib/actions/superintendecia-actions"
 import { useConfirmar } from "@/components/ui/feedback/Confirmacion";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface AreaForm {
   nombre: string
@@ -342,7 +343,7 @@ export default function GestionAreas() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h4" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Gestión de Áreas
+        <TextoEditable clave="pagina.areas.titulo" />
       </Typography>
 
       {/* PANEL DE FILTROS Y CONTROLES */}

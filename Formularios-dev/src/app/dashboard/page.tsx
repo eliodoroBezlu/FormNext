@@ -19,7 +19,7 @@ import { useEsperaEnPantalla } from "@/components/features/bienvenida/applicatio
 import { PantallaBienvenida } from "@/components/features/bienvenida/presentation/components/PantallaBienvenida";
 import { BurbujaServicio } from "@/components/features/dashboard/presentation/components/BurbujaServicio";
 import { SERVICIOS } from "@/components/features/dashboard/presentation/components/servicios";
-import { useTextos } from "@/components/features/textos/application/hooks/useTextos";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 interface User {
   id: string;
@@ -32,7 +32,6 @@ interface User {
 
 export default function DashboardHome() {
   const { userRole, user: usuarioSesion } = useUserRole();
-  const t = useTextos();
 
   /**
    * Aquí sí se sabe de quién es la sesión, así que el mensaje puede ser el de
@@ -183,7 +182,7 @@ export default function DashboardHome() {
             whiteSpace: "nowrap",
           }}
         >
-          Servicios
+          <TextoEditable clave="pagina.inicio-servicios.titulo" />
         </Typography>
         <Box
           sx={{ flex: 1, height: "1.5px", bgcolor: (theme) => alpha(theme.palette.primary.main, 0.15) }}
@@ -204,8 +203,8 @@ export default function DashboardHome() {
         {SERVICIOS.filter((s) => hasAccess(s.roles)).map((s) => (
           <BurbujaServicio
             key={s.id}
-            titulo={t(`inicio.${s.id}.titulo`)}
-            detalle={t(`inicio.${s.id}.detalle`)}
+            titulo={<TextoEditable clave={`inicio.${s.id}.titulo`} />}
+            detalle={<TextoEditable clave={`inicio.${s.id}.detalle`} />}
             icono={s.icon}
             color={s.color}
             href={s.href}

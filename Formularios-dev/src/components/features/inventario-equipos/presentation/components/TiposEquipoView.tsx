@@ -25,6 +25,7 @@ import { useTiposEquipo } from "../../application/hooks/useTiposEquipo";
 import type { ConfigTipoEquipo } from "../../domain/models/Equipo";
 import { nombreDeTipo } from "../../domain/tiposEquipo";
 import { DialogoTipoEquipo } from "./DialogoTipoEquipo";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 /**
  * «Tipos de equipo»: el catálogo de herramientas y equipos que se pueden
@@ -54,10 +55,10 @@ export function TiposEquipoView() {
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={3} flexWrap="wrap" gap={2}>
         <Box>
           <Typography variant="h5" component="h1" fontWeight="bold">
-            Tipos de equipo
+            <TextoEditable clave="pagina.tipos-equipo.titulo" />
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Las herramientas y equipos que se cargan en el inventario y lo que se pide de cada uno.
+            <TextoEditable clave="pagina.tipos-equipo.detalle" />
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<AddIcon />} onClick={t.nuevo}>

@@ -57,6 +57,7 @@ import { FiltroAreaSuperintendencia } from "@/components/features/reports/presen
 import { SuperintendenciaCelda } from "@/components/features/reports/presentation/components/SuperintendenciaCelda";
 import { useMaestroOrganizativo } from "@/components/features/reports/application/hooks/useMaestroOrganizativo";
 import { obtenerMaestroOrganizativo } from "@/components/features/reports/infrastructure/adapters/maestroOrganizativoAdapter";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 const ESTADOS_FORMULARIO = [
   { value: "borrador", label: "Borrador", color: "default" as const },
@@ -533,7 +534,7 @@ function ListarInspeccionesIroIsopComponent() {
   return (
     <Container maxWidth="xl">
       <Typography variant="h5" gutterBottom sx={{ mt: 3, mb: 3 }}>
-        Gestión de Instancias IRO - ISOP
+        <TextoEditable clave="pagina.reporte-iro-isop.titulo" />
       </Typography>
 
       {/* ── Panel de filtros ── */}

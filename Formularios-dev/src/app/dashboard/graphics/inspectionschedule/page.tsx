@@ -18,6 +18,7 @@ import {
 } from '@mui/material';
 import SemaforoFormularios from './InspectionForm/SemaforoFormularios';
 import { useControlSemestral } from './hooks/useControlSemestral';
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function DashboardControlSemestral() {
   const { datosControl, año, setAño, cargando, error, cargarDatos } = useControlSemestral();
@@ -52,7 +53,7 @@ export default function DashboardControlSemestral() {
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
         <Typography variant="h4" component="h1" fontWeight="bold">
-          Control Semestral de Formularios
+          <TextoEditable clave="pagina.control-semestral.titulo" />
         </Typography>
         <FormControl sx={{ minWidth: 120 }} size="small">
           <InputLabel>Año</InputLabel>

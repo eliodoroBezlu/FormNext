@@ -3,6 +3,7 @@
 import { Alert, Box, Snackbar, Stack, Typography } from "@mui/material";
 import { AprobacionPerdida } from "@/components/features/linternas/presentation/components/AprobacionPerdida";
 import { useAprobacionesLinterna } from "@/components/features/linternas/application/hooks/useLinternas";
+import { TextoEditable } from "@/components/features/textos/presentation/components/TextoEditable";
 
 export default function AprobacionesLinternaPage() {
   const { pendientes, cargando, error, setError, resolver } =
@@ -11,10 +12,10 @@ export default function AprobacionesLinternaPage() {
   return (
     <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 900, mx: "auto" }}>
       <Typography variant="h5" fontWeight={700}>
-        Reposiciones por pérdida
+        <TextoEditable clave="pagina.linternas-aprobaciones.titulo" />
       </Typography>
       <Typography variant="body2" color="text.secondary" mb={3}>
-        Nada se entrega hasta que se apruebe.
+        <TextoEditable clave="pagina.linternas-aprobaciones.detalle" />
       </Typography>
 
       {cargando ? (

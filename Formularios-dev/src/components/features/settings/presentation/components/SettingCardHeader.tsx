@@ -4,8 +4,8 @@ import { ChevronRight as ChevronRightIcon } from '@mui/icons-material';
 import SettingCardIcon from './SettingCardIcon';
 
 interface SettingCardHeaderProps {
-  title: string;
-  description: string;
+  title: React.ReactNode;
+  description: React.ReactNode;
   icon: React.ElementType;
   color: string;
 }
